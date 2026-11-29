@@ -11,6 +11,19 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.11.4',
+    title: { en: 'A clear view of the open agent', es: 'El agente abierto, a la vista' },
+    items: [
+      {
+        title: { en: 'Nothing covers the agent you open', es: 'Nada tapa el agente que abres' },
+        body: {
+          en: 'The counts bar (Needs you, Working, Idle) no longer shows on top of an open agent, on computers and phones. “Finished” notices still appear above it.',
+          es: 'La barra de conteos (Te necesita, Trabajando, Inactivo) ya no aparece encima de un agente abierto, en computadora y celular. Los avisos de “terminado” siguen apareciendo arriba.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.3',
     title: { en: 'A bigger Map on your phone', es: 'Un Mapa más grande en tu celular' },
     items: [

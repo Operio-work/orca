@@ -3,6 +3,12 @@
 All notable changes to ORCA. Versions follow [Semantic Versioning](https://semver.org).
 The installer pins one panel release and one herdr release together; `operio-orca update` moves both.
 
+## [0.11.4] - 2026-11-29
+
+### Fixed
+- The counts bar no longer shows on top of an open agent, on computers and phones. "Finished"
+  notices still appear above the open agent.
+
 ## [0.11.3] - 2026-11-27
 
 ### Changed
