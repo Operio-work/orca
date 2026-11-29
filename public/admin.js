@@ -15,9 +15,9 @@
     ['', ['overview']],
     ['admG_team', ['people', 'agents', 'accounts']],
     ['admG_work', ['tools', 'skills', 'knowledge', 'templates', 'routines']],
-    ['admG_setup', ['keys', 'activity', 'security', 'shortcuts']],
+    ['admG_setup', ['keys', 'activity', 'security', 'context', 'shortcuts']],
   ];
-  const ICON = { overview: 'i-map', people: 'i-team', agents: 'i-team', accounts: 'i-link', tools: 'i-gear', skills: 'i-skill', knowledge: 'i-book', templates: 'i-tpl', routines: 'i-clock', keys: 'i-key', activity: 'i-journal', security: 'i-power', shortcuts: 'i-kbd' };
+  const ICON = { overview: 'i-map', people: 'i-team', agents: 'i-team', accounts: 'i-link', tools: 'i-gear', skills: 'i-skill', knowledge: 'i-book', templates: 'i-tpl', routines: 'i-clock', keys: 'i-key', activity: 'i-journal', security: 'i-power', context: 'i-journal', shortcuts: 'i-kbd' };
   // These sections are the managers themselves (their dialog's content moves in here).
   const EMBED = {
     agents: () => window.OrcaAgents, accounts: () => window.OrcaAgents?.acc, skills: () => window.OrcaSkills,
@@ -292,6 +292,7 @@
     shortcuts: () => [p('hint', t('admShortcutsIntro')), window.OrcaShortcuts.list()],
     overview: overviewView,
     activity: () => [p('hint', t('admActivityIntro')), row(link(t('journal'), '/journal.html'))],
+    context: () => { const ph = [p('hint', '…')]; contextView().then(v => { if (cur === 'context') body.replaceChildren(el('h3', 'adm-h', t('adm_context')), ...v); }); return ph; },
     // Each ORCA reports what applies to it: SAMIX the access list, sandbox and PIN; the others less.
     security: () => {
       const s = data.security, a = data.access, out = [];
@@ -303,6 +304,28 @@
       return out;
     },
   };
+  async function contextView() {
+    let cfg;
+    try { cfg = await call('/api/context-rule'); } catch (err) { toast(errText(err), true); return []; }
+    const out = [p('hint', t('ctxAdminIntro'))];
+    const form = el('form', 'ctx-form');
+    const toggle = el('input'); toggle.type = 'checkbox'; toggle.checked = !!cfg.on;
+    const sw = el('label', 'ag-skill'); sw.append(toggle, el('span', null, t('ctxAuto')));
+    const field = (key, label, min, max) => { const wrap = el('label', 'ctx-field'); wrap.append(el('span', null, label)); const input = el('input'); input.type = 'number'; input.min = min; input.max = max; input.value = cfg[key]; wrap.append(input); return input; };
+    const threshold = field('threshold', t('ctxThreshold'), 50000, 900000);
+    const idle = field('idleMin', t('ctxIdle'), 1, 60);
+    const save = el('button', 'btn primary', t('ctxSave')); save.type = 'submit';
+    form.append(sw, threshold.parentElement, idle.parentElement, save);
+    form.addEventListener('submit', async e => { e.preventDefault(); save.disabled = true;
+      try { cfg = await post('/api/context-rule', { on: toggle.checked, threshold: Number(threshold.value), idleMin: Number(idle.value) }); toast(t('ctxSaved')); show('context', true); }
+      catch (err) { toast(errText(err), true); save.disabled = false; }
+    });
+    out.push(form, el('h4', 'adm-sub', t('ctxLastRuns')));
+    const runs = el('ol', 'ctx-runs');
+    for (const run of cfg.lastRuns || []) { const li = el('li', 'ctx-run'); li.append(el('strong', 'ctx-run-name', run.name || run.pane), el('span', 'ctx-run-meta', `${new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(run.before || 0)} · ${run.auto ? t('ctxRunAuto') : t('ctxRunManual')}`)); runs.append(li); }
+    if (!runs.childElementCount) runs.append(el('li', 'hint', t('ctxNoRuns')));
+    out.push(runs); return out;
+  }
   // Overview: one card per area with its count; a tap opens the section.
   function overviewView() {
     const c = data.counts || {};

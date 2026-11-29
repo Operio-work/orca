@@ -3,6 +3,13 @@
 All notable changes to ORCA. Versions follow [Semantic Versioning](https://semver.org).
 The installer pins one panel release and one herdr release together; `operio-orca update` moves both.
 
+## [0.11.5] - 2026-11-29
+
+### Added
+- **Context meter and compaction controls.** Claude agent cards show current context and offer
+  “Compact now”. Admin → Context can enable idle auto-compact and set its token threshold and
+  idle time; it is off by default and keeps the ten most recent compactions.
+
 ## [0.11.4] - 2026-11-29
 
 ### Fixed

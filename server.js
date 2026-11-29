@@ -46,6 +46,7 @@ const llm = require('./lib/llm');
 const identity = require('./lib/identity');
 const artifactsCli = require('./lib/artifacts-cli');
 const sleepState = require('./lib/sleep');
+const contextLib = require('./lib/context');
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 const CFG = require('./lib/config').load();
@@ -322,6 +323,11 @@ let state = { tags: {}, tagColors: {}, subs: [] };
 try { state = { ...state, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) }; } catch { /* first run */ }
 state.opencodeSessions = state.opencodeSessions || {};
 state.sleeping = state.sleeping || {};
+const storedContextRule = state.contextRule || {};
+let cleanContextRule;
+try { cleanContextRule = contextLib.normalizeRule(storedContextRule); }
+catch { cleanContextRule = { ...contextLib.DEFAULT_RULE }; }
+state.contextRule = { ...cleanContextRule, lastRuns: Array.isArray(storedContextRule.lastRuns) ? storedContextRule.lastRuns.slice(0, 10) : [] };
 
 // ─── Crew: the names you reuse ────────────────────────────────────────────────
 // Learned from renames (count + last use), with pins and hides; each name also remembers
@@ -447,6 +453,7 @@ function openCodeSession(a) {
 function shapeAgent(a) {
   const openCode = ['opencode', 'ollama'].includes(a.agent) ? openCodeSession(a) : null;
   const transcriptData = openCode ? opencodeTranscript.read(OPENCODE_DB, openCode) : null;
+  const context = a.agent === 'claude' ? contextLib.lastContext(transcript.findTranscript(CLAUDE_PROJECTS, a.agent_session?.value || null)) : null;
   return {
     pane: a.pane_id,
     tab: a.tab_id,
@@ -460,6 +467,7 @@ function shapeAgent(a) {
     tags: state.tags[a.terminal_id] || [],
     model: state.models?.[a.terminal_id]?.model || null, // the last model picked from the card (not read from the agent)
     session: openCode || a.agent_session?.value || null,
+    context: context ? { tokens: context.tokens, at: context.at } : null,
     usage: transcriptData?.usage || null,
     profile: state.instances?.[a.terminal_id]?.profile || null, // started from a saved agent
     since: prev.get(a.pane_id)?.since || null, // ms epoch the current status began (poller-tracked)
@@ -697,6 +705,39 @@ state.born = state.born || {}; // terminal -> { at (first seen, null = before OR
 const lastLive = new Map();    // terminal -> agent at the last poll
 const missing = new Map();     // terminal -> polls it has been missing for
 const ended = new Set();       // terminals ORCA itself ended (so they aren't also logged as gone)
+const compactMemo = new Map(); // Claude session -> last successful compact time
+let compactInFlight = false;
+function rememberCompact(a, before, at, auto) {
+  state.contextRule.lastRuns = [{ pane: a.pane, name: a.name || a.pane, before, at, auto }, ...(state.contextRule.lastRuns || [])].slice(0, 10);
+  saveState();
+  if (a.session) compactMemo.set(a.session, at);
+}
+async function compactAgent(a, { auto = false, who = null } = {}) {
+  const before = a.context?.tokens ?? null;
+  await herdr(['agent', 'prompt', a.pane, '/compact'], 10000);
+  const at = Date.now();
+  rememberCompact(a, before, at, auto);
+  jr(who, 'agent.compact', a, { before, auto });
+  log('agent.compact', { pane: a.pane, before, auto });
+  return { ok: true, before };
+}
+async function autoCompactOne(agents, now) {
+  if (compactInFlight || !state.contextRule.on) return;
+  for (const a of agents) {
+    const lastCompact = compactMemo.get(a.session);
+    if (Number.isFinite(lastCompact) && (!Number.isFinite(a.context?.at) || a.context.at < lastCompact)) continue;
+    const prevState = prev.get(a.pane);
+    const candidate = { ...a, since: prevState?.status === a.status ? prevState.since : now,
+      sleeping: !!state.sleeping[a.pane], worker: state.instances[a.terminal]?.type === 'worker',
+      askInFlight: askInFlight(a.terminal) || (sentAsk.get(a.terminal)?.at || 0) > now - 15000 };
+    if (!contextLib.shouldCompact(candidate, state.contextRule, now, compactMemo)) continue;
+    compactInFlight = true;
+    try { await compactAgent(a, { auto: true }); }
+    catch (e) { log('agent.compact_failed', { pane: a.pane, code: e.code || 'internal' }); }
+    finally { compactInFlight = false; }
+    break;
+  }
+}
 async function poll() {
   let agents;
   try { agents = await listAgents(); } catch { return; }
@@ -764,6 +805,11 @@ async function poll() {
   deliverFirstPrompts(agents).catch(e => log('profile.deliver_error', { detail: e.detail || e.message }))
     .then(() => deliverQueued(agents)).catch(e => log('msg.deliver_error', { detail: e.detail || e.message }))
     .then(() => deliverAsks(agents)).catch(e => log('chat.deliver_error', { detail: e.detail || e.message }));
+  if (state.contextRule.on) {
+    agentsList.at = 0;
+    const currentAgents = await listAgents().catch(() => agents);
+    await autoCompactOne(currentAgents, Date.now());
+  }
 }
 // Always track state (so the first alert after subscribing is correct); push only when subscribed.
 setInterval(poll, POLL_MS);
@@ -2475,7 +2521,7 @@ async function api(req, res, url) {
     // and logins/MCP tools are Operio's to set up.
     return send(res, 200, {
       edition: CFG.HOSTED ? 'hosted' : 'free', me: login || null,
-      sections: { people: false, agents: true, accounts: canManageLogins(login), tools: canManageLogins(login), skills: true, knowledge: true, templates: true, routines: true, keys: canManageLogins(login), activity: true, security: true },
+      sections: { people: false, agents: true, accounts: canManageLogins(login), tools: canManageLogins(login), skills: true, knowledge: true, templates: true, routines: true, keys: canManageLogins(login), activity: true, security: true, context: true },
       security: { pushDevices: state.subs.length, hosted: CFG.HOSTED },
       counts: { tools: tools.list().length, profiles: profiles.list().length, accounts: accounts.list().filter(x => x.id !== 'default').length, skills: skills.list().length, docs: kb.list().length, routines: (() => { try { return loadRoutines().routines.length; } catch { return null; } })() },
     });
@@ -2740,6 +2786,10 @@ async function api(req, res, url) {
   }
 
   if (req.method === 'GET') {
+    if (pathname === '/api/context-rule') {
+      if (!canSetupAgents(loginOf(req))) throw new HttpError(403, 'forbidden');
+      return send(res, 200, { ...state.contextRule, lastRuns: state.contextRule.lastRuns.slice(0, 10) });
+    }
     const m = pathname.match(/^\/api\/agents\/([^/]+)\/read$/);
     if (!m) return send(res, 404, { error: 'not found' });
     const pane = decodeURIComponent(m[1]);
@@ -2780,6 +2830,17 @@ async function api(req, res, url) {
   if (pathname === '/api/skills/request') return send(res, 404, { error: 'not found' });
   if (!sameOrigin(req)) { log('write.denied', { path: pathname }); return send(res, 403, { error: 'cross-origin' }); }
   const body = await readBody(req, pathname === '/api/kb/upload' ? KB_UPLOAD_MAX : undefined);
+
+  if (pathname === '/api/context-rule') {
+    if (!canSetupAgents(loginOf(req))) throw new HttpError(403, 'forbidden');
+    let rule;
+    try { rule = contextLib.normalizeRule(body, state.contextRule); }
+    catch { throw new HttpError(400, 'bad_request'); }
+    state.contextRule = { ...rule, lastRuns: state.contextRule.lastRuns.slice(0, 10) };
+    saveState();
+    jr(req, 'context.rule', null, { on: rule.on, threshold: rule.threshold, idleMin: rule.idleMin });
+    return send(res, 200, { ...state.contextRule, lastRuns: state.contextRule.lastRuns.slice(0, 10) });
+  }
 
   // ── Knowledge (documents for agents; content is never journaled, only path + bytes)
   if (pathname === '/api/kb/upload' || pathname === '/api/kb/remove') {
@@ -3189,11 +3250,20 @@ async function api(req, res, url) {
 
 
   // ── Per-agent actions
-  const m = pathname.match(/^\/api\/agents\/([^/]+)\/(rename|focus|zoom|prompt|keys|tags|move|seen|answer|claim|stop|end|model|sleep|wake|finish)$/);
+  const m = pathname.match(/^\/api\/agents\/([^/]+)\/(rename|focus|zoom|prompt|keys|tags|move|seen|answer|claim|stop|end|model|sleep|wake|finish|compact)$/);
   if (!m) return send(res, 404, { error: 'not found' });
   const pane = decodeURIComponent(m[1]);
   const action = m[2];
   if (!PANE_RE.test(pane)) throw new HttpError(400, 'bad_request');
+
+  if (action === 'compact') {
+    const a = (await listAgents()).find(x => x.pane === pane);
+    if (!a) throw new HttpError(404, 'gone');
+    if (!canSetupAgents(loginOf(req))) throw new HttpError(403, 'forbidden');
+    if (a.agent !== 'claude') throw new HttpError(400, 'not_claude');
+    if (a.status === 'working' || a.status === 'blocked') throw new HttpError(409, 'busy');
+    return send(res, 200, await compactAgent(a, { who: req }));
+  }
 
   if (action === 'move') {
     const before = jAgent(pane);

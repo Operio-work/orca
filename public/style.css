@@ -2051,6 +2051,15 @@ dialog label.kb-drop { text-transform: none; letter-spacing: 0; }
 .tile-sleeps { position: absolute; z-index: 3; right: 5px; top: 5px; display: flex; gap: 2px; opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
 .tile:hover .tile-sleeps, .tile:focus-within .tile-sleeps { opacity: 1; }
 .tile-sleeps [role="button"] { padding: 2px 4px; border: 1px solid var(--color-border); border-radius: 3px; background: var(--color-surface); color: var(--text-primary); font: 600 9px/1.1 var(--font-mono); cursor: pointer; }
+.tile-sleeps .tile-compact { padding: 2px 4px; border: 1px solid var(--color-border); border-radius: 3px; background: var(--color-surface); color: var(--text-primary); font: 600 9px/1.1 var(--font-mono); cursor: pointer; }
+.tile-context { margin-left: auto; padding-left: 4px; color: var(--text-muted); font-size: 9px; }
+.tile-context[hidden] { display: none; }
+.ctx-form { display: grid; gap: 12px; max-width: 420px; }
+.ctx-field { display: grid; gap: 5px; color: var(--text-secondary); font-size: 13px; }
+.ctx-field input { width: 100%; }
+.ctx-runs { display: grid; gap: 8px; padding-left: 20px; }
+.ctx-run { display: flex; justify-content: space-between; gap: 12px; }
+.ctx-run-meta { color: var(--text-muted); font-size: 12px; }
 .tile-sleeps [role="button"]:focus-visible { outline: 2px solid var(--color-orange); }
 @media (hover: none), (max-width: 599px) { .tile-sleeps { opacity: 1; } .tile-sleeps [role="button"]:not(:first-child) { display: none; } }
 @media (max-width: 520px) { .sleep-card { align-items: flex-start; flex-direction: column; } .sleep-card-actions { justify-content: flex-start; width: 100%; } }
