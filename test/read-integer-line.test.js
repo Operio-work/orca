@@ -28,3 +28,11 @@ test('readIntegerLine rejects when the child exits before printing an integer li
   await assert.rejects(result, /fake process exited 7/);
   child.stdout.destroy();
 });
+
+test('readIntegerLine ignores ANSI colour codes (node --test sets FORCE_COLOR in a terminal)', async () => {
+  const child = fakeChild();
+  const result = readIntegerLine(child, { timeoutMs: 1000 });
+  child.stdout.write('\x1b[33m12345\x1b[39m\n');
+  assert.equal(await result, 12345);
+  child.stdout.destroy();
+});

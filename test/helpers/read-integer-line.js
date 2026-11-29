@@ -17,7 +17,8 @@ module.exports = function readIntegerLine(child, { timeoutMs = 5000, description
     const onData = chunk => {
       output += chunk.toString();
       for (const line of output.split(/\r?\n/).slice(0, -1)) {
-        const match = line.match(/^(\d+)$/);
+        // node --test sets FORCE_COLOR in a terminal, so console.log(number) may arrive wrapped in ANSI colour codes.
+        const match = line.replace(/\x1b\[[0-9;]*m/g, '').trim().match(/^(\d+)$/);
         if (match) {
           cleanup();
           resolve(Number(match[1]));

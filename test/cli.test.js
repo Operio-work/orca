@@ -152,8 +152,8 @@ test('update --check compares with the installer and installs nothing', async ()
   const srv = spawn(process.execPath, ['-e',
     "const http=require('http'),fs=require('fs'),p=require('path');const d=process.argv[1];" +
     "http.createServer((q,s)=>{const f=p.join(d,'install.sh');if(q.url!=='/install.sh'||!fs.existsSync(f)){s.statusCode=404;return s.end('no')}s.setHeader('Content-Type','text/plain');s.end(fs.readFileSync(f))})" +
-    ".listen(0,'127.0.0.1',function(){console.log(this.address().port)})", srvDir], { stdio: ['ignore', 'pipe', 'inherit'] });
-  const sport = await readIntegerLine(srv, { description: 'file server' });
+    ".listen(0,'127.0.0.1',function(){process.stdout.write(this.address().port+'\\n')})", srvDir], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const sport = await readIntegerLine(srv, { description: 'file server' }).catch(e => { srv.kill(); throw e; });
   const url = `http://127.0.0.1:${sport}/install.sh`;
   const serve = (text) => { if (text === null) fs.rmSync(path.join(srvDir, 'install.sh'), { force: true }); else fs.writeFileSync(path.join(srvDir, 'install.sh'), text); };
   try {

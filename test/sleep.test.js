@@ -46,8 +46,8 @@ test('sleep routes validate pane ids and wake duration over HTTP', async t => {
   const fake = path.join(home, 'fake-herdr');
   const port = 30000 + Math.floor(Math.random() * 20000);
   const base = `127.0.0.1:${port}`;
-  const shell = spawn(process.execPath, ['-e', "const {spawn}=require('child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});console.log(c.pid);setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'ignore'] });
-  const childPid = await readIntegerLine(shell, { timeoutMs: 5000, description: 'fake shell' });
+  const shell = spawn(process.execPath, ['-e', "const {spawn}=require('child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});process.stdout.write(c.pid+String.fromCharCode(10));setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'ignore'] });
+  const childPid = await readIntegerLine(shell, { timeoutMs: 5000, description: 'fake shell' }).catch(e => { shell.kill('SIGKILL'); throw e; });
   fs.mkdirSync(fake, { recursive: true });
   fs.writeFileSync(path.join(fake, 'state.json'), JSON.stringify({ agents: [
     { pane_id: 'w1:p1', tab_id: 'w1:t1', terminal_id: 'term1', name: 'sleep-test', agent: 'claude', agent_status: 'idle', shell_pid: shell.pid },
