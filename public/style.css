@@ -2062,7 +2062,8 @@ dialog label.kb-drop { text-transform: none; letter-spacing: 0; }
 .ctx-run-meta { color: var(--text-muted); font-size: 12px; }
 .ctx-fixed { color: var(--text-muted); font-size: 12px; }
 .tile-sleeps [role="button"]:focus-visible { outline: 2px solid var(--color-orange); }
-@media (hover: none), (max-width: 599px) { .tile-sleeps { opacity: 1; } .tile-sleeps [role="button"]:not(:first-child) { display: none; } }
+/* Phones: the tile is too small for quick chips (they covered the agent's name). Sleep and Compact live in the agent panel. */
+@media (hover: none), (max-width: 599px) { .tile-sleeps { display: none; } }
 @media (max-width: 520px) { .sleep-card { align-items: flex-start; flex-direction: column; } .sleep-card-actions { justify-content: flex-start; width: 100%; } }
 
 /* Scene canvases keep their own art; this small overlay appears only after tapping a sleeper. */

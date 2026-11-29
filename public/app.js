@@ -966,6 +966,11 @@ function renderSheet() {
   $('#sheet-sleep-actions').hidden = a.state === 'sleeping';
   $('#sheet-sleep-actions').setAttribute('aria-label', t('sleep'));
   $('#sheet-sleep-actions').querySelectorAll('[data-sleep-minutes]').forEach(b => { const n = Number(b.dataset.sleepMinutes); b.textContent = t(n === 0 ? 'sleepNow' : n === 15 ? 'sleep15' : 'sleep60'); });
+  const sc = $('#sheet-compact');
+  sc.textContent = t('compactNow');
+  sc.hidden = a.agent !== 'claude' || !(access.admin || isMine(a));
+  sc.disabled = ['working', 'blocked'].includes(a.status);
+  sc.title = sc.disabled ? statusText(a.status) : t('ctxTooltip');
   if (histFor.terminal !== a.terminal || (a.jobs?.last || 0) !== histFor.last) loadHistory(a);
   if ((a.jobs?.last || 0) !== jobsFor.last || jobsFor.pane !== a.pane || (a.status === 'working') !== !!jobsFor.running) loadJobs();
   else renderJobs();
@@ -999,6 +1004,7 @@ async function doClaim(a, mode, to) {
     refresh();
   } catch (err) { toast(errText(err), true); }
 }
+$('#sheet-compact').addEventListener('click', () => { if (selected) compactContext(selected, $('#sheet-compact')); });
 $('#sheet-sleep-actions').addEventListener('click', e => { const b = e.target.closest('[data-sleep-minutes]'); if (b && selected) doSleep(selected, Number(b.dataset.sleepMinutes)); });
 
 $('#sheet-claim').addEventListener('click', e => {
