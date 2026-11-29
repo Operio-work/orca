@@ -2,15 +2,15 @@
   import { page } from '$app/state';
   import Icon from './Icon.svelte';
   import OperioLogo from './OperioLogo.svelte';
-  import { href, basePath, GITHUB_URL } from '#lib/site.js';
+  import { href, basePath, docsHref, GITHUB_URL } from '#lib/site.js';
 
-  /** @type {{ lang: string, t: any, altHref?: string }} */
-  let { lang, t, altHref } = $props();
+  /** @type {{ lang: string, t: any, altHref?: string, langLinks?: { code: string, tag: string, name: string, href: string }[] }} */
+  let { lang, t, altHref, langLinks } = $props();
 
   const other = $derived(lang === 'es' ? 'en' : 'es');
   const here = $derived(basePath(page.url.pathname));
   const section = $derived(
-    here.startsWith('/catalog') ? 'catalog' : here === '/install' ? 'install' : here === '/compare' ? 'compare' : here === '/managed' ? 'managed' : here === '/whats-new' ? 'whats-new' : ''
+    here.startsWith('/docs') ? 'docs' : here.startsWith('/catalog') ? 'catalog' : here === '/install' ? 'install' : here === '/compare' ? 'compare' : here === '/managed' ? 'managed' : here === '/whats-new' ? 'whats-new' : ''
   );
 
   let scrolled = $state(false);
@@ -33,7 +33,7 @@
     try { localStorage.setItem('operio-orca-theme', next); } catch { /* private mode */ }
   }
 
-  /** Phone menu (the links row does not fit beside the tools below 720px). */
+  /** Phone menu (the links row does not fit beside the tools below 980px). */
   let menuOpen = $state(false);
   // Close it when the page changes (client-side navigation keeps this component alive).
   $effect(() => { void here; menuOpen = false; });
@@ -56,6 +56,7 @@
       <span class="by"><span class="by-word">{t.by}</span><OperioLogo height={20} /></span>
     </div>
     <ul class="links">
+      <li><a href={docsHref(lang)} aria-current={section === 'docs' ? 'page' : undefined}>{t.nav.docs}</a></li>
       <li><a href={href(lang, '/catalog')} aria-current={section === 'catalog' ? 'page' : undefined}>{t.nav.catalog}</a></li>
       <li><a href={href(lang, '/install')} aria-current={section === 'install' ? 'page' : undefined}>{t.nav.install}</a></li>
       <li><a href={href(lang, '/compare')} aria-current={section === 'compare' ? 'page' : undefined}>{t.nav.compare}</a></li>
@@ -63,9 +64,15 @@
       <li class="nav-managed"><a href={href(lang, '/managed')} aria-current={section === 'managed' ? 'page' : undefined}>{t.nav.managed}</a></li>
     </ul>
     <div class="tools">
-      <a class="lang" href={altHref ?? href(other, here)} hreflang={other === 'es' ? 'es-MX' : 'en'} lang={other === 'es' ? 'es-MX' : 'en'} aria-label={t.langSwitch.aria}>
-        {t.langSwitch.short}
-      </a>
+      {#if langLinks}
+        {#each langLinks.filter((l) => l.code !== lang) as l (l.code)}
+          <a class="lang" href={l.href} hreflang={l.tag} lang={l.tag} aria-label={l.name}>{l.code.toUpperCase()}</a>
+        {/each}
+      {:else}
+        <a class="lang" href={altHref ?? href(other, here)} hreflang={other === 'es' ? 'es-MX' : 'en'} lang={other === 'es' ? 'es-MX' : 'en'} aria-label={t.langSwitch.aria}>
+          {t.langSwitch.short}
+        </a>
+      {/if}
       <button type="button" class="icon-btn theme" onclick={toggleTheme} aria-label={dark ? t.theme.toLight : t.theme.toDark}>
         <span class="sun"><Icon name="sun" size={17} /></span>
         <span class="moon"><Icon name="moon" size={17} /></span>
@@ -87,6 +94,7 @@
   <!-- Phone menu: every page link plus GitHub, under the bar. Hidden until the button opens it. -->
   <div id="phone-menu" class="menu" hidden={!menuOpen}>
     <ul>
+      <li><a href={docsHref(lang)} aria-current={section === 'docs' ? 'page' : undefined}>{t.nav.docs}</a></li>
       <li><a href={href(lang, '/catalog')} aria-current={section === 'catalog' ? 'page' : undefined}>{t.nav.catalog}</a></li>
       <li><a href={href(lang, '/install')} aria-current={section === 'install' ? 'page' : undefined}>{t.nav.install}</a></li>
       <li><a href={href(lang, '/compare')} aria-current={section === 'compare' ? 'page' : undefined}>{t.nav.compare}</a></li>
@@ -180,7 +188,7 @@
   .menu-btn, .menu, .scrim { display: none; }
   :global(html:not(.js)) .menu-btn { display: none !important; }
 
-  @media (max-width: 720px) {
+  @media (max-width: 980px) {
     .inner { gap: 4px; }
     .by { display: none; }
     .gh { display: none; }

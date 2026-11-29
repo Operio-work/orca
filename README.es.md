@@ -10,6 +10,8 @@ ORCA significa **Orquesta, Responde, Controla, Aprueba**.
 
 [English](README.md)
 
+**📖 Guías de uso** (en lenguaje sencillo, gratis y Gestionado): [Español](https://make.operio.work/es/docs) · [English](https://make.operio.work/docs) · [Français](https://make.operio.work/fr/docs)
+
 - Ve a cada agente en un mapa en vivo: trabajando, inactivo, terminado o esperándote.
 - Lee lo que escribe un agente, respóndele, contesta sus preguntas con un toque, inicia agentes nuevos.
 - Alertas en el teléfono (web push, opcional) cuando un agente termina o te necesita.

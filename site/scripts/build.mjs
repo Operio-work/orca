@@ -28,6 +28,26 @@ const files = pages.flatMap((p) => [
   p === '/' ? 'index.html' : `${p.slice(1)}.html`,
   p === '/' ? 'es.html' : `es${p}.html`
 ]);
+// Docs: every page in EN, ES and FR, with the same section ids and pictures that exist.
+const docSlugs = ['', 'which', 'managed/start', 'managed/daily', 'managed/agents', 'managed/team', 'free/install', 'free/use', 'artifacts', 'help', 'glossary'];
+for (const slug of docSlugs) {
+  const src = {};
+  for (const l of ['en', 'es', 'fr']) {
+    files.push(`${l === 'en' ? '' : l + '/'}docs${slug ? '/' + slug : ''}.html`);
+    const md = path.join(root, 'src', 'content', 'docs', l, `${slug || 'index'}.md`);
+    src[l] = fs.existsSync(md) ? fs.readFileSync(md, 'utf8') : '';
+    for (const m of src[l].matchAll(/\]\(shot:([a-z0-9-]+)\)/g))
+      if (!fs.existsSync(path.join(root, 'static', 'docs-shots', `${m[1]}-${l}.webp`))) problems.push(`docs ${l}/${slug || 'index'}: missing static/docs-shots/${m[1]}-${l}.webp`);
+  }
+  const shape = (s) => [
+    (s.match(/^#{2,3} /gm) || []).join(''),
+    [...s.matchAll(/\{#([a-z0-9-]+)\}/g)].map((m) => m[1]).join(),
+    [...s.matchAll(/\]\((\/[^)\s]*|shot:[^)\s]+)\)/g)].map((m) => m[1]).sort().join(),
+    [...s.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].length
+  ].join('|');
+  for (const l of ['es', 'fr'])
+    if (shape(src[l]) !== shape(src.en)) problems.push(`docs ${l}/${slug || 'index'}: headings, ids, links, pictures or code blocks differ from English`);
+}
 files.push('404.html', 'install.sh', 'sitemap.xml', 'robots.txt', 'og.png', 'og-es.png', 'favicon.svg');
 for (const f of files) if (!fs.existsSync(path.join(root, 'build', f))) problems.push(`missing build/${f}`);
 
@@ -78,4 +98,4 @@ if (problems.length) {
   console.error('\nBuild check FAILED:\n  ' + problems.join('\n  '));
   process.exit(1);
 }
-console.log(`\nBuild check OK: ${pages.length * 2 + 1} pages (${pages.length} routes x EN/ES + 404), install.sh, sitemap, robots, OG image, releases/${tarName} (sha256 ${pinnedSha}).`);
+console.log(`\nBuild check OK: ${pages.length * 2 + 1} pages (${pages.length} routes x EN/ES + 404) + ${docSlugs.length} docs pages x EN/ES/FR, install.sh, sitemap, robots, OG image, releases/${tarName} (sha256 ${pinnedSha}).`);

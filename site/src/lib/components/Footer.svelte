@@ -1,5 +1,5 @@
 <script>
-  import { href, GITHUB_URL, HERDR_URL, TALK_URL, partnersUrl } from '#lib/site.js';
+  import { href, docsHref, GITHUB_URL, HERDR_URL, TALK_URL, partnersUrl } from '#lib/site.js';
   import OperioLogo from './OperioLogo.svelte';
 
   /** @type {{ lang: string, t: any }} */
@@ -22,6 +22,7 @@
     <div class="cols">
       <div class="col">
         <h2 class="label">{t.footer.product}</h2>
+        <a href={docsHref(lang)}>{t.nav.docs}</a>
         <a href={href(lang, '/catalog')}>{t.nav.catalog}</a>
         <a href={href(lang, '/install')}>{t.nav.install}</a>
         <a href={href(lang, '/compare')}>{t.nav.compare}</a>

@@ -10,6 +10,8 @@ ORCA stands for **Orchestrate, Reply, Check, Approve**.
 
 [Español](README.es.md)
 
+**📖 User guides** (plain language, free and Managed): [English](https://make.operio.work/docs) · [Español](https://make.operio.work/es/docs) · [Français](https://make.operio.work/fr/docs)
+
 - See every agent as a live map: working, idle, done, or waiting on you.
 - Read an agent's output, reply to it, answer its questions with one tap, start new agents.
 - Phone alerts (optional web push) when an agent finishes or needs you.

@@ -1,5 +1,6 @@
 import { entries } from '#lib/catalog.js';
-import { SITE, href } from '#lib/site.js';
+import { SITE, href, docsHref } from '#lib/site.js';
+import { SLUGS, DOC_LANGS } from '#lib/docs.js';
 
 export const prerender = true;
 
@@ -19,9 +20,18 @@ export function GET() {
   </url>`
     )
   );
+  const docs = SLUGS.flatMap((slug) =>
+    DOC_LANGS.map(
+      (l) => `  <url>
+    <loc>${SITE + docsHref(l.code, slug)}</loc>
+${DOC_LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a.tag}" href="${SITE + docsHref(a.code, slug)}"/>`).join('\n')}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE + docsHref('en', slug)}"/>
+  </url>`
+    )
+  );
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls.join('\n')}
+${[...urls, ...docs].join('\n')}
 </urlset>
 `;
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8' } });

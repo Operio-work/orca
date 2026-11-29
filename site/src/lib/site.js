@@ -23,12 +23,22 @@ export function href(lang, path = '/') {
 }
 
 /**
+ * Docs exist in three languages: /docs, /es/docs, /fr/docs.
+ * @param {string} lang
+ * @param {string} [slug]  '' or 'managed/start'
+ */
+export function docsHref(lang, slug = '') {
+  const prefix = lang === 'es' || lang === 'fr' ? '/' + lang : '';
+  return prefix + '/docs' + (slug ? '/' + slug : '');
+}
+
+/**
  * Strip the language prefix from a pathname: '/es/catalog' → '/catalog'.
  * @param {string} pathname
  */
 export function basePath(pathname) {
   const p = pathname.replace(/\/+$/, '') || '/';
-  if (p === '/es') return '/';
-  if (p.startsWith('/es/')) return p.slice(3);
+  if (p === '/es' || p === '/fr') return '/';
+  if (p.startsWith('/es/') || p.startsWith('/fr/')) return p.slice(3);
   return p;
 }
