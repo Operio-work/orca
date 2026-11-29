@@ -27,6 +27,10 @@
 #                         browser on | off | forms on|off | reset | status | test URL
 #   operio-orca artifact    send pages, dashboards and data to ORCA Artifacts (drafts you approve there):
 #                         artifact setup URL TOKEN | status | off | publish PATH | data NAME FILE
+#   operio-orca add artifacts     install ORCA Artifacts (pages and dashboards app) next to ORCA,
+#                         pinned and checked by sha256, signed in through ORCA:
+#                         [--port 7173] [--library DIR] [--url ADDRESS] [--no-service]
+#   operio-orca remove artifacts  stop and remove it (keeps your library and its settings)
 #   operio-orca demo        a demo with two fictional businesses and scripted agents on
 #                         http://127.0.0.1:7172 (--reset, --speed N, --stop)
 #   operio-orca uninstall   remove ORCA (keeps ~/.config/operio-orca unless --purge)
@@ -636,6 +640,205 @@ cmd_artifact() {
   "$NODE_BIN" "$APP_DIR/lib/artifacts-cli.js" "$sub" "$CONFIG_DIR" "$@"
 }
 
+# ─── ORCA Artifacts add-on (https://github.com/Operio-work/orca-artifacts) ────────────────────
+# The release ORCA pins (version, sha256, url) is lib/artifacts-release.json; `add artifacts` again
+# after an ORCA update moves it to the new pin. Settings: $CONFIG_DIR/artifacts.env (mode 600).
+ART_DIR="$PREFIX/artifacts"
+ART_ENV="$CONFIG_DIR/artifacts.env"
+ART_UNIT=operio-orca-artifacts.service
+ART_LABEL=work.operio.orca.artifacts
+ART_PID="$CONFIG_DIR/artifacts.pid"
+SYSTEMD_USER_DIR="$HOME/.config/systemd/user"
+LAUNCHD_USER_DIR="$HOME/Library/LaunchAgents"
+
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'
+  else shasum -a 256 "$1" | awk '{print $1}'; fi
+}
+art_env_get() { [ -f "$ART_ENV" ] || return 0; sed -n "s/^$1=//p" "$ART_ENV" | tail -1; }
+art_healthy() { curl -fsS -m 2 "http://127.0.0.1:$1/healthz" >/dev/null 2>&1; }
+has_systemd_user() { [ "$(uname -s)" = Linux ] && command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; }
+art_stop() {
+  if [ -f "$SYSTEMD_USER_DIR/$ART_UNIT" ] && has_systemd_user; then systemctl --user stop "$ART_UNIT" >/dev/null 2>&1 || true; fi
+  if [ -f "$LAUNCHD_USER_DIR/$ART_LABEL.plist" ]; then launchctl bootout "gui/$(id -u)/$ART_LABEL" >/dev/null 2>&1 || true; fi
+  if [ -f "$ART_PID" ]; then kill "$(cat "$ART_PID")" 2>/dev/null || true; rm -f "$ART_PID"; fi
+}
+
+add_artifacts() {
+  local port="" library="" url="" service=1
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --port) [ $# -ge 2 ] || die "--port needs a number"; port="$2"; shift 2 ;;
+      --library) [ $# -ge 2 ] || die "--library needs a folder"; library="$2"; shift 2 ;;
+      --url) [ $# -ge 2 ] || die "--url needs an address"; url="$2"; shift 2 ;;
+      --no-service) service=0; shift ;;
+      *) die "unknown option for add artifacts: $1 (--port, --library, --url, --no-service)" ;;
+    esac
+  done
+  [ "${OPERIO_ORCA_NO_SERVICE:-0}" = 1 ] && service=0
+  [ -n "$NODE_BIN" ] || die "node not found"
+  "$NODE_BIN" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=12)?0:1)' \
+    || die "ORCA Artifacts needs Node 22.12 or newer (this is $("$NODE_BIN" -v))"
+  local npm_bin; npm_bin="$(command -v npm || true)"; [ -n "$npm_bin" ] || die "npm not found"
+  command -v curl >/dev/null 2>&1 || die "curl not found"
+  local pin="$APP_DIR/lib/artifacts-release.json"
+  local ver sha src
+  ver="$("$NODE_BIN" -p "require('$pin').version")"
+  sha="$("$NODE_BIN" -p "require('$pin').sha256")"
+  src="${OPERIO_ORCA_ARTIFACTS_URL:-$("$NODE_BIN" -p "require('$pin').url")}"
+  local proto='=https'
+  case "$src" in http://127.0.0.1[:/]*|http://localhost[:/]*) proto='=http,https' ;; esac
+
+  # Earlier settings win over defaults, so running this again only moves the version.
+  port="${port:-$(art_env_get PORT)}"; port="${port:-7173}"
+  case "$port" in ''|*[!0-9]*) die "--port must be a number" ;; esac
+  [ "$port" != "$(port)" ] || die "port $port is ORCA's own; pick another (--port)"
+  library="${library:-$(art_env_get ARTIFACTS_LIBRARY)}"; library="${library:-$HOME/orca-artifacts}"
+  case "$library" in /*) ;; *) library="$PWD/$library" ;; esac
+  url="${url:-$(art_env_get ORIGIN)}"; url="${url:-http://127.0.0.1:$port}"
+  url="${url%/}"
+  case "$url" in https://*|http://127.0.0.1:*|http://localhost:*) ;; *) die "--url must be https:// (or http://127.0.0.1:PORT on this machine)" ;; esac
+
+  # A global for the temp folder: the EXIT trap runs after this function's locals are gone.
+  UPDATE_TMP="$(mktemp -d)"; local tmp="$UPDATE_TMP"
+  trap 'rm -rf "${UPDATE_TMP:-}"' EXIT
+  say "downloading ORCA Artifacts $ver"
+  curl -fsSL --proto "$proto" --tlsv1.2 --retry 2 -o "$tmp/a.tar.gz" "$src" || die "could not download $src. Nothing was changed."
+  [ "$(sha256_file "$tmp/a.tar.gz")" = "$sha" ] || die "the download does not match the pinned sha256. Nothing was changed."
+  say "ORCA Artifacts $ver verified (sha256)"
+  mkdir -p "$tmp/x" && tar -xzf "$tmp/a.tar.gz" -C "$tmp/x" --strip-components=1
+  [ -f "$tmp/x/build/index.js" ] || die "the release has no build/index.js. Nothing was changed."
+  say "installing its one dependency (npm ci)"
+  (cd "$tmp/x" && NPM_CONFIG_UPDATE_NOTIFIER=false "$npm_bin" ci --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null) \
+    || die "npm ci failed; check your network or npm settings. Nothing was changed."
+
+  art_stop
+  mkdir -p "$PREFIX"
+  rm -rf "$ART_DIR.old"; [ -d "$ART_DIR" ] && mv "$ART_DIR" "$ART_DIR.old"
+  mv "$tmp/x" "$ART_DIR"; rm -rf "$ART_DIR.old"
+
+  if [ ! -e "$library" ]; then
+    mkdir -p "$library/site" "$library/dashboards/data" "$library/state"
+    cp -R "$ART_DIR/starter/." "$library/"
+    say "new library: $library"
+  fi
+  [ -d "$library" ] || die "$library is not a folder"
+
+  local token; token="$(art_env_get ARTIFACTS_PUBLISH_TOKEN)"
+  [ "${#token}" -ge 24 ] || token="$("$NODE_BIN" -e "process.stdout.write(require('crypto').randomBytes(24).toString('hex'))")"
+  local tz; tz="$(art_env_get ARTIFACTS_TZ)"
+  [ -n "$tz" ] || tz="$(timedatectl show -p Timezone --value 2>/dev/null || readlink /etc/localtime 2>/dev/null | sed -n 's#.*zoneinfo/##p' || true)"
+  local share; share="$(art_env_get ARTIFACTS_SHARE_LINKS)"
+  mkdir -p "$CONFIG_DIR/logs"
+  ( umask 077
+    {
+      echo "# ORCA Artifacts settings (operio-orca add artifacts). Restart after a change: operio-orca add artifacts"
+      echo "PORT=$port"
+      echo "HOST=127.0.0.1"
+      echo "ORIGIN=$url"
+      echo "BODY_SIZE_LIMIT=8M"
+      echo "ARTIFACTS_LIBRARY=$library"
+      echo "ARTIFACTS_AUTH=orca"
+      echo "ARTIFACTS_ORCA_URL=$(panel_url)"
+      echo "ARTIFACTS_PUBLISH_TOKEN=$token"
+      [ -z "$tz" ] || echo "ARTIFACTS_TZ=$tz"
+      echo "# 1 = public read-only links that expire. Only useful when people outside this machine can open --url."
+      echo "ARTIFACTS_SHARE_LINKS=${share:-0}"
+    } > "$ART_ENV.tmp" )
+  mv "$ART_ENV.tmp" "$ART_ENV"; chmod 600 "$ART_ENV"
+
+  local node_dir; node_dir="$(dirname "$NODE_BIN")"
+  if [ "$service" = 1 ] && has_systemd_user; then
+    mkdir -p "$SYSTEMD_USER_DIR"
+    cat > "$SYSTEMD_USER_DIR/$ART_UNIT" <<EOF
+[Unit]
+Description=ORCA Artifacts (pages and dashboards), next to ORCA
+
+[Service]
+Type=simple
+EnvironmentFile=$ART_ENV
+Environment=NODE_ENV=production
+WorkingDirectory=$ART_DIR
+ExecStart=$NODE_BIN $ART_DIR/build/index.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+EOF
+    systemctl --user daemon-reload
+    systemctl --user enable --now "$ART_UNIT" >/dev/null 2>&1 || die "systemd could not start $ART_UNIT (systemctl --user status $ART_UNIT)"
+    systemctl --user restart "$ART_UNIT"
+  elif [ "$service" = 1 ] && [ "$(uname -s)" = Darwin ]; then
+    mkdir -p "$LAUNCHD_USER_DIR"
+    local log="$CONFIG_DIR/logs/artifacts.log"
+    cat > "$LAUNCHD_USER_DIR/$ART_LABEL.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$ART_LABEL</string>
+  <key>ProgramArguments</key><array><string>/bin/sh</string><string>-c</string><string>set -a; . "$ART_ENV"; set +a; cd "$ART_DIR" &amp;&amp; NODE_ENV=production exec "$NODE_BIN" build/index.js</string></array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>$node_dir:/usr/bin:/bin</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>StandardOutPath</key><string>$log</string>
+  <key>StandardErrorPath</key><string>$log</string>
+</dict>
+</plist>
+EOF
+    launchctl bootstrap "gui/$(id -u)" "$LAUNCHD_USER_DIR/$ART_LABEL.plist" 2>/dev/null || launchctl kickstart -k "gui/$(id -u)/$ART_LABEL"
+  else
+    ( set -a; . "$ART_ENV"; set +a; cd "$ART_DIR" || exit 1
+      NODE_ENV=production nohup "$NODE_BIN" build/index.js >>"$CONFIG_DIR/logs/artifacts.log" 2>&1 </dev/null &
+      echo $! > "$ART_PID" )
+    say "started without a service (it stops when you log out); run operio-orca add artifacts again to start it"
+  fi
+  local i; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do art_healthy "$port" && break; sleep 0.5; done
+  art_healthy "$port" || die "ORCA Artifacts did not start on port $port; see $CONFIG_DIR/logs/artifacts.log or: systemctl --user status $ART_UNIT"
+
+  # ORCA publishes there and its Artifacts button signs people in (one sign-in).
+  "$NODE_BIN" "$APP_DIR/lib/artifacts-cli.js" setup "$CONFIG_DIR" "$url" "$token" >/dev/null \
+    || die "ORCA Artifacts runs, but ORCA could not connect to $url (operio-orca artifact status)"
+  say "ORCA Artifacts $ver is running: $url"
+  say "  library:  $library"
+  say "  open it:  the Artifacts button in ORCA (signs you in)"
+  [ "$url" = "http://127.0.0.1:$port" ] || say "  make sure $url reaches 127.0.0.1:$port (for example: tailscale serve)"
+}
+
+remove_artifacts() {
+  [ $# -eq 0 ] || die "remove artifacts takes no options"
+  art_stop
+  if [ -f "$SYSTEMD_USER_DIR/$ART_UNIT" ]; then
+    if has_systemd_user; then systemctl --user disable "$ART_UNIT" >/dev/null 2>&1 || true; fi
+    rm -f "$SYSTEMD_USER_DIR/$ART_UNIT"
+    if has_systemd_user; then systemctl --user daemon-reload >/dev/null 2>&1 || true; fi
+  fi
+  rm -f "$LAUNCHD_USER_DIR/$ART_LABEL.plist"
+  rm -rf "$ART_DIR"
+  [ -n "$NODE_BIN" ] && "$NODE_BIN" "$APP_DIR/lib/artifacts-cli.js" off "$CONFIG_DIR" >/dev/null 2>&1 || true
+  say "ORCA Artifacts removed. Kept your library ($(art_env_get ARTIFACTS_LIBRARY)) and $ART_ENV."
+}
+
+cmd_add() {
+  case "${1:-}" in
+    artifacts) shift; add_artifacts "$@" ;;
+    ''|help|-h|--help) printf '%s\n' 'operio-orca add artifacts [--port 7173] [--library DIR] [--url ADDRESS] [--no-service]' \
+      '  installs ORCA Artifacts next to ORCA (pinned release, checked by sha256), starts it as a service,' \
+      '  and links ORCA to it: agents publish there, the Artifacts button signs you in.' \
+      '  --library  your pages and dashboards (default ~/orca-artifacts; made if missing)' \
+      '  --url      the address people open, if not this machine (https://…, e.g. a tailscale serve name)' \
+      '  Run it again after operio-orca update to move to the version ORCA pins.' ;;
+    *) die "unknown add-on: $1 (artifacts)" ;;
+  esac
+}
+cmd_remove() {
+  case "${1:-}" in
+    artifacts) shift; remove_artifacts "$@" ;;
+    *) die "usage: operio-orca remove artifacts" ;;
+  esac
+}
+
 cmd_packs() {
   local sub="${1:-}"
   case "$sub" in
@@ -786,6 +989,7 @@ cmd_demo() {
 cmd_version() {
   [ -n "$NODE_BIN" ] || die "node not found"
   "$NODE_BIN" -p "'operio-orca ' + require('$APP_DIR/package.json').version"
+  if [ -f "$ART_DIR/package.json" ]; then "$NODE_BIN" -p "'ORCA Artifacts ' + require('$ART_DIR/package.json').version"; fi
   if [ -f "$PREFIX/manifest.json" ]; then
     "$NODE_BIN" -p "const m=require('$PREFIX/manifest.json'); 'herdr ' + m.herdr + ' (' + m.herdrAsset + ', sha256 ' + m.herdrSha256 + ')'"
   fi
@@ -809,10 +1013,12 @@ case "${1:-help}" in
   kb) shift; cmd_kb "$@" ;;
   browser) shift; cmd_browser "$@" ;;
   artifact|artifacts) shift; cmd_artifact "$@" ;;
+  add) shift; cmd_add "$@" ;;
+  remove) shift; cmd_remove "$@" ;;
   demo) shift; cmd_demo "$@" ;;
   uninstall) shift; cmd_uninstall "$@" ;;
   run) cmd_run ;;
   version|--version|-V) cmd_version ;;
-  help|-h|--help) sed -n '2,31p' "$self" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,38p' "$self" | sed 's/^# \{0,1\}//' ;;
   *) die "unknown command: $1 (try: operio-orca help)" ;;
 esac

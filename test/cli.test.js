@@ -483,3 +483,28 @@ test('kb: add from stdin, list, status, search (argument or stdin, --json, -n, -
   assert.equal(run(['kb', 'list']).stdout, '');
   assert.equal(run(['skills', 'remove', 'business-knowledge']).code, 0);
 });
+
+// ─── add artifacts: the ORCA Artifacts add-on ─────────────────────────────────
+test('add artifacts: usage, pinned release, refusals before anything is downloaded', () => {
+  let r = run(['add']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /operio-orca add artifacts \[--port 7173\]/);
+  assert.match(run(['help']).out, /operio-orca add artifacts\s+install ORCA Artifacts/);
+  assert.match(run(['help']).out, /operio-orca version\s+print versions/);
+  r = run(['add', 'nope']);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /unknown add-on: nope/);
+  r = run(['add', 'artifacts', '--port', String(PORT)]);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, new RegExp(`port ${PORT} is ORCA's own`));
+  r = run(['add', 'artifacts', '--port', '7173', '--url', 'http://example.com']);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /--url must be https:\/\//);
+  r = run(['remove', 'nothing']);
+  assert.notEqual(r.code, 0);
+
+  const pin = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'artifacts-release.json'), 'utf8'));
+  assert.match(pin.version, /^\d+\.\d+\.\d+$/);
+  assert.match(pin.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(pin.url, `https://github.com/Operio-work/orca-artifacts/releases/download/v${pin.version}/orca-artifacts-${pin.version}.tar.gz`);
+});

@@ -241,6 +241,20 @@ launchd agents, `operio-orca start`), and agents run inside herdr, so every agen
 Existing installs: `operio-orca update` (or running the installer again) rewrites the service
 files with the `EnvironmentFile=` line.
 
+## ORCA Artifacts (pages and dashboards)
+
+[ORCA Artifacts](https://github.com/Operio-work/orca-artifacts) is where your agents' reports, live pages and
+dashboards show up. Agents publish drafts; a person approves them. Install it next to ORCA with one command:
+
+```bash
+operio-orca add artifacts            # pinned release, checked by sha256; service on 127.0.0.1:7173
+```
+
+Your library goes in `~/orca-artifacts` (`--library DIR` for another folder). The **Artifacts** button in ORCA
+opens it signed in. To open it from your phone, put it behind `tailscale serve` and pass that address with
+`--url https://…`. Run the command again after `operio-orca update`; `operio-orca remove artifacts` takes it
+away and keeps your library.
+
 ## Demo
 
 `operio-orca demo` starts a second panel on **http://127.0.0.1:7172** with two fictional

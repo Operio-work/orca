@@ -60,6 +60,23 @@ else
   rm -f "$LAUNCHD_DIR/$LABEL.plist" "$LAUNCHD_DIR/$LABEL-herdr.plist"
 fi
 
+# ORCA Artifacts (operio-orca add artifacts): its service, or the copy started by hand. The library stays.
+if [ -f "$SYSTEMD_DIR/operio-orca-artifacts.service" ]; then
+  if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+    systemctl --user disable --now operio-orca-artifacts.service >/dev/null 2>&1 || true
+  fi
+  rm -f "$SYSTEMD_DIR/operio-orca-artifacts.service"
+  if command -v systemctl >/dev/null 2>&1; then systemctl --user daemon-reload >/dev/null 2>&1 || true; fi
+fi
+if [ -f "$LAUNCHD_DIR/$LABEL.artifacts.plist" ]; then
+  launchctl bootout "gui/$(id -u)/$LABEL.artifacts" >/dev/null 2>&1 || true
+  rm -f "$LAUNCHD_DIR/$LABEL.artifacts.plist"
+fi
+if [ -f "$CONFIG_DIR/artifacts.pid" ]; then
+  kill "$(cat "$CONFIG_DIR/artifacts.pid")" 2>/dev/null || true
+  rm -f "$CONFIG_DIR/artifacts.pid"
+fi
+
 # A panel started by hand (no service).
 if [ -f "$CONFIG_DIR/operio-orca.pid" ]; then
   kill "$(cat "$CONFIG_DIR/operio-orca.pid")" 2>/dev/null || true

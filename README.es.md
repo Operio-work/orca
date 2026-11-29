@@ -221,6 +221,21 @@ herdr, así que todos la ven.
 Instalaciones existentes: `operio-orca update` (o correr el instalador de nuevo) reescribe los
 archivos de servicio con la línea `EnvironmentFile=`.
 
+## ORCA Artifacts (páginas y tableros)
+
+[ORCA Artifacts](https://github.com/Operio-work/orca-artifacts) es donde aparecen los reportes, páginas vivas y
+tableros de tus agentes. Los agentes publican borradores; una persona los aprueba. Se instala junto a ORCA con un
+comando:
+
+```bash
+operio-orca add artifacts            # versión fija, verificada con sha256; servicio en 127.0.0.1:7173
+```
+
+Tu biblioteca queda en `~/orca-artifacts` (`--library CARPETA` para otra). El botón **Artifacts** de ORCA la abre
+con tu sesión. Para abrirla desde el teléfono, ponla detrás de `tailscale serve` y pasa esa dirección con
+`--url https://…`. Vuelve a correr el comando después de `operio-orca update`; `operio-orca remove artifacts` la
+quita y conserva tu biblioteca.
+
 ## Demo
 
 `operio-orca demo` inicia un segundo panel en **http://127.0.0.1:7172** con dos negocios
