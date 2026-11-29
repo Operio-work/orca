@@ -3,6 +3,18 @@
 All notable changes to ORCA. Versions follow [Semantic Versioning](https://semver.org).
 The installer pins one panel release and one herdr release together; `operio-orca update` moves both.
 
+## [0.11.6] - 2026-11-29
+
+### Added
+- **`operio-orca add artifacts`.** Installs ORCA Artifacts (pages and dashboards your agents publish, approved
+  by a person) next to ORCA: a pinned release checked by sha256, a service on 127.0.0.1:7173, a library in
+  `~/orca-artifacts`, and ORCA linked to it so agents publish there and the Artifacts button signs you in.
+  `operio-orca remove artifacts` takes it away and keeps the library; the uninstaller removes its service.
+
+### Fixed
+- On phones, the Sleep and Compact buttons no longer cover agent names on the Map. They are in the agent's
+  panel instead, which now has **Compact now** too.
+
 ## [0.11.5] - 2026-11-29
 
 ### Added

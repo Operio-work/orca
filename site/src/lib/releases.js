@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.11.6',
+    title: { en: 'Pages and dashboards, one command away', es: 'Páginas y tableros, a un comando' },
+    items: [
+      {
+        title: { en: 'Install ORCA Artifacts next to ORCA', es: 'Instala ORCA Artifacts junto a ORCA' },
+        body: {
+          en: '`operio-orca add artifacts` installs the app where your agents publish reports, live pages and dashboards. A person approves each one before anyone sees it, and the Artifacts button in ORCA opens it signed in. Artifacts 0.4 adds share links that expire, Drive links and a settings screen for your name, logo and colour.',
+          es: '`operio-orca add artifacts` instala la app donde tus agentes publican reportes, páginas vivas y tableros. Una persona aprueba cada uno antes de que alguien lo vea, y el botón Artifacts de ORCA la abre con tu sesión. Artifacts 0.4 suma enlaces para compartir que vencen, enlaces de Drive y una pantalla de ajustes para tu nombre, logo y color.',
+        },
+      },
+      {
+        title: { en: 'Agent names stay readable on phones', es: 'Los nombres se leen bien en el teléfono' },
+        body: {
+          en: 'On phones the Sleep and Compact buttons moved from the Map cards into the agent’s panel, so they no longer cover long names.',
+          es: 'En el teléfono, los botones Dormir y Compactar pasaron de las tarjetas del Mapa al panel del agente, así ya no tapan los nombres largos.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.5',
     title: { en: 'Agents keep their context lean', es: 'Agentes con el contexto ligero' },
     items: [
