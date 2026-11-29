@@ -5,6 +5,7 @@
 //   operio-orca-send <agent> -             read the message from stdin
 //   operio-orca-send --list                who you are linked with, and how
 //   operio-orca-send --last <agent> [n]    the other agent's latest output (n lines, default 80)
+//   operio-orca-send phase <name>         mark a task phase for context compaction
 // <agent> is a name (e.g. sable) or a pane id (w1:p7). Only linked agents can be reached;
 // links are made by a person in ORCA. Talks to the ORCA server over a local socket
 // (~/.config/operio-orca/agents.sock), which works out which agent you are from your process.
@@ -48,7 +49,7 @@ async function main() {
   const args = process.argv.slice(2);
   const pid = process.pid;
   if (!args.length || args[0] === '-h' || args[0] === '--help') {
-    console.log('usage: operio-orca-send <agent> "message" | operio-orca-send <agent> - | operio-orca-send --list | operio-orca-send --last <agent> [lines]');
+    console.log('usage: operio-orca-send <agent> "message" | operio-orca-send <agent> - | operio-orca-send --list | operio-orca-send --last <agent> [lines] | operio-orca-send phase <name>');
     return;
   }
   if (args[0] === '--list') {
@@ -63,6 +64,13 @@ async function main() {
     const r = await call('GET', `/last?pid=${pid}&of=${encodeURIComponent(args[1])}&lines=${Number(args[2]) || 80}`);
     console.log(`── ${r.name} (${r.status}) ──`);
     process.stdout.write(r.text.endsWith('\n') ? r.text : r.text + '\n');
+    return;
+  }
+  if (args[0] === 'phase') {
+    const name = args.slice(1).join(' ').trim();
+    if (!name || name.length > 120 || /[\u0000-\u001F]/.test(name)) throw new Error('phase name must be 1–120 characters on one line');
+    await call('POST', '/phase', { pid, name });
+    console.log(`ORCA phase marked: ${name}`);
     return;
   }
   const [to, ...rest] = args;

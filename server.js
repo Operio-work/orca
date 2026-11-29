@@ -19,7 +19,7 @@ const os = require('os');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const vm = require('vm');
-const { execFile } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
 const webpush = require('web-push');
 const guard = require('./lib/guard');
 const routinesLib = require('./lib/routines');
@@ -323,6 +323,8 @@ let state = { tags: {}, tagColors: {}, subs: [] };
 try { state = { ...state, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) }; } catch { /* first run */ }
 state.opencodeSessions = state.opencodeSessions || {};
 state.sleeping = state.sleeping || {};
+state.contextCommits = state.contextCommits || {};
+state.contextPhases = state.contextPhases || {};
 const storedContextRule = state.contextRule || {};
 let cleanContextRule;
 try { cleanContextRule = contextLib.normalizeRule(storedContextRule); }
@@ -705,34 +707,79 @@ state.born = state.born || {}; // terminal -> { at (first seen, null = before OR
 const lastLive = new Map();    // terminal -> agent at the last poll
 const missing = new Map();     // terminal -> polls it has been missing for
 const ended = new Set();       // terminals ORCA itself ended (so they aren't also logged as gone)
-const compactMemo = new Map(); // Claude session -> last successful compact time
+const compactMemo = new Map((state.contextRule.lastRuns || []).filter(run => run.session && Number.isFinite(run.at)).map(run => [run.session, run.at])); // Claude session -> last successful compact time
 let compactInFlight = false;
-function rememberCompact(a, before, at, auto) {
-  state.contextRule.lastRuns = [{ pane: a.pane, name: a.name || a.pane, before, at, auto }, ...(state.contextRule.lastRuns || [])].slice(0, 10);
+function rememberCompact(a, before, at, trigger, auto) {
+  state.contextRule.lastRuns = [{ pane: a.pane, name: a.name || a.pane, session: a.session || null, before, at, trigger, auto }, ...(state.contextRule.lastRuns || [])].slice(0, 10);
   saveState();
   if (a.session) compactMemo.set(a.session, at);
 }
-async function compactAgent(a, { auto = false, who = null } = {}) {
+async function compactAgent(a, { auto = false, who = null, trigger = null } = {}) {
   const before = a.context?.tokens ?? null;
-  await herdr(['agent', 'prompt', a.pane, '/compact'], 10000);
+  await herdr(['agent', 'prompt', a.pane, `/compact ${contextLib.DEFAULT_FOCUS}`], 10000);
   const at = Date.now();
-  rememberCompact(a, before, at, auto);
-  jr(who, 'agent.compact', a, { before, auto });
-  log('agent.compact', { pane: a.pane, before, auto });
+  rememberCompact(a, before, at, trigger, auto);
+  jr(who, 'agent.compact', a, { before, auto, trigger });
+  log('agent.compact', { pane: a.pane, before, auto, trigger });
   return { ok: true, before };
+}
+function eventTriggers(a) {
+  const enabled = state.contextRule.triggers || {}, fired = [];
+  const cwd = a.cwd && path.resolve(expandHome(a.cwd));
+  if (enabled.commit && cwd) {
+    try {
+      const hash = execFileSync('git', ['-C', cwd, 'log', '-1', '--format=%H'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 1500 }).trim();
+      if (hash && a.session) {
+        const old = state.contextCommits[a.session];
+        if (!old) { state.contextCommits[a.session] = hash; saveState(); }
+        else if (contextLib.detectCommitTrigger(old, hash)) { fired.push('commit'); a.pendingCommitHash = hash; }
+      }
+    } catch { /* not a git repository */ }
+  }
+  if ((enabled.todos || enabled.tests) && a.session) {
+    const file = transcript.findTranscript(CLAUDE_PROJECTS, a.session);
+    if (file) {
+      try {
+        const last = compactMemo.get(a.session) || 0;
+        const stat = fs.statSync(file), size = Math.min(stat.size, 2 * 1024 * 1024), fd = fs.openSync(file, 'r');
+        let raw;
+        try { const buf = Buffer.alloc(size); fs.readSync(fd, buf, 0, size, stat.size - size); raw = buf.toString('utf8'); }
+        finally { fs.closeSync(fd); }
+        if (stat.size > size) raw = raw.slice(Math.max(0, raw.indexOf('\n') + 1));
+        const rows = raw.trim().split('\n').slice(-1200).map(line => { try { return JSON.parse(line); } catch { return null; } }).filter(row => {
+          if (!row) return false;
+          const at = typeof row.timestamp === 'number' ? row.timestamp : Date.parse(row.timestamp || '');
+          return !last || (Number.isFinite(at) && at > last);
+        });
+        fired.push(...contextLib.detectTranscriptTriggers(rows).filter(trigger => enabled[trigger] && trigger !== 'phase'));
+      } catch { /* transcript may be rotating */ }
+    }
+  }
+  const marker = a.session && state.contextPhases[a.session];
+  if (enabled.phase && marker && (!compactMemo.has(a.session) || marker.at > compactMemo.get(a.session))) fired.push('phase');
+  return [...new Set(fired)];
 }
 async function autoCompactOne(agents, now) {
   if (compactInFlight || !state.contextRule.on) return;
   for (const a of agents) {
-    const lastCompact = compactMemo.get(a.session);
+    const lastCompact = compactMemo.get(a.session) || (a.context?.compacted ? a.context.at : undefined);
     if (Number.isFinite(lastCompact) && (!Number.isFinite(a.context?.at) || a.context.at < lastCompact)) continue;
     const prevState = prev.get(a.pane);
     const candidate = { ...a, since: prevState?.status === a.status ? prevState.since : now,
       sleeping: !!state.sleeping[a.pane], worker: state.instances[a.terminal]?.type === 'worker',
       askInFlight: askInFlight(a.terminal) || (sentAsk.get(a.terminal)?.at || 0) > now - 15000 };
-    if (!contextLib.shouldCompact(candidate, state.contextRule, now, compactMemo)) continue;
+    const eligible = a.agent === 'claude' && ['idle', 'done'].includes(a.status) && !candidate.sleeping && !candidate.worker && !candidate.askInFlight && !!a.session && Number.isFinite(a.context?.tokens);
+    const trigger = eligible ? eventTriggers(a)[0] || null : null;
+    const debounceOk = !Number.isFinite(lastCompact) || now - lastCompact >= contextLib.DEFAULT_RULE.debounceMin * 60000;
+    const idleLongEnough = Number.isFinite(candidate.since) && now - candidate.since >= state.contextRule.idleMin * 60000;
+    const eventReady = !!trigger && a.context.tokens >= contextLib.DEFAULT_RULE.minTokens && idleLongEnough && debounceOk;
+    const fallbackReady = contextLib.shouldCompact(candidate, state.contextRule, now, compactMemo) && debounceOk;
+    if (!eventReady && !fallbackReady) continue;
     compactInFlight = true;
-    try { await compactAgent(a, { auto: true }); }
+    try {
+      await compactAgent(a, { auto: true, trigger: eventReady ? trigger : 'threshold' });
+      if (eventReady && trigger === 'commit' && a.session && a.pendingCommitHash) { state.contextCommits[a.session] = a.pendingCommitHash; saveState(); }
+    }
     catch (e) { log('agent.compact_failed', { pane: a.pane, code: e.code || 'internal' }); }
     finally { compactInFlight = false; }
     break;
@@ -1882,6 +1929,18 @@ const agentServer = http.createServer(async (req, res) => {
     const found = await agentOfPid(pid);
     if (!found) throw new HttpError(403, 'not_an_agent');
     const { me, agents } = found;
+
+    if (req.method === 'POST' && url.pathname === '/phase') {
+      if (me.agent !== 'claude' || !me.session) throw new HttpError(400, 'not_claude');
+      const name = String(body.name || '').trim();
+      if (!name || name.length > 120 || /[\u0000-\u001F]/.test(name)) throw new HttpError(400, 'bad_phase');
+      state.contextPhases[me.session] = { name, at: Date.now() };
+      const phases = Object.entries(state.contextPhases).sort((a, b) => a[1].at - b[1].at);
+      while (phases.length > 256) delete state.contextPhases[phases.shift()[0]];
+      saveState();
+      jr(null, 'agent.phase', me, { phase: name });
+      return reply(200, { ok: true, phase: name });
+    }
 
     if (req.method === 'GET' && url.pathname === '/links') return reply(200, { me: { name: nameOf(me), pane: me.pane }, links: linksOf(me, agents) });
 

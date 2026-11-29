@@ -26,9 +26,34 @@ test('lastContext treats compact boundary postTokens as the current context size
   assert.deepEqual(context.lastContext(file('boundary.jsonl', line('assistant', usage) + '\n' + boundary + '\n')), { tokens: 30619, at: Date.parse('2026-11-21T12:35:00Z'), compacted: true });
 });
 test('normalizeRule defaults off, clamps numbers and rejects invalid values', () => {
-  assert.deepEqual(context.normalizeRule(), { on: false, threshold: 250000, idleMin: 2 });
-  assert.deepEqual(context.normalizeRule({ on: true, threshold: 1, idleMin: 99 }), { on: true, threshold: 50000, idleMin: 60 });
+  assert.deepEqual(context.normalizeRule(), { ...context.DEFAULT_RULE, triggers: { commit: false, todos: false, tests: false, phase: false } });
+  assert.deepEqual(context.normalizeRule({ on: true, threshold: 1, idleMin: 99, minTokens: 100000, debounceMin: 60, focus: 'custom', triggers: { commit: true } }), { ...context.DEFAULT_RULE, on: true, threshold: 50000, idleMin: 60, triggers: { commit: true, todos: false, tests: false, phase: false } });
   assert.throws(() => context.normalizeRule({ on: 'yes' }), TypeError);
+  assert.throws(() => context.normalizeRule({ triggers: { extra: true } }), TypeError);
+  assert.throws(() => context.normalizeRule({ triggers: { todos: 'yes' } }), TypeError);
+});
+test('transcript triggers detect completed todos, test recovery in one turn, and ORCA phase markers', () => {
+  const tool = (name, id, input = {}) => ({ type: 'tool_use', name, id, input });
+  const result = (id, is_error, content = '') => ({ type: 'tool_result', tool_use_id: id, is_error, content });
+  const rows = [
+    { type: 'assistant', message: { content: [tool('TodoWrite', 'todo', { todos: [{ status: 'completed' }, { status: 'done' }] }), tool('Bash', 'failed', { command: 'npm test' })] } },
+    { type: 'user', message: { content: [result('failed', true, 'exit code 1')] } },
+    { type: 'assistant', message: { content: [tool('Bash', 'passed', { command: 'npm test' }), tool('Bash', 'phase', { command: 'operio-orca-send phase review' })] } },
+    { type: 'user', message: { content: [result('passed', false, 'tests passed')] } },
+  ];
+  assert.deepEqual(context.detectTranscriptTriggers(rows), ['tests', 'todos', 'phase']);
+  assert.deepEqual(context.detectTranscriptTriggers([
+    { type: 'assistant', message: { content: [tool('Bash', 'failed', { command: 'pytest' })] } },
+    { type: 'user', message: { content: [result('failed', true)] } },
+    { type: 'user', message: { content: 'new request' } },
+    { type: 'assistant', message: { content: [tool('Bash', 'passed', { command: 'pytest' })] } },
+    { type: 'user', message: { content: [result('passed', false)] } },
+  ]), []);
+});
+test('commit trigger requires a prior hash and a change', () => {
+  assert.equal(context.detectCommitTrigger(null, 'a'), false);
+  assert.equal(context.detectCommitTrigger('a', 'a'), false);
+  assert.equal(context.detectCommitTrigger('a', 'b'), true);
 });
 test('shouldCompact requires enabled rule, idle Claude, sufficient context and elapsed idle time', () => {
   const now = 10_000_000;
@@ -41,4 +66,5 @@ test('shouldCompact requires enabled rule, idle Claude, sufficient context and e
   assert.equal(context.shouldCompact({ ...agent, worker: true }, rule, now), false);
   assert.equal(context.shouldCompact({ ...agent, askInFlight: true }, rule, now), false);
   assert.equal(context.shouldCompact({ ...agent, context: { tokens: 249999 } }, rule, now), false);
+  assert.equal(context.shouldCompact({ ...agent, context: { tokens: 300000, at: now - 5 * 60000, compacted: true } }, rule, now), false);
 });

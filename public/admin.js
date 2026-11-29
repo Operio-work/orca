@@ -314,15 +314,21 @@
     const field = (key, label, min, max) => { const wrap = el('label', 'ctx-field'); wrap.append(el('span', null, label)); const input = el('input'); input.type = 'number'; input.min = min; input.max = max; input.value = cfg[key]; wrap.append(input); return input; };
     const threshold = field('threshold', t('ctxThreshold'), 50000, 900000);
     const idle = field('idleMin', t('ctxIdle'), 1, 60);
+    const triggerLabels = ['commit', 'todos', 'tests', 'phase'].map(key => {
+      const label = el('label', 'adm-switch'), input = el('input'); input.type = 'checkbox'; input.checked = !!cfg.triggers?.[key];
+      label.append(input, el('span', null, t('ctxTrigger_' + key)));
+      return { key, label, input };
+    });
     const save = el('button', 'btn primary', t('ctxSave')); save.type = 'submit';
-    form.append(sw, threshold.parentElement, idle.parentElement, save);
+    form.append(sw, threshold.parentElement, idle.parentElement, ...triggerLabels.map(x => x.label), save);
     form.addEventListener('submit', async e => { e.preventDefault(); save.disabled = true;
-      try { cfg = await post('/api/context-rule', { on: toggle.checked, threshold: Number(threshold.value), idleMin: Number(idle.value) }); toast(t('ctxSaved')); show('context', true); }
+      try { cfg = await post('/api/context-rule', { on: toggle.checked, threshold: Number(threshold.value), idleMin: Number(idle.value), triggers: Object.fromEntries(triggerLabels.map(x => [x.key, x.input.checked])) }); toast(t('ctxSaved')); show('context', true); }
       catch (err) { toast(errText(err), true); save.disabled = false; }
     });
+    out.push(p('ctx-fixed', t('ctxMinTokensFixed')), p('ctx-fixed', t('ctxDebounceFixed')), p('ctx-fixed', t('ctxFocusFixed')), p('ctx-fixed', t('ctxPhaseHelpFixed')));
     out.push(form, el('h4', 'adm-sub', t('ctxLastRuns')));
     const runs = el('ol', 'ctx-runs');
-    for (const run of cfg.lastRuns || []) { const li = el('li', 'ctx-run'); li.append(el('strong', 'ctx-run-name', run.name || run.pane), el('span', 'ctx-run-meta', `${new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(run.before || 0)} · ${run.auto ? t('ctxRunAuto') : t('ctxRunManual')}`)); runs.append(li); }
+    for (const run of cfg.lastRuns || []) { const li = el('li', 'ctx-run'); li.append(el('strong', 'ctx-run-name', run.name || run.pane)); const meta = el('span', 'ctx-run-meta', `${new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(run.before || 0)} · ${run.auto ? t('ctxRunAuto') : t('ctxRunManual')}`); if (run.trigger) meta.append(document.createTextNode(' · ' + t('ctxTriggerRun_' + run.trigger))); li.append(meta); runs.append(li); }
     if (!runs.childElementCount) runs.append(el('li', 'hint', t('ctxNoRuns')));
     out.push(runs); return out;
   }

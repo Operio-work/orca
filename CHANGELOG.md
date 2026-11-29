@@ -9,6 +9,10 @@ The installer pins one panel release and one herdr release together; `operio-orc
 - **Context meter and compaction controls.** Claude agent cards show current context and offer
   “Compact now”. Admin → Context can enable idle auto-compact and set its token threshold and
   idle time; it is off by default and keeps the ten most recent compactions.
+- **Task phase triggers for context compaction.** Admin → Context can enable compaction after a
+  new commit, completed todos, tests recovered after a failure, or an ORCA phase marker. Each
+  trigger is off by default; event compaction requires 80k context tokens and observes a fixed
+  10-minute cooldown.
 
 ## [0.11.4] - 2026-11-29
 

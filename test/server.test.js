@@ -357,7 +357,7 @@ test('knowledge access: admins limit a collection to tags or names; the test sea
   // Two agents; sable's pane shell is this test process, so a command it runs is "inside sable".
   const f = path.join(FAKE, 'state.json');
   const st = JSON.parse(fs.readFileSync(f, 'utf8'));
-  st.agents.push({ pane_id: 'w1:p77', tab_id: 'w1:t77', terminal_id: 'term77', name: 'sable', agent: 'claude', agent_status: 'idle', cwd: HOME, shell_pid: process.pid });
+  st.agents.push({ pane_id: 'w1:p77', tab_id: 'w1:t77', terminal_id: 'term77', name: 'sable', agent: 'claude', agent_status: 'idle', cwd: HOME, shell_pid: process.pid, agent_session: { value: 'session-sable' } });
   st.agents.push({ pane_id: 'w1:p78', tab_id: 'w1:t78', terminal_id: 'term78', name: 'otto', agent: 'claude', agent_status: 'idle', cwd: HOME });
   fs.writeFileSync(f, JSON.stringify(st));
   await until(async () => (await req('GET', '/api/agents')).json?.agents?.some(a => a.pane === 'w1:p78'));
@@ -409,6 +409,23 @@ test('knowledge access: admins limit a collection to tags or names; the test sea
   r = await post('/api/kb/access', { collection: 'team', agents: [], tags: [] });
   assert.equal(r.json.rule, null);
   assert.deepEqual(r.json.access, { collections: {} });
+  const rule = await req('GET', '/api/context-rule');
+  assert.equal(rule.status, 200);
+  assert.deepEqual(rule.json.triggers, { commit: false, todos: false, tests: false, phase: false });
+  const savedRule = await post('/api/context-rule', { triggers: { commit: true, todos: true, tests: true, phase: true }, minTokens: 900000, debounceMin: 90, focus: 'editable?' });
+  assert.equal(savedRule.json.minTokens, 80000);
+  assert.equal(savedRule.json.debounceMin, 10);
+  assert.equal(savedRule.json.focus, require('../lib/context').DEFAULT_FOCUS);
+  assert.deepEqual(savedRule.json.triggers, { commit: true, todos: true, tests: true, phase: true });
+  const agentSock = require('../lib/config').load({ ...process.env, HOME, OPERIO_ORCA_CONFIG_DIR: CFG }).AGENT_SOCK;
+  const phase = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'operio-orca-send'), 'phase', 'review'], { encoding: 'utf8', env: { ...process.env, HOME, OPERIO_ORCA_CONFIG_DIR: CFG, OPERIO_ORCA_AGENT_SOCK: agentSock } });
+  assert.equal(phase.status, 0, phase.stderr);
+  assert.match(phase.stdout, /ORCA phase marked: review/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(CFG, 'state.json'), 'utf8')).contextPhases['session-sable'].name, 'review');
+  const compact = await post('/api/agents/w1%3Ap77/compact', {});
+  assert.equal(compact.status, 200, compact.text);
+  const prompts = fs.readFileSync(path.join(FAKE, 'prompts.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.ok(prompts.some(x => x.pane === 'w1:p77' && x.text === '/compact ' + require('../lib/context').DEFAULT_FOCUS));
   const day = fs.readdirSync(path.join(CFG, 'journal')).filter(x => x.endsWith('.jsonl')).sort().pop();
   const acc = fs.readFileSync(path.join(CFG, 'journal', day), 'utf8').trim().split('\n').map(l => JSON.parse(l)).filter(e => e.event === 'kb.access');
   assert.deepEqual(acc.map(e => [e.collection, e.agents, e.tags]), [['team', 0, 1], ['team', 1, 0], ['team', 0, 0]]);
