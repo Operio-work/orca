@@ -789,12 +789,13 @@ EOF
 EOF
     launchctl bootstrap "gui/$(id -u)" "$LAUNCHD_USER_DIR/$ART_LABEL.plist" 2>/dev/null || launchctl kickstart -k "gui/$(id -u)/$ART_LABEL"
   else
+    # shellcheck disable=SC1090
     ( set -a; . "$ART_ENV"; set +a; cd "$ART_DIR" || exit 1
       NODE_ENV=production nohup "$NODE_BIN" build/index.js >>"$CONFIG_DIR/logs/artifacts.log" 2>&1 </dev/null &
       echo $! > "$ART_PID" )
     say "started without a service (it stops when you log out); run operio-orca add artifacts again to start it"
   fi
-  local i; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do art_healthy "$port" && break; sleep 0.5; done
+  local _; for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do art_healthy "$port" && break; sleep 0.5; done
   art_healthy "$port" || die "ORCA Artifacts did not start on port $port; see $CONFIG_DIR/logs/artifacts.log or: systemctl --user status $ART_UNIT"
 
   # ORCA publishes there and its Artifacts button signs people in (one sign-in).
