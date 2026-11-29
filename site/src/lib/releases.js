@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.11.5',
+    title: { en: 'Agents keep their context lean', es: 'Agentes con el contexto ligero' },
+    items: [
+      {
+        title: { en: 'See how full each agent is', es: 'Mira qué tan lleno va cada agente' },
+        body: {
+          en: 'Claude agent cards show their current context and offer “Compact now”. Admin → Context can compact idle agents over a size you choose. It is off until you turn it on.',
+          es: 'Las tarjetas de los agentes Claude muestran su contexto actual y ofrecen “Compactar ahora”. En Admin → Contexto puedes compactar a los agentes inactivos que pasen del tamaño que elijas. Está apagado hasta que lo actives.',
+        },
+      },
+      {
+        title: { en: 'Compact at the end of each step', es: 'Compacta al terminar cada paso' },
+        body: {
+          en: 'Agents can compact when a step is done: after a new commit, when all to-dos are finished, when tests pass again after a failure, or when the agent marks a new phase. Each switch is off by default.',
+          es: 'Los agentes pueden compactar cuando termina un paso: después de un commit nuevo, cuando terminan todas las tareas, cuando las pruebas vuelven a pasar después de un fallo, o cuando el agente marca una fase nueva. Cada interruptor viene apagado.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.4',
     title: { en: 'A clear view of the open agent', es: 'El agente abierto, a la vista' },
     items: [
