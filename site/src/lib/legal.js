@@ -5,6 +5,7 @@
 // Bodies are HTML strings rendered with {@html}: keep markup to <p>, <ul>, <li>, <strong>, <a>, <em>.
 // Never put hosting internals here (hosts, IPs, paths): name providers by category and country.
 
+const TERMS_UPDATED = { en: 'Last updated: November 29, 2026', es: 'Última actualización: 29 de noviembre de 2026' };
 const UPDATED = { en: 'Last updated: November 19, 2026', es: 'Última actualización: 19 de noviembre de 2026' };
 
 export const legal = {
@@ -15,7 +16,7 @@ export const legal = {
       title: 'ORCA Terms',
       metaTitle: 'ORCA Terms: free ORCA and ORCA Managed by Operio',
       description: 'The terms for the free, open-source ORCA panel and for ORCA Managed by Operio: plans and billing, model accounts, approvals, your data, ending the service, and how Operio processes your data.',
-      updated: UPDATED.en,
+      updated: TERMS_UPDATED.en,
       intro: `<p>These terms cover <strong>ORCA</strong>, made by Operio: the free, open-source panel and this website (make.operio.work), and <strong>ORCA Managed by Operio</strong>, the same panel on a server Operio runs for you. For ORCA Managed, Operio's general <a href="https://operio.work/terms">Terms of Service</a> also apply; where they differ, these terms decide for ORCA.</p>`,
       sections: [
         { heading: 'Part A · Free ORCA', part: true },
@@ -25,10 +26,10 @@ export const legal = {
 
         { heading: 'Part B · ORCA Managed by Operio', part: true },
         { heading: '3. The service', html: `<p>Operio runs your ORCA panel on a server it manages, behind a sign-in. Operio sets up your model access, your first saved agents, the tools they connect to and the routines you pick, and keeps the panel updated, monitored and backed up.</p>` },
-        { heading: '4. Plans, prices and billing', html: `<p>ORCA Managed comes with an Operio plan: Light, Starter, Pro or Automation Hub. Prices are listed on the <a href="/managed#pricing">ORCA Managed page</a> and at <a href="https://operio.work/pricing">operio.work/pricing</a>. Each plan has a monthly fee and a one-time onboarding fee. Prices on the English pages are in US dollars; prices on the Spanish pages are in Mexican pesos, IVA included.</p>
+        { heading: '4. Plans, prices and billing', html: `<p>ORCA Managed comes in three plans: Starter, Team or Business. Prices are listed on the <a href="/managed#pricing">ORCA Managed page</a> and at <a href="https://operio.work/orca">operio.work/orca</a>. Each plan has a monthly fee and a one-time setup fee, which is free during the beta. Prices on the English pages are in US dollars; prices on the Spanish pages are in Mexican pesos, IVA included.</p>
 <ul>
-<li>Launch prices are shown next to the standard price and may end. Any price change is announced at least 30 days before it applies to you.</li>
-<li>The monthly fee is billed in advance. Onboarding is billed once, before setup starts.</li>
+<li>The first clients may get Team at a beta price, locked for 12 months. Any price change is announced at least 30 days before it applies to you.</li>
+<li>The monthly fee is billed in advance. Any setup fee is billed once, before setup starts.</li>
 <li>Fees are non-refundable except where the law requires otherwise.</li>
 <li>If a payment fails, Operio tries again and tells you. A panel with an unpaid balance may be suspended after 7 days and closed after 30 days (section 11 applies).</li>
 </ul>` },
@@ -100,7 +101,7 @@ export const legal = {
       title: 'Términos de ORCA',
       metaTitle: 'Términos de ORCA: ORCA gratis y ORCA Gestionado por Operio',
       description: 'Los términos del panel ORCA gratuito y de código abierto y de ORCA Gestionado por Operio: planes y cobro, cuentas de modelos, aprobaciones, tus datos, fin del servicio y cómo Operio trata tus datos.',
-      updated: UPDATED.es,
+      updated: TERMS_UPDATED.es,
       intro: `<p>Estos términos cubren <strong>ORCA</strong>, hecho por Operio: el panel gratuito y de código abierto y este sitio (make.operio.work), y <strong>ORCA Gestionado por Operio</strong>, el mismo panel en un servidor que Operio administra por ti. Para ORCA Gestionado también aplican los <a href="https://operio.work/es/terms">Términos de servicio</a> generales de Operio; donde sean distintos, estos términos deciden para ORCA.</p>`,
       sections: [
         { heading: 'Parte A · ORCA gratis', part: true },
@@ -110,10 +111,10 @@ export const legal = {
 
         { heading: 'Parte B · ORCA Gestionado por Operio', part: true },
         { heading: '3. El servicio', html: `<p>Operio corre tu panel de ORCA en un servidor que administra, detrás de un inicio de sesión. Operio configura el acceso a tus modelos, tus primeros agentes guardados, las herramientas a las que se conectan y las rutinas que elijas, y mantiene el panel actualizado, vigilado y respaldado.</p>` },
-        { heading: '4. Planes, precios y cobro', html: `<p>ORCA Gestionado viene con un plan de Operio: Light, Starter, Pro o Automation Hub. Los precios están en la <a href="/es/managed#pricing">página de ORCA Gestionado</a> y en <a href="https://operio.work/es/pricing">operio.work/es/pricing</a>. Cada plan tiene una mensualidad y un pago único de onboarding. En las páginas en español los precios están en pesos mexicanos, IVA incluido; en las páginas en inglés, en dólares estadounidenses.</p>
+        { heading: '4. Planes, precios y cobro', html: `<p>ORCA Gestionado tiene tres planes: Starter, Team o Business. Los precios están en la <a href="/es/managed#pricing">página de ORCA Gestionado</a> y en <a href="https://operio.work/es/orca">operio.work/es/orca</a>. Cada plan tiene una mensualidad y un pago único de configuración, gratis durante la beta. En las páginas en español los precios están en pesos mexicanos, IVA incluido; en las páginas en inglés, en dólares estadounidenses.</p>
 <ul>
-<li>Los precios de lanzamiento se muestran junto al precio normal y pueden terminar. Cualquier cambio de precio se avisa al menos 30 días antes de que te aplique.</li>
-<li>La mensualidad se cobra por adelantado. El onboarding se cobra una vez, antes de empezar la configuración.</li>
+<li>Los primeros clientes pueden tener Team a un precio beta, garantizado 12 meses. Cualquier cambio de precio se avisa al menos 30 días antes de que te aplique.</li>
+<li>La mensualidad se cobra por adelantado. El pago de configuración, cuando aplica, se cobra una vez, antes de empezar.</li>
 <li>Los pagos no son reembolsables, salvo donde la ley diga otra cosa.</li>
 <li>Si un pago falla, Operio lo intenta de nuevo y te avisa. Un panel con saldo pendiente puede suspenderse a los 7 días y cerrarse a los 30 (aplica la sección 11).</li>
 </ul>` },

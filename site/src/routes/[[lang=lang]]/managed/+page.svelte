@@ -2,7 +2,7 @@
   import Seo from '#lib/components/Seo.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import { href, TALK_URL } from '#lib/site.js';
-  import { PLANS, EXTRA_EWA, currencyFor, price } from '#lib/plans.js';
+  import { PLANS, BETA, SETUP, currencyFor, price } from '#lib/plans.js';
 
   let { data } = $props();
   const lang = $derived(data.lang);
@@ -111,7 +111,6 @@
     </div>
     <ul class="plans">
       {#each PLANS as plan}
-        {@const pr = plan.prices[cur]}
         <li class="plan" class:popular={plan.popular}>
           <div class="plan-top">
             <h3>{plan.name}</h3>
@@ -119,18 +118,19 @@
           </div>
           <p class="plan-desc">{m.planDesc[plan.id]}</p>
           <p class="plan-price">
-            <span class="amount">{price(pr.monthlyPromo, lang)}</span><span class="per">{m.perMonth}</span>
-            {#if pr.monthlyStd}<s class="std">{price(pr.monthlyStd, lang)}</s>{/if}
+            {#if plan.from}<span class="per">{m.from}</span>{/if}
+            <span class="amount">{price(plan.price[cur], lang)}</span><span class="per">{m.perMonth}</span>
           </p>
-          <p class="plan-onb">+ {price(pr.onboarding, lang)} {m.onboarding}</p>
+          {#if plan.id === 'team'}<p class="plan-beta">{fill(m.betaPrice, price(BETA[cur], lang))}</p>{/if}
+          <p class="plan-onb">{fill(m.setup, price(SETUP[cur], lang))}</p>
         </li>
       {/each}
     </ul>
-    <p class="pricing-extra">{fill(m.extra, price(EXTRA_EWA[cur].monthly, lang), price(EXTRA_EWA[cur].onboarding, lang))}</p>
+    <p class="pricing-extra">{m.betaNote}</p>
     <p class="pricing-note">{m.pricingNote}</p>
     <p class="pricing-links">
       <a class="btn btn-primary" href={TALK_URL}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
-      <a class="link" href={lang === 'es' ? 'https://operio.work/es/pricing' : 'https://operio.work/pricing'}>{m.pricingMore}</a>
+      <a class="link" href={lang === 'es' ? 'https://operio.work/es/orca' : 'https://operio.work/orca'}>{m.pricingMore}</a>
       <a class="link" href={href(lang, '/terms')}>{m.pricingTerms}</a>
     </p>
   </div>
@@ -177,10 +177,10 @@
 </section>
 
 <style>
-  /* ── Plans and prices: Operio's four plans, four across ── */
+  /* ── Plans and prices: three plans across ── */
   .pricing { background: var(--color-surface); }
   .pricing-lead { margin-top: 12px; color: var(--text-secondary); max-width: 62ch; }
-  .plans { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .plans { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .plan { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg); }
   .plan.popular { border-color: var(--color-orange); box-shadow: 0 0 0 1px var(--color-orange); }
   .plan-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -190,13 +190,12 @@
   .plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
   .amount { font-family: var(--font-mono); font-size: 1.45rem; font-weight: 700; }
   .per { color: var(--text-secondary); font-size: var(--text-sm); }
-  .std { color: var(--text-tertiary); font-size: var(--text-sm); }
   .plan-onb { color: var(--text-secondary); font-size: var(--text-sm); }
   .pricing-extra { margin-top: 24px; color: var(--text-primary); }
   .pricing-note { margin-top: 8px; color: var(--text-tertiary); font-size: var(--text-sm); max-width: 80ch; }
   .pricing-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
-  @media (max-width: 960px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .plans { grid-template-columns: 1fr; } }
+  .plan-beta { color: var(--color-orange-ink); font-size: var(--text-sm); font-weight: 600; }
+  @media (max-width: 820px) { .plans { grid-template-columns: 1fr; } }
 
   /* ── Hero: badge, headline, lead, two CTAs ── */
   .head { padding: 64px 0 56px; border-bottom: 1px solid var(--color-border); }
