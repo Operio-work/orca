@@ -8,6 +8,7 @@ const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
 const sleepState = require('../lib/sleep');
+const readIntegerLine = require('./helpers/read-integer-line');
 
 test('sleep state reconciliation keeps live sleeps, resumes pids for missing panes, and handles due wakes', () => {
   const now = Date.parse('2026-01-01T00:00:00Z');
@@ -46,16 +47,7 @@ test('sleep routes validate pane ids and wake duration over HTTP', async t => {
   const port = 30000 + Math.floor(Math.random() * 20000);
   const base = `127.0.0.1:${port}`;
   const shell = spawn(process.execPath, ['-e', "const {spawn}=require('child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});console.log(c.pid);setInterval(()=>{},1000)"], { stdio: ['ignore', 'pipe', 'ignore'] });
-  let childPid = null;
-  await new Promise((resolve, reject) => {
-    let out = '';
-    const timeout = setTimeout(() => reject(new Error('fake shell did not start its child')), 5000);
-    shell.stdout.on('data', c => {
-      out += c;
-      if (out.includes('\n')) { childPid = Number(out.trim()); clearTimeout(timeout); resolve(); }
-    });
-    shell.once('exit', code => reject(new Error(`fake shell exited ${code}`)));
-  });
+  const childPid = await readIntegerLine(shell, { timeoutMs: 5000, description: 'fake shell' });
   fs.mkdirSync(fake, { recursive: true });
   fs.writeFileSync(path.join(fake, 'state.json'), JSON.stringify({ agents: [
     { pane_id: 'w1:p1', tab_id: 'w1:t1', terminal_id: 'term1', name: 'sleep-test', agent: 'claude', agent_status: 'idle', shell_pid: shell.pid },

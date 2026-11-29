@@ -9,6 +9,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 const { spawn, spawnSync } = require('child_process');
+const readIntegerLine = require('./helpers/read-integer-line');
 
 const ROOT = path.join(__dirname, '..');
 const CLI = path.join(ROOT, 'bin', 'operio-orca');
@@ -152,7 +153,7 @@ test('update --check compares with the installer and installs nothing', async ()
     "const http=require('http'),fs=require('fs'),p=require('path');const d=process.argv[1];" +
     "http.createServer((q,s)=>{const f=p.join(d,'install.sh');if(q.url!=='/install.sh'||!fs.existsSync(f)){s.statusCode=404;return s.end('no')}s.setHeader('Content-Type','text/plain');s.end(fs.readFileSync(f))})" +
     ".listen(0,'127.0.0.1',function(){console.log(this.address().port)})", srvDir], { stdio: ['ignore', 'pipe', 'inherit'] });
-  const sport = await new Promise(resolve => srv.stdout.once('data', d => resolve(Number(String(d).trim()))));
+  const sport = await readIntegerLine(srv, { description: 'file server' });
   const url = `http://127.0.0.1:${sport}/install.sh`;
   const serve = (text) => { if (text === null) fs.rmSync(path.join(srvDir, 'install.sh'), { force: true }); else fs.writeFileSync(path.join(srvDir, 'install.sh'), text); };
   try {
