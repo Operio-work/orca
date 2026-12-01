@@ -48,6 +48,41 @@
       "en": { "name": "Publish to ORCA Artifacts", "summary": "Your agents put reports, trackers and dashboards in ORCA Artifacts as drafts. You approve each one before your team sees it; numbers for approved dashboards refresh on their own." },
       "es": { "name": "Publicar en ORCA Artifacts", "summary": "Tus agentes publican reportes, registros y tableros en ORCA Artifacts como borradores. Tú apruebas cada uno antes de que tu equipo lo vea; las cifras de los tableros aprobados se actualizan solas." },
       "tags": ["reports", "dashboards"]
+    },
+    {
+      "key": "reminder-sequence",
+      "version": 1,
+      "en": { "name": "Reminder sequence", "summary": "Drafts confirmations, reminders and come-back messages from your dated list and your own timing rules. It respects opt-outs and consent, uses each person's language and doesn't repeat what is already logged as sent. Nothing is sent." },
+      "es": { "name": "Recordatorios a tiempo", "summary": "Redacta confirmaciones, recordatorios y mensajes para que regresen, a partir de tu lista con fechas y tus propias reglas. Respeta las bajas y el consentimiento, usa el idioma de cada persona y no repite lo que ya está registrado como enviado. No se envía nada." },
+      "tags": ["reminders", "customers"]
+    },
+    {
+      "key": "booking-desk",
+      "version": 1,
+      "en": { "name": "Booking desk", "summary": "Takes bookings, changes and cancellations by your own policy, checks real availability before offering a time and never makes one up. You approve every message and booking; the agent never sends them on its own." },
+      "es": { "name": "Mesa de reservas", "summary": "Toma reservas, cambios y cancelaciones según tus reglas, revisa la disponibilidad real antes de ofrecer un horario y nunca inventa uno. Tú apruebas cada mensaje y cada reserva; el agente nunca los envía por su cuenta." },
+      "tags": ["bookings", "customers"]
+    },
+    {
+      "key": "intake-form",
+      "version": 1,
+      "en": { "name": "Intake form", "summary": "Collects the details you need before a booking or quote, a few questions at a time, only what is required, and marks what is still missing. Nothing is sent without you." },
+      "es": { "name": "Ficha de registro", "summary": "Reúne los datos que necesitas antes de una cita o cotización, con pocas preguntas a la vez y solo lo necesario, y marca lo que falta. Nada se envía sin ti." },
+      "tags": ["intake", "customers"]
+    },
+    {
+      "key": "quote-builder",
+      "version": 1,
+      "en": { "name": "Quote builder", "summary": "Builds quotes only from your price list, with totals checked by calculation, currency, tax note and validity. Anything without a price is marked MISSING. You check and send." },
+      "es": { "name": "Armador de cotizaciones", "summary": "Arma cotizaciones solo con tu lista de precios, con totales verificados por cálculo, moneda, impuestos y vigencia. Lo que no tiene precio se marca como FALTA. Tú revisas y envías." },
+      "tags": ["quotes", "documents"]
+    },
+    {
+      "key": "safe-handoff",
+      "version": 1,
+      "en": { "name": "Safe handoff", "summary": "Keeps agents out of what only a person should answer, such as health, legal, safety or payment questions, and flags urgent messages to you. Nothing is sent without you." },
+      "es": { "name": "Pase seguro a una persona", "summary": "Evita que los agentes respondan lo que solo debe contestar una persona, como temas de salud, legales, de seguridad o de pagos, y te avisa de los mensajes urgentes. Nada se envía sin ti." },
+      "tags": ["safety", "customers"]
     }
   ]
 }

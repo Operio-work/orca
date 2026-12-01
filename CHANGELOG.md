@@ -3,6 +3,15 @@
 All notable changes to ORCA. Versions follow [Semantic Versioning](https://semver.org).
 The installer pins one panel release and one herdr release together; `operio-orca update` moves both.
 
+## [Unreleased]
+
+### Added
+- **Five more skills:** Reminder sequence (confirmations, reminders and come-back messages from a dated list,
+  with opt-outs and a sent log), Booking desk (your booking policy, real availability only, a person approves),
+  Intake form (only the required details, missing ones marked), Quote builder (prices only from your list,
+  totals checked by a script) and Safe handoff (what only a person may answer, with urgent messages first).
+  All draft only.
+
 ## [0.11.6] - 2026-11-29
 
 ### Added
