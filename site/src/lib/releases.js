@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.11.7',
+    title: { en: 'Five new skills and a new look', es: 'Cinco habilidades nuevas y un nuevo look' },
+    items: [
+      {
+        title: { en: 'Five more skills for your agents', es: 'Cinco habilidades más para tus agentes' },
+        body: {
+          en: 'Reminder sequence, Booking desk, Intake form, Quote builder and Safe handoff: confirmations and reminders with opt-outs, bookings from your real availability, complete intake forms, quotes priced only from your list, and the questions only a person should answer passed to you first. Every message is still a draft until a person approves it.',
+          es: 'Secuencia de recordatorios, Recepción de citas, Formulario de ingreso, Cotizador y Pase seguro: confirmaciones y recordatorios con opción de baja, citas según tu disponibilidad real, formularios completos, cotizaciones solo con tu lista de precios, y las preguntas que solo una persona debe responder te llegan primero. Cada mensaje sigue siendo un borrador hasta que una persona lo aprueba.',
+        },
+      },
+      {
+        title: { en: 'A new background', es: 'Un fondo nuevo' },
+        body: {
+          en: 'The panel now has a quiet circuit pattern in the Operio colours, in dark and light themes. Its orange points pulse slowly, and stay still if your device asks for reduced motion.',
+          es: 'El panel ahora tiene un discreto patrón de circuito con los colores de Operio, en tema oscuro y claro. Sus puntos naranjas laten despacio, y se quedan quietos si tu dispositivo pide menos movimiento.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.6',
     title: { en: 'Pages and dashboards, one command away', es: 'Páginas y tableros, a un comando' },
     items: [

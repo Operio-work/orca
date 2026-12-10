@@ -5,11 +5,17 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.11.7] - 2026-12-09
+
 ### Added
 - **Five more skills:** Reminder sequence (confirmations, reminders and come-back messages from a dated list,
   with opt-outs and a sent log), Booking desk (your booking policy, real availability only, a person approves),
   Intake form (only the required details, missing ones marked), Quote builder (prices only from your list,
   totals checked by a script) and Safe handoff (what only a person may answer, with urgent messages first).
+
+### Changed
+- **New panel background:** a quiet circuit-board pattern in the Operio colours, in dark and light themes. Its
+  orange points pulse slowly; the pulse stops when the device asks for reduced motion.
   All draft only.
 
 ## [0.11.6] - 2026-11-29
