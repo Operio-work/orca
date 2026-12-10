@@ -11,6 +11,13 @@ The installer pins one panel release and one herdr release together; `operio-orc
   commands are marked, and compaction shows as a note. If the log can't be matched to the pane for sure, the screen
   Reader is used as before. Permission questions still come from the screen.
 
+- **Gemini and Hermes agents read from their own records too.** Gemini from its session files, Hermes from its
+  session database: your messages, the replies, a one-line summary of each tool call, failed calls marked and
+  compaction as a note. Thoughts and tool output are not shown. If the session can't be matched to the pane for
+  sure, the screen Reader is used as before.
+- The Reader now follows a Codex, Gemini or Hermes agent to its new session when you start one in the same pane
+  (for example with `/new`).
+
 ### Changed
 - Each agent kind now has its own Reader module behind one interface, with tests for every kind. Claude and
   OpenCode look the same as before.

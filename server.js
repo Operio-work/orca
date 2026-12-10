@@ -324,6 +324,8 @@ let state = { tags: {}, tagColors: {}, subs: [] };
 try { state = { ...state, ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) }; } catch { /* first run */ }
 state.opencodeSessions = state.opencodeSessions || {};
 state.codexSessions = state.codexSessions || {}; // terminal -> { session, file, cwd } (Codex rollout of that pane)
+state.geminiSessions = state.geminiSessions || {}; // same, for Gemini session files
+state.hermesSessions = state.hermesSessions || {}; // terminal -> { session, cwd } (row in Hermes' state.db)
 state.sleeping = state.sleeping || {};
 state.contextCommits = state.contextCommits || {};
 state.contextPhases = state.contextPhases || {};
@@ -456,7 +458,7 @@ function openCodeSession(a) {
 
 function shapeAgent(a) {
   const openCode = ['opencode', 'ollama'].includes(a.agent) ? openCodeSession(a) : null;
-  const codexSession = a.agent === 'codex' ? readers.codexSession(a) : null;
+  const loggedSession = ['codex', 'gemini', 'hermes'].includes(a.agent) ? readers.sessionFor(a) : null;
   const transcriptData = openCode ? opencodeTranscript.read(OPENCODE_DB, openCode) : null;
   const context = a.agent === 'claude' ? contextLib.lastContext(transcript.findTranscript(CLAUDE_PROJECTS, a.agent_session?.value || null)) : null;
   return {
@@ -471,7 +473,7 @@ function shapeAgent(a) {
     focused: !!a.focused,
     tags: state.tags[a.terminal_id] || [],
     model: state.models?.[a.terminal_id]?.model || null, // the last model picked from the card (not read from the agent)
-    session: openCode || codexSession || a.agent_session?.value || null,
+    session: openCode || loggedSession || a.agent_session?.value || null,
     context: context ? { tokens: context.tokens, at: context.at } : null,
     usage: transcriptData?.usage || null,
     profile: state.instances?.[a.terminal_id]?.profile || null, // started from a saved agent
@@ -655,6 +657,9 @@ const readers = createReaders({
   saveState: () => saveState(),
   expandHome,
   // Codex rollouts live under the CODEX_HOME of the account the pane was started with: the default home plus each account's.
+  hermesDb: process.env.OPERIO_ORCA_HERMES_DB || path.join(HOME, '.hermes', 'state.db'),
+  // Gemini keeps sessions in <GEMINI_CLI_HOME>/.gemini/tmp: the default home plus each Google account's.
+  geminiHomes: () => [path.join(HOME, '.gemini', 'tmp'), ...accounts.list().filter(x => x.kind === 'gemini' && x.id !== 'default').map(x => path.join(accounts.ROOT, x.id, '.gemini', 'tmp'))].filter(d => fs.existsSync(d)),
   codexHomes: () => [path.join(HOME, '.codex'), ...accounts.list().filter(x => x.kind === 'codex' && x.id !== 'default').map(x => path.join(accounts.ROOT, x.id))].filter(d => fs.existsSync(d)),
   born: a => state.born?.[a.terminal_id || a.terminal]?.at || null,
 });
@@ -847,7 +852,7 @@ async function poll() {
     jr(null, 'agent.gone', a, { ranFor: b?.at ? now - b.at : null });
   }
   // Births of terminals gone for over a day are forgotten (the journal keeps the history).
-  for (const [t, b] of Object.entries(state.born)) if (!live.has(t) && !lastLive.has(t) && now - (b.seen || b.at || now) > 864e5) { delete state.born[t]; delete state.opencodeSessions[t]; delete state.codexSessions[t]; bornChanged = true; }
+  for (const [t, b] of Object.entries(state.born)) if (!live.has(t) && !lastLive.has(t) && now - (b.seen || b.at || now) > 864e5) { delete state.born[t]; delete state.opencodeSessions[t]; delete state.codexSessions[t]; delete state.geminiSessions[t]; delete state.hermesSessions[t]; bornChanged = true; }
   for (const t of live) if (state.born[t]) state.born[t].seen = now;
   if (bornChanged) saveState();
   polledOnce = true;
@@ -2724,7 +2729,7 @@ async function api(req, res, url) {
     return send(res, 200, { crew: crew(new Set(agents.map(a => a.name).filter(Boolean))) });
   }
 
-  // Claude, OpenCode-family and Codex agents have a transcript Reader (lib/readers); others use the pane screen.
+  // Claude, OpenCode-family, Codex, Gemini and Hermes agents have a transcript Reader (lib/readers); others use the pane screen.
   if (req.method === 'GET' && /^\/api\/agents\/[^/]+\/transcript$/.test(pathname)) {
     const pane = decodeURIComponent(pathname.split('/')[3]);
     if (!PANE_RE.test(pane)) throw new HttpError(400, 'bad_request');
@@ -2735,8 +2740,8 @@ async function api(req, res, url) {
     if (!data) return send(res, 200, { blocks: null });
     let blocks = data.blocks;
     let rev = data.rev;
-    // Approvals are not in the OpenCode/Codex logs: mirror the numbered menu on screen as an ask.
-    if ((['opencode', 'ollama'].includes(a.agent) && ['blocked', 'idle'].includes(a.status)) || (a.agent === 'codex' && a.status === 'blocked')) {
+    // Approvals are not in the OpenCode/Codex/Gemini/Hermes logs: mirror the numbered menu on screen as an ask.
+    if ((['opencode', 'ollama'].includes(a.agent) && ['blocked', 'idle'].includes(a.status)) || (['codex', 'gemini', 'hermes'].includes(a.agent) && a.status === 'blocked')) {
       const menu = screenMenu(await visible(pane));
       const menuKey = menu?.options.map(o => `${o.n}:${o.label}`).join('|') || '';
       rev += `:${a.status}:${a.seq}:${crypto.createHash('sha256').update(menuKey).digest('hex').slice(0, 12)}`;

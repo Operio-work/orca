@@ -1,0 +1,65 @@
+{
+ "blocks": [
+  {
+   "t": "you",
+   "text": "What is in package.json?",
+   "n": 0
+  },
+  {
+   "t": "tools",
+   "items": [
+    {
+     "name": "Read",
+     "what": "package.json"
+    }
+   ],
+   "n": 1
+  },
+  {
+   "t": "say",
+   "text": "Checking the build.",
+   "n": 2
+  },
+  {
+   "t": "tools",
+   "items": [
+    {
+     "name": "Bash",
+     "what": "Build the project",
+     "err": true
+    },
+    {
+     "name": "Edit",
+     "what": "app.js"
+    }
+   ],
+   "n": 3
+  },
+  {
+   "t": "note",
+   "text": "compacted",
+   "n": 4
+  },
+  {
+   "t": "say",
+   "text": "The build failed; I changed app.js.",
+   "n": 5
+  },
+  {
+   "t": "tools",
+   "items": [
+    {
+     "name": "Error",
+     "what": "Quota exceeded for the demo key",
+     "err": true
+    }
+   ],
+   "n": 6
+  }
+ ],
+ "ctx": {
+  "tokens": 9800,
+  "window": null,
+  "model": "gemini-demo"
+ }
+}

@@ -220,3 +220,240 @@ test('opencode and ollama: golden blocks and usage through the shared interface'
   r.read({ agent: 'opencode', session: 'ses_demo1' }); // cached
   require('../lib/opencode-transcript').close(file);
 });
+
+// ── Codex: /new follows the new file ─────────────────────────────────────────
+test('codex findSession: a remembered rollout that stopped growing gives way to the one new session after it', () => {
+  const A = 'aaaa0001-0000-7000-8000-00000000000a', B = 'bbbb0002-0000-7000-8000-00000000000b', C = 'cccc0003-0000-7000-8000-00000000000c';
+  const h = home([
+    { id: A, at: '2026-12-10T12:00:00.000Z', cwd: '/work/demo' },
+    { id: B, at: '2026-12-10T13:00:00.000Z', cwd: '/work/demo' },
+  ]);
+  const dir = path.join(h, 'sessions/2026/12/10');
+  const pathOf = id => path.join(dir, fs.readdirSync(dir).find(n => n.includes(id)));
+  const touch = (id, ago) => fs.utimesSync(pathOf(id), (NOW - ago) / 1000, (NOW - ago) / 1000);
+  const f = finder();
+  const known = { session: A, file: pathOf(A) };
+  touch(A, 150 * 60e3); touch(B, 60e3); // A last written at 12:30, B started at 13:00
+  assert.equal(f.findSession({ homes: [h], cwd: '/work/demo', known }).session, B);
+  // B is owned by another pane: stay on A
+  assert.equal(finder().findSession({ homes: [h], cwd: '/work/demo', known, taken: new Set([B]) }).session, A);
+  // A is still being written: it is the live one
+  touch(A, 1000);
+  assert.equal(finder().findSession({ homes: [h], cwd: '/work/demo', known }).session, A);
+  // another folder's new session never counts
+  touch(A, 150 * 60e3);
+  fs.writeFileSync(path.join(dir, `rollout-2026-12-10T10-00-00-${C}.jsonl`), line({ type: 'session_meta', payload: { id: C, session_id: C, timestamp: '2026-12-10T14:00:00.000Z', cwd: '/work/other' } }, 0));
+  assert.equal(finder().findSession({ homes: [h], cwd: '/work/demo', known, taken: new Set([B]) }).session, A);
+  // two new sessions after A: unsure, keep A
+  const D2 = 'dddd0004-0000-7000-8000-00000000000d';
+  fs.writeFileSync(path.join(dir, `rollout-2026-12-10T11-00-00-${D2}.jsonl`), line({ type: 'session_meta', payload: { id: D2, session_id: D2, timestamp: '2026-12-10T14:30:00.000Z', cwd: '/work/demo' } }, 0));
+  fs.utimesSync(pathOf(D2), (NOW - 60e3) / 1000, (NOW - 60e3) / 1000);
+  assert.equal(finder().findSession({ homes: [h], cwd: '/work/demo', known }).session, A);
+});
+
+test('readers: a pane that started /new moves to the new rollout and the move is remembered', () => {
+  const A = 'aaaa0001-0000-7000-8000-00000000000a', B = 'bbbb0002-0000-7000-8000-00000000000b';
+  const h = home([{ id: A, at: '2026-12-10T12:00:00.000Z', cwd: '/work/demo' }]);
+  const dir = path.join(h, 'sessions/2026/12/10');
+  const state = { codexSessions: {} };
+  const realNow = Date.now;
+  const r = env({ state, codexHomes: () => [h], born: () => Date.parse('2026-12-10T11:59:00.000Z') });
+  const raw = { agent: 'codex', terminal_id: 'term_9', foreground_cwd: '/work/demo' };
+  assert.equal(r.sessionFor(raw), A);
+  // the old file goes quiet, a new rollout starts in the same folder (the reader's clock is real time: age the old file)
+  const old = path.join(dir, fs.readdirSync(dir)[0]);
+  const past = (realNow() - 3600e3) / 1000;
+  fs.utimesSync(old, past, past);
+  fs.writeFileSync(path.join(dir, `rollout-2026-12-10T12-40-00-${B}.jsonl`), line({ type: 'session_meta', payload: { id: B, session_id: B, timestamp: new Date(realNow() - 30e3).toISOString(), cwd: '/work/demo' } }, 0));
+  assert.equal(r.sessionFor(raw), B);
+  assert.equal(state.codexSessions.term_9.session, B);
+});
+
+// ── Gemini ───────────────────────────────────────────────────────────────────
+const GEMINI_FILE = path.join(FX, 'gemini', 'session-2026-12-10T09-00-aaaa1111.jsonl');
+const gemini = require('../lib/readers/gemini');
+const ghead = (id, at) => JSON.stringify({ sessionId: id, projectHash: 'demo', startTime: at, lastUpdated: at, kind: 'main' }) + '\n';
+
+test('gemini: golden blocks and context; the last write of a message wins; thoughts, results and hidden tools stay out', () => {
+  const r = gemini.createReader().read({ session: 's1' }, { file: GEMINI_FILE });
+  const want = json('gemini/expected.json');
+  assert.deepEqual(r.blocks, want.blocks);
+  assert.deepEqual(r.ctx, want.ctx);
+  const all = JSON.stringify(r.blocks);
+  for (const secret of ['HIDDEN-THOUGHT', 'SECRET-RESULT', 'SECRET-DISPLAY', 'update_topic', 'Demo', 'second line']) assert.ok(!all.includes(secret), secret);
+});
+
+test('gemini: a rewritten message updates its tool items in place; a new message changes only its own block', () => {
+  const dir = tmp('reader-gemini-');
+  const file = path.join(dir, 'session-x.jsonl');
+  fs.writeFileSync(file, ghead('g-1', '2026-12-10T14:00:00.000Z')
+    + JSON.stringify({ id: 'a', type: 'user', content: [{ text: 'Go' }] }) + '\n'
+    + JSON.stringify({ id: 'b', type: 'gemini', content: '', toolCalls: [{ name: 'run_shell_command', args: { command: 'ls' }, status: 'executing' }] }) + '\n');
+  const reader = gemini.createReader();
+  const a = reader.read({ session: 'g-1' }, { file });
+  assert.deepEqual(a.blocks[1].items, [{ name: 'Bash', what: 'ls' }]);
+  fs.appendFileSync(file, JSON.stringify({ id: 'b', type: 'gemini', content: '', toolCalls: [{ name: 'run_shell_command', args: { command: 'ls' }, status: 'error' }] }) + '\n');
+  const b = reader.read({ session: 'g-1' }, { file });
+  assert.notEqual(a.rev, b.rev);
+  assert.equal(b.blocks.length, a.blocks.length);
+  assert.deepEqual(b.blocks[1], { t: 'tools', items: [{ name: 'Bash', what: 'ls', err: true }], n: 1 });
+  fs.appendFileSync(file, JSON.stringify({ id: 'c', type: 'user', content: [{ text: 'Again' }] }) + '\n');
+  const c = reader.read({ session: 'g-1' }, { file });
+  assert.deepEqual(c.blocks.slice(0, 2), b.blocks);
+  assert.deepEqual(c.blocks[2], { t: 'you', text: 'Again', n: 2 });
+  // a $set of the whole list replaces everything
+  fs.appendFileSync(file, JSON.stringify({ $set: { lastUpdated: 'x', messages: [{ id: 'z', type: 'user', content: [{ text: 'Rewound' }] }] } }) + '\n');
+  assert.deepEqual(reader.read({ session: 'g-1' }, { file }).blocks, [{ t: 'you', text: 'Rewound', n: 0 }]);
+});
+
+function geminiTmp(sessions) {
+  const tmpDir = tmp('gemini-tmp-');
+  for (const s of sessions) {
+    const proj = path.join(tmpDir, s.slug);
+    fs.mkdirSync(path.join(proj, 'chats'), { recursive: true });
+    if (s.root) fs.writeFileSync(path.join(proj, '.project_root'), s.root);
+    s.file = path.join(proj, 'chats', `session-${s.id}.jsonl`);
+    fs.writeFileSync(s.file, ghead(s.id, s.at));
+    if (s.ago != null) fs.utimesSync(s.file, (NOW - s.ago) / 1000, (NOW - s.ago) / 1000);
+  }
+  return tmpDir;
+}
+const gfinder = () => gemini.createReader({ now: () => NOW });
+
+test('gemini findSession: project by .project_root or by sha256 folder name, parent folders, taken, unsure, and /new', () => {
+  const crypto = require('crypto');
+  const hash = crypto.createHash('sha256').update('/work/hashed').digest('hex');
+  const S = [
+    { slug: 'demo', root: '/work/demo', id: 'g-old', at: '2026-12-10T07:00:00.000Z', ago: 7 * 3600e3 },
+    { slug: 'demo', root: '/work/demo', id: 'g-new', at: '2026-12-10T12:00:00.000Z', ago: 60e3 },
+    { slug: hash, id: 'g-hash', at: '2026-12-10T12:00:00.000Z', ago: 60e3 },
+    { slug: 'other', root: '/work/other', id: 'g-other', at: '2026-12-10T12:00:00.000Z', ago: 60e3 },
+  ];
+  const t = geminiTmp(S);
+  const f = gfinder();
+  const born = Date.parse('2026-12-10T11:50:00.000Z');
+  assert.equal(f.findSession({ homes: [t], cwd: '/work/demo', since: born }).session, 'g-new');
+  assert.equal(f.findSession({ homes: [t], cwd: '/work/demo/sub/dir', since: born }).session, 'g-new'); // parent project root
+  assert.equal(f.findSession({ homes: [t], cwd: '/work/hashed', since: born }).session, 'g-hash');
+  assert.equal(f.findSession({ homes: [t], cwd: '/work/demo', since: born, taken: new Set(['g-new']) }), null);
+  assert.equal(f.findSession({ homes: [t], cwd: '/work/nowhere', since: born }), null);
+  assert.equal(f.findSession({ homes: [t], cwd: '/work/demo' }).session, 'g-new'); // birth unknown: one recent file fits
+  // /new: the remembered g-old stopped growing, g-new started after its last write
+  assert.equal(gfinder().findSession({ homes: [t], cwd: '/work/demo', known: { session: 'g-old', file: S[0].file } }).session, 'g-new');
+  assert.equal(gfinder().findSession({ homes: [t], cwd: '/work/demo', known: { session: 'g-old', file: S[0].file }, taken: new Set(['g-new']) }).session, 'g-old');
+});
+
+test('readers: gemini and hermes panes are matched once, remembered per terminal, and read through the interface', { skip: !DatabaseSync }, () => {
+  const t = geminiTmp([{ slug: 'demo', root: '/work/demo', id: 'g-live', at: '2026-12-10T12:00:00.000Z' }]);
+  fs.appendFileSync(path.join(t, 'demo', 'chats', 'session-g-live.jsonl'), JSON.stringify({ id: 'u', type: 'user', content: [{ text: 'Hello gemini' }] }) + '\n');
+  const state = {};
+  let saves = 0;
+  const r = env({ state, saveState: () => { saves++; }, geminiHomes: () => [t], born: () => Date.parse('2026-12-10T11:59:00.000Z') });
+  const raw = { agent: 'gemini', terminal_id: 'term_g', foreground_cwd: '/work/demo' };
+  assert.equal(r.sessionFor(raw), 'g-live');
+  assert.equal(r.sessionFor(raw), 'g-live');
+  assert.equal(saves, 1);
+  const out = r.read({ agent: 'gemini', terminal: 'term_g', session: 'g-live' });
+  assert.deepEqual(out.blocks, [{ t: 'you', text: 'Hello gemini', n: 0 }]);
+  assert.ok(out.rev.startsWith('g-live:'));
+  assert.equal(r.read({ agent: 'gemini', terminal: 'other', session: 'g-live' }), null);
+});
+
+// ── Hermes ───────────────────────────────────────────────────────────────────
+const hermes = require('../lib/readers/hermes');
+function hermesDb() {
+  const file = path.join(tmp('reader-hermes-'), 'state.db');
+  const db = new DatabaseSync(file);
+  db.exec(`CREATE TABLE sessions (id TEXT PRIMARY KEY, cwd TEXT, started_at REAL, ended_at REAL, model TEXT, input_tokens INTEGER, output_tokens INTEGER);
+    CREATE TABLE messages (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT, content TEXT, tool_call_id TEXT, tool_calls TEXT,
+      tool_name TEXT, timestamp REAL, reasoning TEXT, active INTEGER DEFAULT 1, _compressed_summary INTEGER DEFAULT 0);`);
+  const s = db.prepare('INSERT INTO sessions VALUES (?,?,?,?,?,?,?)');
+  const m = db.prepare('INSERT INTO messages (session_id, role, content, tool_call_id, tool_calls, tool_name, timestamp, reasoning, active, _compressed_summary) VALUES (?,?,?,?,?,?,?,?,?,?)');
+  const call = (id, name, args) => JSON.stringify([{ id, call_id: id, type: 'function', function: { name, arguments: JSON.stringify(args) } }]);
+  return { file, db, s, m, call };
+}
+const HNOW = Date.parse('2026-12-10T15:00:00.000Z');
+const sec = iso => Date.parse(iso) / 1000;
+
+test('hermes: golden blocks from active rows; failed tools marked; summary becomes a note; reasoning and output stay out', { skip: !DatabaseSync }, () => {
+  const { file, db, s, m, call } = hermesDb();
+  s.run('h1', '/work/demo', sec('2026-12-10T12:00:00Z'), null, 'demo-model', 5, 50);
+  m.run('h1', 'user', 'Old question replaced by compaction', null, null, null, 1, null, 0, 0);
+  m.run('h1', 'assistant', 'SUMMARY-BODY of earlier work', null, null, null, 2, null, 1, 1);
+  m.run('h1', 'user', 'List the folder and run the tests', null, null, null, 3, null, 1, 0);
+  m.run('h1', 'assistant', 'Looking.', null, call('c1', 'terminal', { command: 'ls\nmore' }), null, 4, 'HIDDEN-REASONING', 1, 0);
+  m.run('h1', 'tool', JSON.stringify({ output: 'SECRET-OUT', exit_code: 0, error: null }), 'c1', null, 'terminal', 5, null, 1, 0);
+  m.run('h1', 'assistant', '', null, call('c2', 'terminal', { command: 'npm test' }), null, 6, null, 1, 0);
+  m.run('h1', 'tool', JSON.stringify({ output: 'SECRET-OUT-2', exit_code: 1, error: null }), 'c2', null, 'terminal', 7, null, 1, 0);
+  m.run('h1', 'assistant', '', null, call('c3', 'patch', { path: '/work/demo/src/app.js', old_string: 'a', new_string: 'b' }), null, 8, null, 1, 0);
+  m.run('h1', 'tool', JSON.stringify({ success: false, error: 'no match' }), 'c3', null, 'patch', 9, null, 1, 0);
+  m.run('h1', 'assistant', 'Tests fail; the patch did not apply.', null, null, null, 10, null, 1, 0);
+  db.close();
+  const reader = hermes.createReader({ now: () => HNOW });
+  const r = reader.read({ session: 'h1' }, { file });
+  assert.deepEqual(r.blocks, [
+    { t: 'note', text: 'compacted', n: 0 },
+    { t: 'you', text: 'List the folder and run the tests', n: 1 },
+    { t: 'say', text: 'Looking.', n: 2 },
+    { t: 'tools', items: [{ name: 'Bash', what: 'ls' }, { name: 'Bash', what: 'npm test', err: true }, { name: 'Edit', what: 'app.js', err: true }], n: 3 },
+    { t: 'say', text: 'Tests fail; the patch did not apply.', n: 4 },
+  ]);
+  const all = JSON.stringify(r.blocks);
+  for (const secret of ['SECRET-OUT', 'HIDDEN-REASONING', 'SUMMARY-BODY', 'Old question']) assert.ok(!all.includes(secret), secret);
+  assert.deepEqual(r.ctx, { tokens: null, window: null, model: 'demo-model' });
+  reader.close(file);
+});
+
+test('hermes: a new row changes rev and only adds its own block', { skip: !DatabaseSync }, () => {
+  const { file, db, s, m } = hermesDb();
+  s.run('h1', '/work/demo', sec('2026-12-10T12:00:00Z'), null, 'demo-model', 0, 0);
+  m.run('h1', 'user', 'First', null, null, null, 1, null, 1, 0);
+  m.run('h1', 'assistant', 'Reply', null, null, null, 2, null, 1, 0);
+  const reader = hermes.createReader({ now: () => HNOW });
+  const a = reader.read({ session: 'h1' }, { file });
+  assert.equal(reader.read({ session: 'h1' }, { file }).rev, a.rev);
+  m.run('h1', 'user', 'Second', null, null, null, 3, null, 1, 0);
+  const b = reader.read({ session: 'h1' }, { file });
+  assert.notEqual(a.rev, b.rev);
+  assert.ok(b.rev.startsWith('h1:'));
+  assert.deepEqual(b.blocks.slice(0, a.blocks.length), a.blocks);
+  assert.deepEqual(b.blocks.at(-1), { t: 'you', text: 'Second', n: a.blocks.at(-1).n + 1 });
+  assert.equal(reader.read({ session: 'nope' }, { file }), null);
+  db.close(); reader.close(file);
+});
+
+test('hermes findSession: open sessions of the folder only, birth time, taken, unsure, and /new', { skip: !DatabaseSync }, () => {
+  const { file, db, s, m } = hermesDb();
+  s.run('h-old', '/work/demo', sec('2026-12-10T07:00:00Z'), null, 'x', 0, 0);
+  m.run('h-old', 'user', 'a', null, null, null, sec('2026-12-10T08:00:00Z'), null, 1, 0);
+  s.run('h-done', '/work/demo', sec('2026-12-10T11:00:00Z'), sec('2026-12-10T11:30:00Z'), 'x', 0, 0);
+  s.run('h-new', '/work/demo', sec('2026-12-10T14:00:00Z'), null, 'x', 0, 0);
+  m.run('h-new', 'user', 'b', null, null, null, sec('2026-12-10T14:55:00Z'), null, 1, 0);
+  s.run('h-other', '/work/other', sec('2026-12-10T14:00:00Z'), null, 'x', 0, 0);
+  const f = hermes.createReader({ now: () => HNOW });
+  const born = Date.parse('2026-12-10T13:50:00.000Z');
+  assert.equal(f.findSession({ file, cwd: '/work/demo', since: born }).session, 'h-new');
+  assert.equal(f.findSession({ file, cwd: '/work/demo', since: born, taken: new Set(['h-new']) }), null);
+  assert.equal(f.findSession({ file, cwd: '/work/none', since: born }), null);
+  assert.equal(f.findSession({ file, cwd: '/work/demo' }).session, 'h-new'); // birth unknown: only h-new is recent
+  assert.equal(f.findSession({ file, cwd: '/work/demo', known: { session: 'h-old' } }).session, 'h-new'); // /new
+  assert.equal(f.findSession({ file, cwd: '/work/demo', known: { session: 'h-old' }, taken: new Set(['h-new']) }).session, 'h-old');
+  assert.equal(f.findSession({ file, cwd: '/work/demo', known: { session: 'h-new' } }).session, 'h-new'); // active: stays
+  db.close(); f.close(file);
+});
+
+test('readers: a hermes pane is matched and read through the interface', { skip: !DatabaseSync }, () => {
+  const { file, db, s, m } = hermesDb();
+  const startS = Date.now() / 1000 - 30;
+  s.run('h-live', '/work/demo', startS, null, 'demo-model', 0, 0);
+  m.run('h-live', 'user', 'Hello hermes', null, null, null, startS + 1, null, 1, 0);
+  db.close();
+  const state = {};
+  const r = env({ state, hermesDb: file, born: () => Date.now() - 60e3 });
+  const raw = { agent: 'hermes', terminal_id: 'term_h', cwd: '/work/demo' };
+  assert.equal(r.sessionFor(raw), 'h-live');
+  assert.deepEqual(state.hermesSessions.term_h, { session: 'h-live', cwd: '/work/demo' });
+  const out = r.read({ agent: 'hermes', terminal: 'term_h', session: 'h-live' });
+  assert.deepEqual(out.blocks, [{ t: 'you', text: 'Hello hermes', n: 0 }]);
+  require('../lib/readers/hermes').close(file);
+});
