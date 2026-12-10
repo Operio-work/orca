@@ -18,7 +18,15 @@ The installer pins one panel release and one herdr release together; `operio-orc
 - The Reader now follows a Codex, Gemini or Hermes agent to its new session when you start one in the same pane
   (for example with `/new`).
 
+- **A clearer Reader.** The header names the agent (Claude, Codex, Gemini, OpenCode, Ollama, Hermes, agy) and its
+  model, and shows how full its context is: a thin bar with the percentage when the window is known, otherwise just
+  the number of tokens. While an agent is working and has not answered yet, a quiet "Thinking…" line shows at the
+  bottom. A failed step is marked in red with what it was, and long runs of steps stay folded.
+- Codex, Gemini and Antigravity screens read better when the Reader has to use the screen: footers, empty prompts,
+  tool boxes and status lines are left out, and replies and your messages are told apart.
+
 ### Changed
+- The Reader only redraws what changed on each refresh, so long conversations stay smooth.
 - Each agent kind now has its own Reader module behind one interface, with tests for every kind. Claude and
   OpenCode look the same as before.
 

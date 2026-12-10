@@ -400,7 +400,7 @@ test('hermes: golden blocks from active rows; failed tools marked; summary becom
   ]);
   const all = JSON.stringify(r.blocks);
   for (const secret of ['SECRET-OUT', 'HIDDEN-REASONING', 'SUMMARY-BODY', 'Old question']) assert.ok(!all.includes(secret), secret);
-  assert.deepEqual(r.ctx, { tokens: null, window: null, model: 'demo-model' });
+  assert.deepEqual(r.ctx, { tokens: null, window: null, model: 'demo-model' }); // window unknown for this model name
   reader.close(file);
 });
 
@@ -456,4 +456,50 @@ test('readers: a hermes pane is matched and read through the interface', { skip:
   const out = r.read({ agent: 'hermes', terminal: 'term_h', session: 'h-live' });
   assert.deepEqual(out.blocks, [{ t: 'you', text: 'Hello hermes', n: 0 }]);
   require('../lib/readers/hermes').close(file);
+});
+
+// ── Context (model, tokens, window) ──────────────────────────────────────────
+const { windowFor } = require('../lib/readers/models');
+
+test('models: the context window comes from the model name; a bigger count means a bigger window', () => {
+  assert.equal(windowFor('claude', 'claude-demo-4', 1000), 200000);
+  assert.equal(windowFor('claude', 'claude-demo-4[1m]', 1000), 1000000);
+  assert.equal(windowFor('claude', 'claude-demo-4', 350000), 1000000); // more than 200k used: a 1M variant
+  assert.equal(windowFor('claude', null, 5), 200000);               // Claude with no model recorded
+  assert.equal(windowFor('gemini', 'gemini-2.5-pro', 100), 1048576);
+  assert.equal(windowFor('gemini', 'models/gemini-1.0-pro', 100), 32000);
+  assert.equal(windowFor('hermes', 'claude-demo-4', 0), 200000);
+  assert.equal(windowFor('opencode', 'qwen-demo', 100), null);       // unknown: no percentage
+  assert.equal(windowFor('opencode', null, 100), null);
+  assert.equal(windowFor('claude', 'claude-demo-4', 2e6), null);    // beyond any known window: don't guess
+});
+
+test('claude: ctx carries the newest prompt size, the model and its window; blocks stay unchanged', () => {
+  const root = tmp('reader-claude-ctx-');
+  fs.mkdirSync(path.join(root, '-work-demo'));
+  const file = path.join(root, '-work-demo', 'sess-claude-0002.jsonl');
+  const usage = { input_tokens: 10, cache_creation_input_tokens: 2000, cache_read_input_tokens: 38000, output_tokens: 500 };
+  fs.writeFileSync(file,
+    JSON.stringify({ type: 'user', message: { role: 'user', content: 'Hi' } }) + '\n'
+    + JSON.stringify({ type: 'assistant', timestamp: '2026-12-10T14:00:00.000Z', message: { role: 'assistant', model: 'claude-demo-4', usage, content: [{ type: 'text', text: 'Hello' }] } }) + '\n');
+  const out = env({ claudeProjects: root }).read({ agent: 'claude', session: 'sess-claude-0002' });
+  assert.deepEqual(out.blocks, [{ t: 'you', text: 'Hi', n: 0 }, { t: 'say', text: 'Hello', n: 1 }]);
+  assert.deepEqual(out.ctx, { tokens: 40010, window: 200000, model: 'claude-demo-4' });
+});
+
+test('opencode: ctx has the newest assistant prompt size and model (window unknown)', { skip: !DatabaseSync }, () => {
+  const file = path.join(tmp('reader-opencode-ctx-'), 'opencode.db');
+  const db = new DatabaseSync(file);
+  db.exec(`CREATE TABLE session (id TEXT PRIMARY KEY, directory TEXT, time_created INTEGER, time_updated INTEGER, model TEXT,
+    tokens_input INTEGER, tokens_output INTEGER, tokens_reasoning INTEGER, tokens_cache_read INTEGER, tokens_cache_write INTEGER);
+    CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, time_created INTEGER, data TEXT);
+    CREATE TABLE part (id TEXT PRIMARY KEY, message_id TEXT, session_id TEXT, time_created INTEGER, time_updated INTEGER, data TEXT);`);
+  db.prepare('INSERT INTO session VALUES (?,?,?,?,?,?,?,?,?,?)').run('ses_c1', '/work/demo', 1, 2, '{}', 1, 1, 0, 0, 0);
+  const msg = db.prepare('INSERT INTO message VALUES (?,?,?,?)');
+  msg.run('m1', 'ses_c1', 1, JSON.stringify({ role: 'user' }));
+  msg.run('m2', 'ses_c1', 2, JSON.stringify({ role: 'assistant', modelID: 'demo-local', tokens: { input: 900, output: 20, cache: { read: 100, write: 0 } } }));
+  db.close();
+  const out = env({ opencodeDb: file }).read({ agent: 'opencode', session: 'ses_c1' });
+  assert.deepEqual(out.ctx, { tokens: 1000, window: null, model: 'demo-local' });
+  require('../lib/opencode-transcript').close(file);
 });

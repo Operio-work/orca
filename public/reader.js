@@ -10,26 +10,55 @@
   const CHROME = [
     /^\s*[─━═]{8,}\s*$/, /^\s*[❯›>]\s*$/, /^\s*⚠ /, /^\s*⏵⏵/, /^\s*ctx [█░]/, /✔ Update installed/,
     /^\s*\[-\]\s*$/, /^\s*[▐▝▘▛▜▟▙]/, /^\s*☤ .*│/, /^\s*\? for shortcuts/, /^\s*esc to interrupt/,
+    // Gemini CLI / Antigravity (agy) furniture: footer status, spinner with its hint, tips, mode lines.
+    // (Shapes from the CLIs' public behaviour; no live pane was available to confirm them.)
+    /\(\d+% context left\)/, /\(esc to cancel(, \d+s)?\)/, /^\s*Tips for getting started:?\s*$/, /^\s*\d\. (Ask questions, edit files|Be specific for|\/help for more)/,
+    /^\s*(YOLO mode|auto-accept edits|accept edits|plan mode)\b.*shift\+tab/i, /^\s*shift\+tab to cycle/i, /^\s*Using \d+ \w+\.md/,
+    // Codex: the footer ("<MODEL> default · ~/folder · title"), key hints, the empty prompt and "Worked for 15s • date".
+    /^\s*← for agents/, /^\s*Worked for [\dhms ]+ • /, /^\s*› Ask Codex to do anything/, /^\s*[\w.-]+ (default|low|medium|high|xhigh) · [~\/]/,
   ];
   // Claude Code's folded tool summary: "Read 1 file, ran 2 shell commands, searched memories".
   const SUMMARY_RE = /^(Read|Ran|Called|Searched|Listed|Edited|Wrote|Created|Updated|Fetched|Loaded|Used|Reading|Running|Searching|Calling|Writing|Editing|Listing|Fetching|Updating|Creating)\b/;
   const isSummary = s => SUMMARY_RE.test(s) && s.length < 160 && !/[.!?]$/.test(s) && /\d|memor|files?\b|commands?\b/.test(s);
   // "● Bash(…)", "● mcp__x__y(…)", "● Agent "…" finished", "● Task "…" still running"
+  // Codex prints its own tool work as "• Ran <cmd>" / "• Explored" with the output under └.
+  const CODEX_TOOL = /^(Ran|Explored|Edited|Added|Deleted|Updated|Searched|Called|Read|Listed|Fetched|Waited)\b/;
   const isToolCall = s => /^[\w.:-]+\(/.test(s) || /^(Agent|Task|Skill|Background) ["“]/.test(s) || /^[\w-]+: its [\w.]+ hook/.test(s);
 
   // A line that starts a new block (agent reply, your message, tool line, Hermes box).
-  const MARK_RE = /^(?:[●⏺❯›✻※] |\s*[⎿┊]|\s*╭─)/;
+  const MARK_RE = /^(?:[●⏺✦❯›✻※] |\s*[⎿┊]|\s*╭─)/;
   const indentOf = s => s.match(/^ */)[0].length;
   const blank = s => !s.trim();
 
+  // Gemini CLI draws its input and each tool call in a rounded box. A tool box ("│ ✓ ReadFile  a.js │")
+  // becomes a Claude-style tool line, the input box (nothing finished in it) goes, any other box loses its frame.
+  function unbox(lines) {
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (!/^\s*╭─{8,}╮\s*$/.test(lines[i])) { out.push(lines[i]); continue; }
+      let j = i + 1; const body = [];
+      while (j < lines.length && !/^\s*╰─{8,}╯\s*$/.test(lines[j]) && body.length < 400) body.push(lines[j++].replace(/^\s*│ ?/, '').replace(/ ?│\s*$/, '').trimEnd());
+      if (j >= lines.length) { out.push(lines[i]); continue; } // no bottom border: leave it alone
+      const first = (body.find(x => x.trim()) || '').trim();
+      const tool = first.match(/^[✓✔✕✗⊷xo?-]\s+(\S+)\s*(.*)$/);
+      if (tool && /^[A-Z]/.test(tool[1])) out.push(`● ${tool[1]}(${tool[2].trim()})`, ...body.slice(body.findIndex(x => x.trim()) + 1).filter(x => x.trim()).map(x => '  ⎿ ' + x.trim()));
+      else if (/^>\s/.test(first) || /^Type your message|^\*\s+Type your message/.test(first) || !body.some(x => x.trim())) { /* input box: not a message */ }
+      else out.push(...body);
+      i = j;
+    }
+    return out;
+  }
+
   function parse(text) {
     let src = String(text || '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, ''));
+    if (src.some(l => /^\s*╭─{8,}╮\s*$/.test(l))) src = unbox(src);
     // The CLI's input box (a rule line, the draft you are typing, a rule line) is not a message.
     const rules = []; src.forEach((l, k) => { if (/^[─━]{20,}$/.test(l)) rules.push(k); });
     if (rules.length >= 2) {
       const [a, b] = rules.slice(-2);
       if (b - a <= 12 && src.length - b <= 12) src = src.slice(0, a).concat(src.slice(b + 1));
     }
+    const geminiScreen = src.some(l => /^✦ /.test(l));
     const lines = src.filter(l => !CHROME.some(re => re.test(l)));
     // Wrap width: the longest content line (borders excluded) is where the terminal cut lines.
     let W = 0;
@@ -76,17 +105,17 @@
         push({ t: 'say', plain: true, lines: ['  ' + l.slice(2), ...c.out], W });
         i = c.i; continue;
       }
-      // Your message
-      if (ind === 0 && /^❯ /.test(l)) {
+      // Your message (Gemini CLI marks its replies with ✦ and yours with a plain "> ")
+      if (ind === 0 && (/^❯ /.test(l) || (geminiScreen && /^> /.test(l)))) {
         const c = cont(i + 1);
         push({ t: 'you', lines: ['  ' + l.slice(2), ...c.out], W });
         i = c.i; continue;
       }
       // Agent line: a reply, or a tool call
-      if (ind === 0 && /^[●⏺] /.test(l)) {
+      if (ind === 0 && /^[●⏺✦•] /.test(l)) {
         const body = l.slice(2);
         const c = cont(i + 1);
-        if (isToolCall(body)) push({ t: 'tools', items: [body, ...c.out.map(x => x.replace(/^ {2}/, ''))], sums: [] });
+        if (isToolCall(body) || (l[0] === '•' && CODEX_TOOL.test(body))) push({ t: 'tools', items: [body, ...c.out.map(x => x.replace(/^ {2}/, '').replace(/^└ ?/, ''))], sums: [] });
         else push({ t: 'say', lines: ['  ' + body, ...c.out], W });
         i = c.i; continue;
       }
@@ -336,54 +365,118 @@
     }
   }
 
+  // One block -> one element (so a block can be replaced without touching the others).
+  function renderBlock(b, n, doc, open, t) {
+    if (b.t === 'you') {
+      const d = doc.createElement('div'); d.className = 'ryou';
+      const lab = doc.createElement('span'); lab.className = 'rwho'; lab.textContent = t('rdYou');
+      d.appendChild(lab);
+      const body = doc.createElement('div'); body.className = 'rtext'; md(doc, body, b.text); d.appendChild(body);
+      return d;
+    }
+    if (b.t === 'say') { const d = doc.createElement('div'); d.className = 'rsay'; md(doc, d, b.text); return d; }
+    if (b.t === 'tools') {
+      const key = 't' + (b.n ?? n) + ':' + (b.items[0]?.name || '');
+      const det = doc.createElement('details'); det.className = 'rtool'; det.dataset.key = key;
+      if (open?.has(key)) det.open = true;
+      const names = new Map();
+      for (const it of b.items) names.set(it.name, (names.get(it.name) || 0) + 1);
+      const sum = doc.createElement('summary');
+      const fails = b.items.filter(it => it.err).length;
+      if (fails) det.classList.add('has-err');
+      sum.textContent = [...names].map(([nm, c]) => c > 1 ? `${nm} ×${c}` : nm).join(' · ') + (fails ? ' · ' + t('rdFailed', fails) : '');
+      const ul = doc.createElement('ol'); ul.className = 'rsteps';
+      for (const it of b.items) {
+        const li = doc.createElement('li');
+        if (it.err) li.className = 'rerr';
+        const nm = doc.createElement('b'); nm.textContent = it.name;
+        li.appendChild(nm);
+        if (it.what) li.appendChild(doc.createTextNode(' ' + it.what));
+        ul.appendChild(li);
+      }
+      det.append(sum, ul);
+      return det;
+    }
+    if (b.t === 'note') { const d = doc.createElement('div'); d.className = 'rnote'; d.textContent = t('rdCompacted'); return d; }
+    if (b.t === 'ask') {
+      const d = doc.createElement('div'); d.className = 'rask';
+      for (const q of b.questions || []) {
+        const p = doc.createElement('p'); p.className = 'rask-q'; p.textContent = q.permission ? t('rdPermission') : q.question; d.appendChild(p);
+        const ol = doc.createElement('ol');
+        for (const o of q.options || []) { const li = doc.createElement('li'); const b2 = doc.createElement('b'); b2.textContent = o.label; li.appendChild(b2); if (o.description) li.appendChild(doc.createTextNode(' — ' + o.description)); ol.appendChild(li); }
+        d.appendChild(ol);
+      }
+      const hint = doc.createElement('p'); hint.className = 'rask-hint'; hint.textContent = t('rdAnswerBelow'); d.appendChild(hint);
+      return d;
+    }
+    return null;
+  }
+
   function renderTranscript(blocks, doc, open, t) {
     const frag = doc.createDocumentFragment();
-    blocks.forEach((b, n) => {
-      if (b.t === 'you') {
-        const d = doc.createElement('div'); d.className = 'ryou';
-        const lab = doc.createElement('span'); lab.className = 'rwho'; lab.textContent = t('rdYou');
-        d.appendChild(lab);
-        const body = doc.createElement('div'); body.className = 'rtext'; md(doc, body, b.text); d.appendChild(body);
-        frag.appendChild(d);
-      } else if (b.t === 'say') {
-        const d = doc.createElement('div'); d.className = 'rsay'; md(doc, d, b.text); frag.appendChild(d);
-      } else if (b.t === 'tools') {
-        const key = 't' + (b.n ?? n) + ':' + (b.items[0]?.name || '');
-        const det = doc.createElement('details'); det.className = 'rtool'; det.dataset.key = key;
-        if (open?.has(key)) det.open = true;
-        const names = new Map();
-        for (const it of b.items) names.set(it.name, (names.get(it.name) || 0) + 1);
-        const sum = doc.createElement('summary');
-        const fails = b.items.filter(it => it.err).length;
-        sum.textContent = [...names].map(([nm, c]) => c > 1 ? `${nm} ×${c}` : nm).join(' · ') + (fails ? ' · ' + t('rdFailed', fails) : '');
-        const ul = doc.createElement('ol'); ul.className = 'rsteps';
-        for (const it of b.items) {
-          const li = doc.createElement('li');
-          if (it.err) li.className = 'rerr';
-          const nm = doc.createElement('b'); nm.textContent = it.name;
-          li.appendChild(nm);
-          if (it.what) li.appendChild(doc.createTextNode(' ' + it.what));
-          ul.appendChild(li);
-        }
-        det.append(sum, ul); frag.appendChild(det);
-      } else if (b.t === 'note') {
-        const d = doc.createElement('div'); d.className = 'rnote'; d.textContent = t('rdCompacted'); frag.appendChild(d);
-      } else if (b.t === 'ask') {
-        const d = doc.createElement('div'); d.className = 'rask';
-        for (const q of b.questions || []) {
-          const p = doc.createElement('p'); p.className = 'rask-q'; p.textContent = q.permission ? t('rdPermission') : q.question; d.appendChild(p);
-          const ol = doc.createElement('ol');
-          for (const o of q.options || []) { const li = doc.createElement('li'); const b2 = doc.createElement('b'); b2.textContent = o.label; li.appendChild(b2); if (o.description) li.appendChild(doc.createTextNode(' — ' + o.description)); ol.appendChild(li); }
-          d.appendChild(ol);
-        }
-        const hint = doc.createElement('p'); hint.className = 'rask-hint'; hint.textContent = t('rdAnswerBelow'); d.appendChild(hint);
-        frag.appendChild(d);
-      }
-    });
+    blocks.forEach((b, n) => { const el = renderBlock(b, n, doc, open, t); if (el) frag.appendChild(el); });
     return frag;
   }
 
-  const api = { parse, layout, render, renderTranscript, md };
+  // What a block looks like on screen: if it is the same, its element can stay.
+  const blockSig = b => JSON.stringify(b);
+  // Index of the first block that differs from what is already drawn (sigs = what was drawn).
+  function firstChange(sigs, blocks) {
+    let i = 0;
+    while (i < sigs.length && i < blocks.length && sigs[i] === blockSig(blocks[i])) i++;
+    return i;
+  }
+
+  // Draws blocks into `container`, replacing only from the first changed block on (a poll that
+  // returns one new block costs one element, not a rebuild). `state` = { sigs, els } kept by the
+  // caller per container; pass null to start from scratch. Returns { state, redrawn }.
+  function patchTranscript(container, blocks, doc, open, t, state, before = null) {
+    const list = blocks.filter(b => b && ['you', 'say', 'tools', 'note', 'ask'].includes(b.t));
+    let k = state ? firstChange(state.sigs, list) : 0;
+    if (!state) { container.replaceChildren(); state = { sigs: [], els: [] }; }
+    for (const el of state.els.splice(k)) el.remove();
+    state.sigs.length = k;
+    const frag = doc.createDocumentFragment();
+    for (let i = k; i < list.length; i++) {
+      const el = renderBlock(list[i], i, doc, open, t);
+      state.sigs.push(blockSig(list[i])); state.els.push(el); frag.appendChild(el);
+    }
+    container.insertBefore(frag, before);
+    return { state, redrawn: list.length - k };
+  }
+
+  // ── Reader header: which agent this is, its model, how full its context is ──────────
+  const KIND_LABEL = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini', opencode: 'OpenCode', ollama: 'Ollama', hermes: 'Hermes', agy: 'agy' };
+  const kindLabel = kind => KIND_LABEL[kind] || '';
+  // "gpt-6-luna", "models/gemini-2.5-pro" -> a short name; long ids are cut.
+  const modelLabel = m => { const s = String(m || '').replace(/^models\//, '').replace(/^[\w-]+\//, '').trim(); return s.length > 28 ? s.slice(0, 27) + '…' : s; };
+  // Tokens as "850", "12.3k", "1.2M".
+  function fmtTokens(n) {
+    n = Number(n);
+    if (!Number.isFinite(n) || n < 0) return '';
+    if (n < 1000) return String(Math.round(n));
+    if (n < 1e6) return (n < 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') : Math.round(n / 1e3)) + 'k';
+    return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+  // ctx { tokens, window?, model? } -> { used, window, pct|null, level } | null
+  function ctxView(ctx) {
+    const tokens = Number(ctx?.tokens);
+    if (!ctx || ctx.tokens == null || !Number.isFinite(tokens) || tokens < 0) return null;
+    const w = Number(ctx.window);
+    if (Number.isFinite(w) && w > 0) {
+      const pct = Math.min(100, Math.round(tokens / w * 100));
+      return { used: fmtTokens(tokens), window: fmtTokens(w), pct, level: pct >= 80 ? 'high' : pct >= 50 ? 'warn' : 'ok' };
+    }
+    return { used: fmtTokens(tokens), window: null, pct: null, level: 'ok' };
+  }
+  // The agent is working and the last thing on screen is yours or a tool call: it is thinking.
+  function isThinking(status, blocks) {
+    if (status !== 'working') return false;
+    const last = (blocks || []).filter(b => b.t !== 'ask').at(-1);
+    return !last || last.t === 'you' || last.t === 'tools';
+  }
+
+  const api = { parse, layout, render, renderTranscript, renderBlock, patchTranscript, firstChange, kindLabel, modelLabel, fmtTokens, ctxView, isThinking, md };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OrcaReader = api;
 })(this);

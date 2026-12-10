@@ -135,7 +135,7 @@ const T = {
     e_same_place: 'It’s already there. Pick another place.',
     e_ws_gone: 'That workspace was closed. Pick another place.',
     e_move_failed: 'The move didn’t finish. Check the desktop and try again.',
-    officeView: 'Office view (8-bit)', kNew: 'new', kNeeds: 'needs you', kNext: 'next', kPrev: 'previous', kShow: 'show on desktop', kReply: 'reply', kTpl: 'templates', kRename: 'rename', kMap: 'map', kOffice: 'office', kIslands: 'islands', kHolo: '3D', holoView: 'Holo table (3D)', zoom: 'Zoom', zoomed: 'Zoomed!', kZoom: 'zoom on desktop', zoomKey: 'Show on desktop, zoomed (Z)', zoomedToast: '{0} is in front, zoomed', ctxWord: 'context', ctxLabel: 'Context used: {0}%{1}', recapLabel: 'Recap', recapNext: 'Next', rdReader: 'Reader', rdTerm: 'Terminal', rdAnswerBelow: 'Answer with the buttons below.', rdPermission: 'Permission request', ltLocked: 'The live terminal needs your PIN.', ltUnlock: 'Unlock with PIN', rdYou: 'You', rdSteps: '{0} steps', rdFailed: '{0} failed', rdCompacted: 'Earlier conversation compacted', rdCopied: 'Copied {0}', freshTag: 'New', freshAria: 'just finished', finHead: '{0} finished', finTook: 'took {0}', finOpen: 'Open', finDismiss: 'Dismiss', finAll: 'Dismiss all', termLight: 'Terminal: light', termDark: 'Terminal: dark', queueLabel: 'Agents by priority: needs you, finished, working, idle', jobsTitle: 'Latest jobs', jobsN: '{0} done in 24h', jobNow: 'Working now', jobAgo: '{0} ago', jobTook: 'took {0}', jobsTile: '{0} jobs done in 24h', jobAsked: 'You asked', kOpen: 'open (3D)', kSound: 'sound', soundOn: 'Sound on', soundOff: 'Sound off', sounds: 'Sounds', kKeys: 'all shortcuts', kClose: 'close', qMore: '+{0}', qMoreTitle: '{0} more agents: open the Map', adm_shortcuts: 'Shortcuts', admD_shortcuts: 'One-key moves around ORCA', admShortcutsIntro: 'When you are not typing, one key moves you around ORCA. Press ? to open this list.', nobodyNeeds: 'Nobody needs you right now', views: 'View', mapView: 'Map', islandView: 'Islands (90s sim)', show: 'Show', shown: 'On screen!', focusKey: 'Show on desktop (D)', more: 'More: links, history, name, tags, move',
+    officeView: 'Office view (8-bit)', kNew: 'new', kNeeds: 'needs you', kNext: 'next', kPrev: 'previous', kShow: 'show on desktop', kReply: 'reply', kTpl: 'templates', kRename: 'rename', kMap: 'map', kOffice: 'office', kIslands: 'islands', kHolo: '3D', holoView: 'Holo table (3D)', zoom: 'Zoom', zoomed: 'Zoomed!', kZoom: 'zoom on desktop', zoomKey: 'Show on desktop, zoomed (Z)', zoomedToast: '{0} is in front, zoomed', ctxWord: 'context', ctxLabel: 'Context used: {0}%{1}', recapLabel: 'Recap', recapNext: 'Next', rdReader: 'Reader', rdThinking: 'Thinking…', rdTokens: '{0} tokens', rdCtxOf: '{0} of {1}', rdTerm: 'Terminal', rdAnswerBelow: 'Answer with the buttons below.', rdPermission: 'Permission request', ltLocked: 'The live terminal needs your PIN.', ltUnlock: 'Unlock with PIN', rdYou: 'You', rdSteps: '{0} steps', rdFailed: '{0} failed', rdCompacted: 'Earlier conversation compacted', rdCopied: 'Copied {0}', freshTag: 'New', freshAria: 'just finished', finHead: '{0} finished', finTook: 'took {0}', finOpen: 'Open', finDismiss: 'Dismiss', finAll: 'Dismiss all', termLight: 'Terminal: light', termDark: 'Terminal: dark', queueLabel: 'Agents by priority: needs you, finished, working, idle', jobsTitle: 'Latest jobs', jobsN: '{0} done in 24h', jobNow: 'Working now', jobAgo: '{0} ago', jobTook: 'took {0}', jobsTile: '{0} jobs done in 24h', jobAsked: 'You asked', kOpen: 'open (3D)', kSound: 'sound', soundOn: 'Sound on', soundOff: 'Sound off', sounds: 'Sounds', kKeys: 'all shortcuts', kClose: 'close', qMore: '+{0}', qMoreTitle: '{0} more agents: open the Map', adm_shortcuts: 'Shortcuts', admD_shortcuts: 'One-key moves around ORCA', admShortcutsIntro: 'When you are not typing, one key moves you around ORCA. Press ? to open this list.', nobodyNeeds: 'Nobody needs you right now', views: 'View', mapView: 'Map', islandView: 'Islands (90s sim)', show: 'Show', shown: 'On screen!', focusKey: 'Show on desktop (D)', more: 'More: links, history, name, tags, move',
     // From the live panel: saved agents, workers, accounts, Admin, tools.
     usage: "Plan usage", usageTip: "Plan usage — {0}", agentTokens: "Session tokens: {0} input · {1} output", umSession: "5-hour session {0} %", umWeekly: "weekly {0} %", umStale: "(last reading)", notYours: "Not in your folders", sandboxOff: "Shell sandbox is off — ask Sam to enable it", pinTitle: "Defuse to open a shell", pinDefuse: "Defuse", pinSet: "Set a shell PIN", pinSetSub: "Pick a 4–8 digit PIN. You’ll enter it to open shells.", pinAskSub: "Enter your PIN to open shells for {0} min.", pinNew: "New PIN", pinSave: "Save PIN", pinWrong: "Wrong PIN — {0} left before it blows", pinBoom: "💥 Boom! Locked for {0}s", pinLocked: "Locked — wait {0}s", pinOk: "Defused — shells open for {0} min", pinUnlockedMsg: "Shells unlocked", pinShort: "PIN must be 4–8 digits", pinChange: "Change PIN", pinCurrent: "Current PIN", e_not_yours: "That agent isn’t in your folders.", e_no_pin: "Set a shell PIN first.", e_bad_pin: "Wrong PIN.", e_bomb: "Too many tries — locked briefly.", e_bad_pin_format: "PIN must be 4–8 digits.", kd_gemini: "Google · Gemini CLI", kd_ollama: "Local models on this computer (slow)", kindGemini: "Gemini", kindOllama: "Local (Ollama)", accTitle: "Accounts", accOpen: "Accounts", accIntro: "Run one kind of agent under several accounts. Claude and Codex: add an account, then sign it in once on this computer with the command shown. Google (Gemini and Antigravity): paste an API key from that Google account. Agents pick the account when they start.", accDefault: "Default login", accSignedIn: "Signed in", accNeedsSignIn: "Not signed in", accAdd: "Add account", accName: "Name", accNamePh: "e.g. the account’s email", accKind: "Agent", accRemove: "Remove", accRemoveSure: "Remove? Its login is deleted", accRename: "Rename", accSignIn: "Sign in: run this in a terminal on this computer", accCopy: "Copy", accCopied: "Command copied", accAdded: "{0} added — now sign it in", accRemoved: "{0} removed", accPick: "Account", accUnnamed: "unnamed", e_ollama_off: "Ollama isn’t running on this computer, or has no model that can use tools.", e_bad_account: "That account doesn’t belong to this agent kind any more. Pick another.", e_account_exists: "An account with that name already exists for this agent.", e_account_name: "Give the account a name.", e_account_in_use: "A saved agent uses this account. Change it first.", e_needs_key: "This account has no API key yet. Add it under Saved agents → Accounts.", e_needs_account: "Gemini needs an account with an API key. Add one under Saved agents → Accounts.", accGoogle: "Google key (Gemini + Antigravity)", accKey: "API key", accKeyPh: "Paste the key (AIza…)", accKeyHow: "Sign in to aistudio.google.com/apikey with this Google account, create a key and paste it here. ORCA keeps it on this computer and never shows it again.", accSetKey: "Replace key", accSaveKey: "Save key", accKeySaved: "Key saved for {0}", accKeyMissing: "No key yet",
     // From the live panel: saved agents, workers, accounts, Admin, tools.
@@ -262,7 +262,7 @@ const T = {
     e_same_place: 'Ya está ahí. Elige otro lugar.',
     e_ws_gone: 'Ese espacio de trabajo se cerró. Elige otro lugar.',
     e_move_failed: 'No se completó el movimiento. Revisa el escritorio e inténtalo de nuevo.',
-    officeView: 'Vista oficina (8 bits)', kNew: 'nuevo', kNeeds: 'te necesita', kNext: 'siguiente', kPrev: 'anterior', kShow: 'mostrar', kReply: 'responder', kTpl: 'plantillas', kRename: 'renombrar', kMap: 'mapa', kOffice: 'oficina', kIslands: 'islas', kHolo: '3D', holoView: 'Mesa holo (3D)', zoom: 'Ampliar', zoomed: '¡Ampliado!', kZoom: 'ampliar en escritorio', zoomKey: 'Mostrar en el escritorio, ampliado (Z)', zoomedToast: '{0} al frente, ampliado', ctxWord: 'contexto', ctxLabel: 'Contexto usado: {0}%{1}', recapLabel: 'Resumen', recapNext: 'Siguiente', rdReader: 'Lectura', rdTerm: 'Terminal', rdAnswerBelow: 'Responde con los botones de abajo.', rdPermission: 'Solicitud de permiso', ltLocked: 'La terminal en vivo necesita tu PIN.', ltUnlock: 'Desbloquear con PIN', rdYou: 'Tú', rdSteps: '{0} pasos', rdFailed: '{0} fallaron', rdCompacted: 'Conversación anterior compactada', rdCopied: 'Copiado {0}', freshTag: 'Nuevo', freshAria: 'acaba de terminar', finHead: '{0} terminó', finTook: 'duró {0}', finOpen: 'Abrir', finDismiss: 'Descartar', finAll: 'Descartar todo', termLight: 'Terminal: claro', termDark: 'Terminal: oscuro', queueLabel: 'Agentes por prioridad: te necesita, terminado, trabajando, inactivo', jobsTitle: 'Últimos trabajos', jobsN: '{0} hechos en 24 h', jobNow: 'Trabajando ahora', jobAgo: 'hace {0}', jobTook: 'duró {0}', jobsTile: '{0} trabajos hechos en 24 h', jobAsked: 'Pediste', kOpen: 'abrir (3D)', kSound: 'sonido', soundOn: 'Sonido activado', soundOff: 'Sonido desactivado', sounds: 'Sonidos', kKeys: 'todos los atajos', kClose: 'cerrar', qMore: '+{0}', qMoreTitle: '{0} agentes más: abrir el Mapa', adm_shortcuts: 'Atajos', admD_shortcuts: 'Una tecla para moverte en ORCA', admShortcutsIntro: 'Cuando no estás escribiendo, una tecla te mueve por ORCA. Pulsa ? para abrir esta lista.', nobodyNeeds: 'Nadie te necesita ahora', views: 'Vista', mapView: 'Mapa', islandView: 'Islas (simulador de los 90)', show: 'Mostrar', shown: '¡En pantalla!', focusKey: 'Mostrar en el escritorio (D)', more: 'Más: enlaces, historial, nombre, etiquetas, mover',
+    officeView: 'Vista oficina (8 bits)', kNew: 'nuevo', kNeeds: 'te necesita', kNext: 'siguiente', kPrev: 'anterior', kShow: 'mostrar', kReply: 'responder', kTpl: 'plantillas', kRename: 'renombrar', kMap: 'mapa', kOffice: 'oficina', kIslands: 'islas', kHolo: '3D', holoView: 'Mesa holo (3D)', zoom: 'Ampliar', zoomed: '¡Ampliado!', kZoom: 'ampliar en escritorio', zoomKey: 'Mostrar en el escritorio, ampliado (Z)', zoomedToast: '{0} al frente, ampliado', ctxWord: 'contexto', ctxLabel: 'Contexto usado: {0}%{1}', recapLabel: 'Resumen', recapNext: 'Siguiente', rdReader: 'Lectura', rdThinking: 'Pensando…', rdTokens: '{0} tokens', rdCtxOf: '{0} de {1}', rdTerm: 'Terminal', rdAnswerBelow: 'Responde con los botones de abajo.', rdPermission: 'Solicitud de permiso', ltLocked: 'La terminal en vivo necesita tu PIN.', ltUnlock: 'Desbloquear con PIN', rdYou: 'Tú', rdSteps: '{0} pasos', rdFailed: '{0} fallaron', rdCompacted: 'Conversación anterior compactada', rdCopied: 'Copiado {0}', freshTag: 'Nuevo', freshAria: 'acaba de terminar', finHead: '{0} terminó', finTook: 'duró {0}', finOpen: 'Abrir', finDismiss: 'Descartar', finAll: 'Descartar todo', termLight: 'Terminal: claro', termDark: 'Terminal: oscuro', queueLabel: 'Agentes por prioridad: te necesita, terminado, trabajando, inactivo', jobsTitle: 'Últimos trabajos', jobsN: '{0} hechos en 24 h', jobNow: 'Trabajando ahora', jobAgo: 'hace {0}', jobTook: 'duró {0}', jobsTile: '{0} trabajos hechos en 24 h', jobAsked: 'Pediste', kOpen: 'abrir (3D)', kSound: 'sonido', soundOn: 'Sonido activado', soundOff: 'Sonido desactivado', sounds: 'Sonidos', kKeys: 'todos los atajos', kClose: 'cerrar', qMore: '+{0}', qMoreTitle: '{0} agentes más: abrir el Mapa', adm_shortcuts: 'Atajos', admD_shortcuts: 'Una tecla para moverte en ORCA', admShortcutsIntro: 'Cuando no estás escribiendo, una tecla te mueve por ORCA. Pulsa ? para abrir esta lista.', nobodyNeeds: 'Nadie te necesita ahora', views: 'Vista', mapView: 'Mapa', islandView: 'Islas (simulador de los 90)', show: 'Mostrar', shown: '¡En pantalla!', focusKey: 'Mostrar en el escritorio (D)', more: 'Más: enlaces, historial, nombre, etiquetas, mover',
     // From the live panel: saved agents, workers, accounts, Admin, tools.
     usage: "Uso del plan", usageTip: "Uso del plan — {0}", agentTokens: "Tokens de sesión: {0} entrada · {1} salida", umSession: "sesión de 5 horas {0} %", umWeekly: "semanal {0} %", umStale: "(última lectura)", notYours: "Fuera de tus carpetas", sandboxOff: "El sandbox de terminal está apagado — pídeselo a Sam", pinTitle: "Desactiva para abrir una terminal", pinDefuse: "Desactivar", pinSet: "Crea un PIN de terminal", pinSetSub: "Elige un PIN de 4 a 8 dígitos. Lo pedirás para abrir terminales.", pinAskSub: "Escribe tu PIN para abrir terminales por {0} min.", pinNew: "PIN nuevo", pinSave: "Guardar PIN", pinWrong: "PIN incorrecto — quedan {0} antes de estallar", pinBoom: "💥 ¡Boom! Bloqueado {0}s", pinLocked: "Bloqueado — espera {0}s", pinOk: "Desactivado — terminales por {0} min", pinUnlockedMsg: "Terminales desbloqueadas", pinShort: "El PIN debe tener 4–8 dígitos", pinChange: "Cambiar PIN", pinCurrent: "PIN actual", e_not_yours: "Ese agente no está en tus carpetas.", e_no_pin: "Primero crea un PIN de terminal.", e_bad_pin: "PIN incorrecto.", e_bomb: "Demasiados intentos — bloqueado un momento.", e_bad_pin_format: "El PIN debe tener 4–8 dígitos.", kd_gemini: "Google · Gemini CLI", kd_ollama: "Modelos locales en este equipo (lento)", kindGemini: "Gemini", kindOllama: "Local (Ollama)", accTitle: "Cuentas", accOpen: "Cuentas", accIntro: "Usa un tipo de agente con varias cuentas. Claude y Codex: agrega una cuenta y conéctala una vez en este equipo con el comando que aparece. Google (Gemini y Antigravity): pega una clave de API de esa cuenta de Google. Los agentes eligen la cuenta al arrancar.", accDefault: "Cuenta predeterminada", accSignedIn: "Conectada", accNeedsSignIn: "Sin conectar", accAdd: "Agregar cuenta", accName: "Nombre", accNamePh: "p. ej. el correo de la cuenta", accKind: "Agente", accRemove: "Quitar", accRemoveSure: "¿Quitar? Se borra su sesión", accRename: "Renombrar", accSignIn: "Conectar: ejecuta esto en una terminal de este equipo", accCopy: "Copiar", accCopied: "Comando copiado", accAdded: "{0} agregada: ahora conéctala", accRemoved: "{0} quitada", accPick: "Cuenta", accUnnamed: "sin nombre", e_ollama_off: "Ollama no está corriendo en este equipo o no tiene un modelo que use herramientas.", e_bad_account: "Esa cuenta ya no corresponde a este tipo de agente. Elige otra.", e_account_exists: "Ya existe una cuenta con ese nombre para este agente.", e_account_name: "Ponle un nombre a la cuenta.", e_account_in_use: "Un agente guardado usa esta cuenta. Cámbialo primero.", e_needs_key: "Esta cuenta aún no tiene clave de API. Agrégala en Agentes guardados → Cuentas.", e_needs_account: "Gemini necesita una cuenta con clave de API. Agrégala en Agentes guardados → Cuentas.", accGoogle: "Clave de Google (Gemini + Antigravity)", accKey: "Clave de API", accKeyPh: "Pega la clave (AIza…)", accKeyHow: "Entra a aistudio.google.com/apikey con esta cuenta de Google, crea una clave y pégala aquí. ORCA la guarda en este equipo y no la vuelve a mostrar.", accSetKey: "Cambiar clave", accSaveKey: "Guardar clave", accKeySaved: "Clave guardada para {0}", accKeyMissing: "Sin clave",
     // From the live panel: saved agents, workers, accounts, Admin, tools.
@@ -305,6 +305,7 @@ const isMine = a => !!(a?.claim && me && (a.claim.team || a.claim.id === me.id))
 const TEAM_BG = 'linear-gradient(90deg, var(--color-blue) 0 50%, var(--color-yellow) 50% 100%)';
 let tabs = [];              // latest workspace layout
 let workspaces = [];        // [{ id, number, label }]
+let rdMeterShown = false;  // the Reader header shows the context meter (the ring beside it hides)
 let byPane = new Map();     // pane -> agent
 let tagSlots = {};
 let tagLib = [];              // every saved tag: { tag, n (agents using it), last }
@@ -1268,8 +1269,8 @@ function parseCtx(text) {
 function renderCtx() {
   const el = $('#sheet-ctx');
   const c = selected && ctxSeen.get(selected);
-  el.hidden = !c;
-  if (!c) return;
+  el.hidden = !c || rdMeterShown;
+  if (!c || rdMeterShown) return;
   el.className = 'ctx ' + (c.pct >= 80 ? 'high' : c.pct >= 50 ? 'warn' : 'ok');
   el.querySelector('.ctx-fill').setAttribute('stroke-dasharray', `${Math.max(2, c.pct)} 100`);
   el.querySelector('.ctx-pct').textContent = c.pct + '%';
@@ -1407,15 +1408,16 @@ function applyOutMode() {
   $('.dock').classList.toggle('mode-term', !reader);
   sheet.classList.toggle('mode-term', !reader);
   document.querySelectorAll('.term-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === outMode)));
-  if (reader) { liveStop(); renderReader(true); if (selected) loadOutput(true); } else liveStart();
+  if (reader) { liveStop(); renderReader(true); if (selected) loadOutput(true); } else { $('#sheet-rdhead').hidden = true; rdMeterShown = false; renderCtx(); liveStart(); }
 }
-// Claude agents: the Reader shows the session transcript (exact text); others: the screen.
-const tr = { pane: null, rev: '', blocks: null, busy: false };
+// Agents with a session log (the server has a Reader for them): the Reader shows it exactly; the rest: the screen.
+const TRANSCRIPT_KINDS = ['claude', 'opencode', 'ollama', 'codex', 'gemini', 'hermes'];
+const tr = { pane: null, rev: '', blocks: null, ctx: null, busy: false };
 async function loadTranscript() {
   const pane = selected;
   const a = byPane.get(pane);
   if (!pane || outMode !== 'reader' || tr.busy) return;
-  if (a && !['claude', 'opencode', 'ollama'].includes(a.agent)) { if (tr.pane !== pane) Object.assign(tr, { pane, rev: '', blocks: null }); return; }
+  if (a && !TRANSCRIPT_KINDS.includes(a.agent)) { if (tr.pane !== pane) Object.assign(tr, { pane, rev: '', blocks: null, ctx: null }); return; }
   tr.busy = true;
   try {
     // Ask only for what changed: blocks from the last one we have (it may have grown).
@@ -1423,24 +1425,51 @@ async function loadTranscript() {
     const q = tr.pane === pane && tr.rev ? '?rev=' + encodeURIComponent(tr.rev) + (have != null ? '&since=' + have : '') : '';
     const r = await call(`/api/agents/${enc(pane)}/transcript${q}`);
     if (selected !== pane) return;
-    if (r.same) return;
+    if (r.same) { renderReader(); return; } // nothing new in the log; status or context may still have moved
     let blocks = r.blocks || null;
     if (blocks && r.since != null && tr.pane === pane && Array.isArray(tr.blocks)) {
       const kept = tr.blocks.filter(b => b.n != null && b.n < r.since); // the trailing ask block is always re-sent
       blocks = kept.concat(blocks).slice(-400);
     }
-    Object.assign(tr, { pane, rev: r.rev || '', blocks });
+    Object.assign(tr, { pane, rev: r.rev || '', blocks, ctx: r.ctx || null });
     renderReader();
   } catch { /* keep the screen Reader */ }
   finally { tr.busy = false; if (selected === pane) outLoading(false); }
 }
 // The Reader follows a working agent about once a second (an unchanged transcript costs one stat).
 setInterval(() => { if (sheetOpen && selected && outMode === 'reader' && !document.hidden) loadTranscript(); }, 1000);
+// Reader header: the agent's kind, its model and how full its context is (from the log when it has one).
+function renderReaderHead() {
+  const el = $('#sheet-rdhead');
+  const a = selected && byPane.get(selected);
+  const label = a && OrcaReader.kindLabel(a.agent);
+  el.hidden = outMode !== 'reader' || !label;
+  rdMeterShown = false;
+  if (el.hidden) { renderCtx(); return; }
+  el.querySelector('.rd-kind').textContent = label;
+  el.querySelector('.rd-model').textContent = OrcaReader.modelLabel((tr.pane === selected && tr.ctx?.model) || a.model);
+  const view = OrcaReader.ctxView(tr.pane === selected && tr.ctx ? tr.ctx : Number.isFinite(a.context?.tokens) ? { tokens: a.context.tokens } : null);
+  const meter = el.querySelector('.rd-meter');
+  meter.hidden = !view;
+  if (view) {
+    const hasPct = view.pct != null;
+    rdMeterShown = hasPct;
+    meter.className = 'rd-meter ' + view.level + (hasPct ? '' : ' nobar');
+    meter.querySelector('i').style.setProperty('--pct', (hasPct ? Math.max(2, view.pct) : 0) + '%');
+    meter.querySelector('.rd-pct').textContent = hasPct ? `${view.pct}% · ${t('rdCtxOf', view.used, view.window)}` : t('rdTokens', view.used);
+    const full = t('ctxLabel', hasPct ? view.pct : '?', ` (${hasPct ? t('rdCtxOf', view.used, view.window) : t('rdTokens', view.used)})`);
+    meter.title = full; meter.setAttribute('aria-label', full);
+  }
+  renderCtx(); // the ring above is only for kinds the log can't measure
+}
+let trDraw = null; // { pane, state }: what the transcript drew last, so a poll redraws only new or changed blocks
 function renderReader(toBottom = false) {
   if (outMode !== 'reader' || termBox.hidden || !window.OrcaReader) return;
+  renderReaderHead();
   const useTr = tr.pane === selected && Array.isArray(tr.blocks) && tr.blocks.length;
+  const thinking = !!useTr && OrcaReader.isThinking(byPane.get(selected)?.status, tr.blocks);
   const text = outEl.textContent;
-  const key = (outEl.dataset.pane || '') + '\u0000' + (useTr ? 'tr:' + tr.rev : text);
+  const key = (outEl.dataset.pane || '') + '\u0000' + (useTr ? 'tr:' + tr.rev + (thinking ? ':T' : '') : text);
   if (key === readerSrc && !toBottom) return;
   const sameAgent = readerSrc != null && readerSrc.split('\u0000')[0] === (outEl.dataset.pane || '');
   if (!sameAgent) readerOpen.clear();
@@ -1448,8 +1477,20 @@ function renderReader(toBottom = false) {
   readerEl.querySelectorAll('details[open]').forEach(d => readerOpen.add(d.dataset.key));
   const fromEnd = readerEl.scrollHeight - readerEl.scrollTop;
   try {
-    readerEl.replaceChildren(useTr ? OrcaReader.renderTranscript(tr.blocks, document, readerOpen, t) : OrcaReader.render(OrcaReader.parse(text), document, readerOpen, t));
-  } catch { readerEl.textContent = text; }
+    if (useTr) {
+      let think = readerEl.querySelector('.rthink');
+      if (thinking && !think) {
+        think = document.createElement('div'); think.className = 'rthink'; think.setAttribute('role', 'status');
+        think.append(document.createElement('i'), document.createElement('i'), document.createElement('i'), Object.assign(document.createElement('span'), { textContent: t('rdThinking') }));
+      } else if (!thinking && think) { think.remove(); think = null; }
+      const res = OrcaReader.patchTranscript(readerEl, tr.blocks, document, readerOpen, t, trDraw?.pane === selected ? trDraw.state : null, thinking && think.parentNode === readerEl ? think : null);
+      trDraw = { pane: selected, state: res.state };
+      if (thinking) readerEl.appendChild(think);
+    } else {
+      trDraw = null;
+      readerEl.replaceChildren(OrcaReader.render(OrcaReader.parse(text), document, readerOpen, t));
+    }
+  } catch { trDraw = null; readerEl.textContent = text; }
   if (toBottom || readerStick || !sameAgent) {
     readerEl.scrollTop = readerEl.scrollHeight; readerStick = true;
     // Again once layout settles (fonts, the sheet's rise), so the last line is never cut.

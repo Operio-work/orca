@@ -59,7 +59,7 @@
  ],
  "ctx": {
   "tokens": 9800,
-  "window": null,
+  "window": 1048576,
   "model": "gemini-demo"
  }
 }
