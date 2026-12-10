@@ -1,0 +1,77 @@
+{
+ "blocks": [
+  {
+   "t": "you",
+   "text": "List the files and fix the typo in README",
+   "n": 0
+  },
+  {
+   "t": "say",
+   "text": "Checking the folder first.",
+   "n": 1
+  },
+  {
+   "t": "tools",
+   "items": [
+    {
+     "name": "Bash",
+     "what": "ls -la"
+    },
+    {
+     "name": "Read",
+     "what": "nope.txt",
+     "err": true
+    },
+    {
+     "name": "Search",
+     "what": "typo"
+    },
+    {
+     "name": "Edit",
+     "what": "README.md"
+    },
+    {
+     "name": "Write",
+     "what": "notes.txt"
+    }
+   ],
+   "n": 2
+  },
+  {
+   "t": "note",
+   "text": "compacted",
+   "n": 3
+  },
+  {
+   "t": "tools",
+   "items": [
+    {
+     "name": "Web search",
+     "what": "demo query"
+    }
+   ],
+   "n": 4
+  },
+  {
+   "t": "say",
+   "text": "Fixed the typo.",
+   "n": 5
+  },
+  {
+   "t": "tools",
+   "items": [
+    {
+     "name": "Error",
+     "what": "Usage limit reached for the demo plan",
+     "err": true
+    }
+   ],
+   "n": 6
+  }
+ ],
+ "ctx": {
+  "tokens": 20000,
+  "window": 258400,
+  "model": "demo-model"
+ }
+}

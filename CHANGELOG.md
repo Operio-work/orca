@@ -5,6 +5,16 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+### Added
+- **Codex agents now read from their own log.** The Reader shows your messages, the agent's replies and a one-line
+  summary of each command or file change exactly as Codex recorded them, instead of re-reading the screen. Failed
+  commands are marked, and compaction shows as a note. If the log can't be matched to the pane for sure, the screen
+  Reader is used as before. Permission questions still come from the screen.
+
+### Changed
+- Each agent kind now has its own Reader module behind one interface, with tests for every kind. Claude and
+  OpenCode look the same as before.
+
 ## [0.11.7] - 2026-12-09
 
 ### Added

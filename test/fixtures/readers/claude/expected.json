@@ -1,0 +1,32 @@
+[
+ {
+  "t": "you",
+  "text": "Fix the **reader**\nplease",
+  "n": 0
+ },
+ {
+  "t": "tools",
+  "items": [
+   {
+    "name": "Bash",
+    "what": "List files",
+    "err": true
+   },
+   {
+    "name": "Read",
+    "what": "app.js"
+   }
+  ],
+  "n": 1
+ },
+ {
+  "t": "say",
+  "text": "Done.\n\n- one\n- two",
+  "n": 2
+ },
+ {
+  "t": "note",
+  "text": "compacted",
+  "n": 3
+ }
+]
