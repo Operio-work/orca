@@ -2057,6 +2057,12 @@ const shellAccess = () => ({ confirmed: shellUnlockedFor(), unlockedUntil: shell
 function requireShell() { if (!shellUnlockedFor()) throw new HttpError(423, 'shell_locked'); }
 
 // What the page may show (single user: everything).
+// Client view: what the business sees. Hosted panels show it to every client person (no agent kind,
+// model, tokens, folders or terminal); Operio staff and the free panel get the operator view and may switch.
+function viewOf(login) {
+  if (!CFG.HOSTED || hostPerson(login)?.operio) return { mode: 'operator', canSwitch: true };
+  return { mode: 'client', canSwitch: false };
+}
 function accessView(login = 'local') {
   return { admin: canAct(login), folders: null, shell: shellAccess() };
 }
@@ -2791,7 +2797,7 @@ async function api(req, res, url) {
     await ollama.fresh();
     const login = loginOf(req);
     const accs = canAct(login) ? accounts.list().map(({ id, kind, label, signedIn, key }) => ({ id, kind, label, signedIn, key })) : [];
-    return send(res, 200, { version: PANEL_VERSION, vapidKey: vapid.publicKey, tabs, workspaces, folders: FOLDERS, kinds: KINDS, keys: KEYS, models: MODELS, accounts: accs, access: accessView(login) });
+    return send(res, 200, { version: PANEL_VERSION, vapidKey: vapid.publicKey, tabs, workspaces, folders: FOLDERS, kinds: KINDS, keys: KEYS, models: MODELS, accounts: accs, access: accessView(login), view: viewOf(login) });
   }
 
   // ── LLM keys: names and last 4 characters only; the values stay in llm.env (0600).

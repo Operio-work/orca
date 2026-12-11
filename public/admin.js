@@ -24,7 +24,10 @@
     knowledge: () => window.OrcaKnowledge, templates: () => window.OrcaTemplates, routines: () => window.OrcaRoutines, keys: () => window.OrcaKeys,
   };
   let data = null, cur = null, draft = null, dirty = false, mounted = null;
-  const has = s => s === 'overview' || (s === 'shortcuts' && !!window.OrcaShortcuts) || !!data?.sections[s];
+  // Client view: logins, keys, MCP tools and context limits are Operio's job, not the business's.
+  const TECH = ['accounts', 'keys', 'tools', 'context'];
+  const has = s => s === 'overview' || (s === 'shortcuts' && !!window.OrcaShortcuts)
+    || (!!data?.sections[s] && !(TECH.includes(s) && document.body.classList.contains('client-view')));
 
   async function load() {
     try { data = await call('/api/admin'); } catch (err) { toast(errText(err), true); data = null; }

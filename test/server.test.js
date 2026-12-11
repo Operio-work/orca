@@ -175,6 +175,7 @@ test("an agent's history is read once per state; after that only its screen", as
 
 test('/api/meta reports the panel version', async () => {
   const r = await req('GET', '/api/meta');
+  assert.deepEqual(r.json.view, { mode: 'operator', canSwitch: true }); // free panel: operator view, client view on request
   assert.equal(r.status, 200);
   assert.equal(r.json.version, require('../package.json').version);
 });

@@ -259,7 +259,12 @@
     }
   }
 
+  // Client view: steps are counted, never named (no tool or command names for the business).
+  let plain = false;
+  const setPlain = v => { plain = !!v; };
+
   function toolLabel(b, t) {
+    if (plain) return t('rdSteps', b.items.length);
     if (b.sums.length) return b.sums.join(' · ');
     const names = new Map();
     for (const it of b.items) { const m = it.match(/^([\w.:-]+)\(/) || it.match(/^(Agent|Task|Skill) /); if (m) { const n = m[1].replace(/^mcp__\w+?__/, ''); names.set(n, (names.get(n) || 0) + 1); } }
@@ -280,9 +285,10 @@
         body(doc, d, b.lines, b.W, b.cw); frag.appendChild(d);
       } else if (b.t === 'note') {
         const d = doc.createElement('p'); d.className = 'rnote'; d.textContent = b.text; frag.appendChild(d);
-      } else if (b.t === 'tools' && b.items.length === b.sums.length) {
-        // Only Claude's own summary ("Ran 3 shell commands"): nothing more to open.
-        const d = doc.createElement('p'); d.className = 'rtool flat'; d.textContent = b.sums.join(' · '); frag.appendChild(d);
+      } else if (b.t === 'tools' && (plain || b.items.length === b.sums.length)) {
+        // Only Claude's own summary ("Ran 3 shell commands"), or the client view (raw screen lines are
+        // tool calls): nothing more to open.
+        const d = doc.createElement('p'); d.className = 'rtool flat'; d.textContent = toolLabel(b, t); frag.appendChild(d);
       } else if (b.t === 'tools') {
         const key = n + ':' + (b.items[0] || '').slice(0, 40);
         const det = doc.createElement('details'); det.className = 'rtool'; det.dataset.key = key;
@@ -384,14 +390,17 @@
       const sum = doc.createElement('summary');
       const fails = b.items.filter(it => it.err).length;
       if (fails) det.classList.add('has-err');
-      sum.textContent = [...names].map(([nm, c]) => c > 1 ? `${nm} ×${c}` : nm).join(' · ') + (fails ? ' · ' + t('rdFailed', fails) : '');
+      sum.textContent = (plain ? t('rdSteps', b.items.length) : [...names].map(([nm, c]) => c > 1 ? `${nm} ×${c}` : nm).join(' · ')) + (fails ? ' · ' + t('rdFailed', fails) : '');
       const ul = doc.createElement('ol'); ul.className = 'rsteps';
       for (const it of b.items) {
         const li = doc.createElement('li');
         if (it.err) li.className = 'rerr';
-        const nm = doc.createElement('b'); nm.textContent = it.name;
-        li.appendChild(nm);
-        if (it.what) li.appendChild(doc.createTextNode(' ' + it.what));
+        if (plain) li.textContent = it.what || t('rdStep');
+        else {
+          const nm = doc.createElement('b'); nm.textContent = it.name;
+          li.appendChild(nm);
+          if (it.what) li.appendChild(doc.createTextNode(' ' + it.what));
+        }
         ul.appendChild(li);
       }
       det.append(sum, ul);
@@ -476,7 +485,7 @@
     return !last || last.t === 'you' || last.t === 'tools';
   }
 
-  const api = { parse, layout, render, renderTranscript, renderBlock, patchTranscript, firstChange, kindLabel, modelLabel, fmtTokens, ctxView, isThinking, md };
+  const api = { setPlain, parse, layout, render, renderTranscript, renderBlock, patchTranscript, firstChange, kindLabel, modelLabel, fmtTokens, ctxView, isThinking, md };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OrcaReader = api;
 })(this);

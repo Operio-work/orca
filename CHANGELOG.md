@@ -5,6 +5,12 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+### Added
+- **Client view.** What the business sees: agents by their names and roles, their conversation and what needs a
+  decision, without the agent kind, model, token counts, folders, the terminal or API keys. Steps are counted
+  ("3 steps · 1 failed") instead of named. Hosted panels always show it to the business's people; Operio staff
+  and the free panel can switch it on from More → Client view to see exactly what a client sees.
+
 ## [0.11.8] - 2026-12-11
 
 ### Added

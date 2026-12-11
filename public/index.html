@@ -105,6 +105,7 @@
           <div id="more-menu" class="view-menu more-menu" role="group" hidden>
             <button id="admin-btn" type="button" hidden aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="admOpen">Admin</span></button>
             <button id="llm-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span data-i18n="llmKeys">API keys</span></button>
+            <button id="view-mode" type="button" aria-pressed="false" hidden><svg class="ic" aria-hidden="true"><use href="#i-team"/></svg><span data-i18n="viewClient">Client view</span></button>
             <button id="bell" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="alerts">Phone alerts</span></button>
             <button id="theme" type="button"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg><span data-i18n="themeToggle">Light / dark</span></button>
             <button id="lang" type="button"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="langLabel">Language</span><kbd class="mm-code">EN</kbd></button>
@@ -325,7 +326,7 @@
         </label>
         <div id="new-crew" class="crew-chips new-crew"></div>
         <button id="new-saved" class="btn ghost new-saved" type="button"><svg class="ic" aria-hidden="true"><use href="#i-team"/></svg><span data-i18n="agFromSaved">Start a saved agent</span></button>
-        <fieldset class="nd-field">
+        <fieldset id="kind-group" class="nd-field">
           <legend data-i18n="kind">Agent</legend>
           <div id="kind-grid" class="kind-grid"></div>
         </fieldset>

@@ -102,3 +102,8 @@ test('hosted: no local web browser (box RAM; hosted clients get a remote read-on
   assert.equal(v.json.browser, null);
   assert.equal((await req('POST', '/api/browser', { user: STAFF(), body: { action: 'on' } })).status, 403);
 });
+
+test('hosted: client people always get the client view; Operio staff get the operator view and may switch', async () => {
+  for (const u of [ADMIN, VIEWER]) assert.deepEqual((await req('GET', '/api/meta', { user: u() })).json.view, { mode: 'client', canSwitch: false });
+  assert.deepEqual((await req('GET', '/api/meta', { user: STAFF() })).json.view, { mode: 'operator', canSwitch: true });
+});

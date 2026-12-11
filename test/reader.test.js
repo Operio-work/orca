@@ -155,5 +155,24 @@ test('language files: the new Reader strings exist in every language', () => {
     assert.equal(app.split(`${key}: '`).length - 1, 2, `${key} in EN and ES (app.js)`);
     for (const lang of ['fr', 'it', 'pt']) assert.match(fs.readFileSync(path.join(pub, 'i18n', lang + '.js'), 'utf8'), new RegExp(`"${key}": "[^"]+"`), `${key} in ${lang}`);
   }
-  assert.match(fs.readFileSync(path.join(pub, 'sw.js'), 'utf8'), /operio-orca-shell-v28/);
+  assert.match(fs.readFileSync(path.join(pub, 'sw.js'), 'utf8'), /operio-orca-shell-v29/);
+});
+
+test('reader: client view counts steps instead of naming tools, for logs and for the screen', () => {
+  R.setPlain(true);
+  try {
+    const blocks = [{ t: 'tools', items: [{ name: 'Bash', what: 'npm test', err: true }, { name: 'mcp__crm__lookup' }], n: 0 }];
+    const el = R.renderTranscript(blocks, doc, new Set(), T).children[0];
+    const txt = el.textContent;
+    assert.match(txt, /rdSteps:2/);
+    assert.match(txt, /rdFailed:1/);
+    assert.match(txt, /npm test/); // what was done stays
+    assert.doesNotMatch(txt, /Bash|mcp__crm/);
+    const screen = R.render(R.parse(['❯ go', '', '● Read(menu.md)', '  ⎿  Read 40 lines', '', '● Done.'].join('\n')), doc, new Set(), T);
+    const s = screen.children.map(c => c.textContent).join('\n');
+    assert.match(s, /rdSteps:\d/);
+    assert.doesNotMatch(s, /Read\(menu/);
+  } finally { R.setPlain(false); }
+  const named = R.renderTranscript([{ t: 'tools', items: [{ name: 'Bash', what: 'ls' }], n: 0 }], doc, new Set(), T).children[0];
+  assert.match(named.textContent, /Bash/);
 });

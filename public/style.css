@@ -2254,3 +2254,18 @@ dialog label.kb-drop { text-transform: none; letter-spacing: 0; }
   .tname { font-size: 14px; line-height: 1.3; -webkit-line-clamp: 3; }
   .tstat { font-size: 11px; line-height: 1.35; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Client view: what the business sees. No agent kind, model, tokens, folders, terminal or keys
+   (app.js applyViewMode; the Reader counts steps instead of naming them). */
+.client-view #sheet-rdhead,
+.client-view #sheet-ctx,
+.client-view #sheet-model,
+.client-view #sheet-meta,
+.client-view #sheet-compact,
+.client-view .tile-compact,
+.client-view .term-mode,
+.client-view #llm-btn,
+.client-view #kind-group,
+.client-view #model-group,
+.client-view #account-group,
+.client-view #mem { display: none !important; }
