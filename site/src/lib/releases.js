@@ -11,6 +11,19 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.11.9',
+    title: { en: 'A view made for your business', es: 'Una vista hecha para tu negocio' },
+    items: [
+      {
+        title: { en: 'Client view', es: 'Vista de cliente' },
+        body: {
+          en: 'Your team now sees each agent by its name and role, its conversation and what needs a decision, without the technical details behind it. Steps are counted instead of named, so a long job reads as "3 steps" with anything that failed marked. Operio staff can switch to the same view to see exactly what you see.',
+          es: 'Tu equipo ahora ve a cada agente por su nombre y su función, su conversación y lo que requiere una decisión, sin los detalles técnicos de fondo. Los pasos se cuentan en lugar de nombrarse, así un trabajo largo se lee como "3 pasos", con lo que falló marcado. El equipo de Operio puede cambiar a la misma vista para ver exactamente lo que tú ves.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.8',
     title: { en: 'A clearer Reader for every agent', es: 'Una Lectura más clara para cada agente' },
     items: [

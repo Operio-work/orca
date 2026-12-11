@@ -5,6 +5,8 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.11.9] - 2026-12-11
+
 ### Added
 - **Client view.** What the business sees: agents by their names and roles, their conversation and what needs a
   decision, without the agent kind, model, token counts, folders, the terminal or API keys. Steps are counted
