@@ -5,19 +5,19 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.11.8] - 2026-12-11
+
 ### Added
 - **Codex agents now read from their own log.** The Reader shows your messages, the agent's replies and a one-line
   summary of each command or file change exactly as Codex recorded them, instead of re-reading the screen. Failed
   commands are marked, and compaction shows as a note. If the log can't be matched to the pane for sure, the screen
   Reader is used as before. Permission questions still come from the screen.
-
 - **Gemini and Hermes agents read from their own records too.** Gemini from its session files, Hermes from its
   session database: your messages, the replies, a one-line summary of each tool call, failed calls marked and
   compaction as a note. Thoughts and tool output are not shown. If the session can't be matched to the pane for
   sure, the screen Reader is used as before.
 - The Reader now follows a Codex, Gemini or Hermes agent to its new session when you start one in the same pane
   (for example with `/new`).
-
 - **A clearer Reader.** The header names the agent (Claude, Codex, Gemini, OpenCode, Ollama, Hermes, agy) and its
   model, and shows how full its context is: a thin bar with the percentage when the window is known, otherwise just
   the number of tokens. While an agent is working and has not answered yet, a quiet "Thinking…" line shows at the
@@ -37,11 +37,11 @@ The installer pins one panel release and one herdr release together; `operio-orc
   with opt-outs and a sent log), Booking desk (your booking policy, real availability only, a person approves),
   Intake form (only the required details, missing ones marked), Quote builder (prices only from your list,
   totals checked by a script) and Safe handoff (what only a person may answer, with urgent messages first).
+  All draft only.
 
 ### Changed
 - **New panel background:** a quiet circuit-board pattern in the Operio colours, in dark and light themes. Its
   orange points pulse slowly; the pulse stops when the device asks for reduced motion.
-  All draft only.
 
 ## [0.11.6] - 2026-11-29
 

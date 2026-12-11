@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.11.8',
+    title: { en: 'A clearer Reader for every agent', es: 'Una Lectura más clara para cada agente' },
+    items: [
+      {
+        title: { en: 'Codex, Gemini and Hermes read from their own records', es: 'Codex, Gemini y Hermes se leen desde sus propios registros' },
+        body: {
+          en: 'The Reader now shows your messages, the replies and a one-line summary of each step exactly as the agent recorded them, instead of re-reading the screen. Failed steps are marked. If a record can\'t be matched to the agent for sure, the Reader uses the screen as before.',
+          es: 'La Lectura ahora muestra tus mensajes, las respuestas y un resumen de una línea de cada paso tal como el agente los registró, en lugar de volver a leer la pantalla. Los pasos fallidos se marcan. Si un registro no se puede asociar con seguridad al agente, la Lectura usa la pantalla como antes.',
+        },
+      },
+      {
+        title: { en: 'Know what each agent is doing', es: 'Sabe qué hace cada agente' },
+        body: {
+          en: 'The Reader header names the agent and its model and shows how full its memory is. A quiet "Thinking…" line shows while it works, a failed step is marked in red, and only what changed is redrawn, so long conversations stay smooth.',
+          es: 'El encabezado de la Lectura muestra el agente, su modelo y qué tan llena está su memoria. Una línea discreta de "Pensando…" aparece mientras trabaja, un paso fallido se marca en rojo y solo se redibuja lo que cambió, así las conversaciones largas se mantienen fluidas.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.7',
     title: { en: 'Five new skills and a new look', es: 'Cinco habilidades nuevas y un nuevo look' },
     items: [
