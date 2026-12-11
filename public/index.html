@@ -189,60 +189,78 @@
             <span class="bl" data-i18n="zoom" aria-live="polite">Zoom</span>
           </button>
           <button id="sheet-chat" class="icon-btn jbtn" type="button" hidden data-i18n-title="chatAgent"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span id="sheet-chat-badge" class="jbadge" hidden></span></button>
-          <button id="sheet-more" class="icon-btn" type="button" aria-expanded="false" aria-controls="sheet-extra" data-i18n-title="more"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
+          <button id="sheet-more" class="icon-btn" type="button" aria-expanded="false" aria-controls="sheet-extra" data-i18n-title="cardMore"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
         </header>
         <div id="crew" class="crew" hidden>
           <span class="crew-label" data-i18n="crewTitle">Name it</span>
           <div class="crew-chips"></div>
         </div>
         <div id="sheet-extra" class="extra" hidden>
-          <div class="crew-manage">
-            <span class="crew-label" data-i18n="crewMore">Crew</span>
-            <div id="crew-manage" class="crew-chips"></div>
+          <div class="ctabs" role="tablist">
+            <button type="button" role="tab" data-ctab="team" aria-selected="true" aria-controls="cp-team"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="tabTeam">Team</span><span class="ctab-n"></span><span class="lhand" hidden></span></button>
+            <button type="button" role="tab" data-ctab="history" aria-selected="false" aria-controls="cp-history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="histTitle">History</span><span class="ctab-n"></span></button>
+            <button type="button" role="tab" data-ctab="settings" aria-selected="false" aria-controls="cp-settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="tabSettings">Settings</span></button>
           </div>
-          <p id="sheet-meta" class="meta"></p>
-          <div id="sheet-tags" class="tags"></div>
-          <div id="sheet-model" class="model" hidden>
-            <span class="crew-label" data-i18n="modelTitle">Model</span>
-            <div class="crew-chips" role="group"></div>
-            <small class="model-hint"></small>
-          </div>
-          <div class="sheet-actions">
-            <div id="sheet-sleep-actions" class="sleep-actions" role="group" aria-label="Sleep" hidden>
-              <button class="btn" type="button" data-sleep-minutes="0">Sleep now</button>
-              <button class="btn" type="button" data-sleep-minutes="15">15m</button>
-              <button class="btn" type="button" data-sleep-minutes="60">1h</button>
-            </div>
-            <button id="sheet-compact" class="btn" type="button" hidden>Compact now</button>
-            <button id="sheet-suggest" class="btn suggest" type="button" hidden></button>
-            <button id="sheet-move" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg><span data-i18n="move">Move</span></button>
-            <button id="sheet-clear" class="btn danger" type="button" data-i18n="clear">Clear name</button>
-            <button id="sheet-end" class="btn danger" type="button"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg><span data-i18n="endAgent">End agent</span></button>
-          </div>
-          <details id="sheet-links" class="links">
-            <summary><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span class="lhead" data-i18n="linksTitle">Links</span><span class="lsum"></span><span class="lhand" hidden></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg></summary>
-            <div class="lbody">
+          <section id="cp-team" class="cpanel" role="tabpanel" data-cpanel="team">
+            <div id="sheet-links" class="cteam">
               <div id="handoff-box" class="handoff-box"></div>
+              <h3 class="csub" data-i18n="worksWith">Works with</h3>
               <ul id="link-list" class="link-list"></ul>
               <form id="link-add" class="link-add">
+                <span class="la-me"></span>
                 <select name="rel" aria-label="Relation"><option value="waitsOn" data-i18n="relWaitsOn">Depends on</option><option value="feeds" data-i18n="relFeeds">Feeds</option><option value="talk" data-i18n="relTalk">Talks with</option><option value="reportsTo" data-i18n="relReportsTo">Reports to</option><option value="leads" data-i18n="relLeads">Leads</option></select>
                 <select name="other" aria-label="Agent"></select>
-                <button class="btn small" type="submit" data-i18n="linkAdd">Link</button>
+                <button class="btn small primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="linkAdd">Link</span></button>
+                <p class="la-says" aria-live="polite"></p>
               </form>
               <p class="lhint" data-i18n="linkHint"></p>
               <details id="link-msgs" class="link-msgs">
-                <summary><span data-i18n="msgsTitle">Messages</span><span class="mcount"></span></summary>
+                <summary><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="msgsTitle">Messages</span><span class="mcount"></span></summary>
                 <ol class="mlist"></ol>
               </details>
             </div>
-          </details>
-          <details id="sheet-history" class="links hist">
-            <summary><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span class="lhead" data-i18n="histTitle">History</span><span class="lsum hsum"></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg></summary>
-            <div class="lbody">
+          </section>
+          <section id="cp-history" class="cpanel" role="tabpanel" data-cpanel="history" hidden>
+            <div id="sheet-history" class="chist">
               <ol class="hlist"></ol>
-              <a class="hall" href="/journal.html" data-i18n="histOpen">Open in the Journal</a>
+              <a class="hall" href="/journal.html"><svg class="ic" aria-hidden="true"><use href="#i-journal"/></svg><span data-i18n="histOpen">Open in the Journal</span></a>
             </div>
-          </details>
+          </section>
+          <section id="cp-settings" class="cpanel" role="tabpanel" data-cpanel="settings" hidden>
+            <p id="sheet-meta" class="meta"></p>
+            <div class="cset">
+              <span class="crew-label" data-i18n="tagsTitle">Tags</span>
+              <div id="sheet-tags" class="tags"></div>
+            </div>
+            <div id="sheet-model" class="model" hidden>
+              <span class="crew-label" data-i18n="modelTitle">Model</span>
+              <div class="crew-chips" role="group"></div>
+              <small class="model-hint"></small>
+            </div>
+            <div class="cset" id="sleep-set">
+              <span class="crew-label" data-i18n="sleep">Sleep</span>
+              <div class="sheet-actions">
+                <div id="sheet-sleep-actions" class="sleep-actions" role="group" aria-label="Sleep" hidden>
+                  <button class="btn" type="button" data-sleep-minutes="0">Sleep now</button>
+                  <button class="btn" type="button" data-sleep-minutes="15">15m</button>
+                  <button class="btn" type="button" data-sleep-minutes="60">1h</button>
+                </div>
+                <button id="sheet-compact" class="btn" type="button" hidden>Compact now</button>
+              </div>
+            </div>
+            <div class="crew-manage cset">
+              <span class="crew-label" data-i18n="crewMore">Saved names</span>
+              <small class="crew-hint" data-i18n="crewHint"></small>
+              <div id="crew-manage" class="crew-chips"></div>
+            </div>
+            <div class="sheet-actions cdanger">
+              <button id="sheet-suggest" class="btn suggest" type="button" hidden></button>
+              <button id="sheet-move" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg><span data-i18n="move">Move</span></button>
+              <span class="cgap"></span>
+              <button id="sheet-clear" class="btn danger" type="button" data-i18n="clear">Clear name</button>
+              <button id="sheet-end" class="btn danger" type="button"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg><span data-i18n="endAgent">End agent</span></button>
+            </div>
+          </section>
         </div>
         <div class="sheet-sub">
           <p id="sheet-title" class="title"></p>

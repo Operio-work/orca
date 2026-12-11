@@ -2269,3 +2269,83 @@ dialog label.kb-drop { text-transform: none; letter-spacing: 0; }
 .client-view #model-group,
 .client-view #account-group,
 .client-view #mem { display: none !important; }
+
+/* ⋯ More as three tabs: Team · History · Settings */
+.extra { gap: 0; padding: 0 var(--space-4) var(--space-3); }
+.ctabs { position: sticky; top: 0; z-index: 1; display: flex; gap: 2px; margin: 0 calc(-1 * var(--space-4)) var(--space-3); padding: 6px var(--space-4) 0; background: var(--color-surface-2); border-bottom: 1px solid var(--color-border); }
+.ctabs [role="tab"] { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--text-muted); font: 600 var(--text-sm) var(--font-sans); cursor: pointer; white-space: nowrap; }
+.ctabs [role="tab"] .ic { width: 15px; height: 15px; flex: none; }
+.ctabs [role="tab"][aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--color-orange); }
+.ctabs [role="tab"]:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius) var(--radius) 0 0; }
+@media (hover: hover) and (pointer: fine) { .ctabs [role="tab"]:hover { color: var(--text-primary); } }
+.ctab-n { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--color-border); color: var(--text-secondary); font: 600 10px/18px var(--font-mono); text-align: center; }
+.ctab-n:empty { display: none; }
+.cpanel { display: grid; gap: var(--space-3); align-content: start; }
+.cpanel[hidden] { display: none; }
+.csub { margin: 0; font: 600 0.66rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+.cteam, .chist { display: grid; gap: var(--space-3); }
+
+/* Team: who it works with, as rows you can tap to jump to that agent */
+.link-list { gap: 6px; }
+.link-row { min-height: 44px; padding: 4px 4px 4px 10px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+.link-row .l-rel { flex: 0 0 auto; min-width: 5.5rem; }
+.link-row .l-name { display: flex; align-items: center; gap: 8px; border: 0 !important; padding: 0 4px; min-height: 36px; }
+.l-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--text-dim); }
+.l-name.working .l-dot { background: var(--color-orange); }
+.l-name.blocked .l-dot { background: var(--color-red); }
+.l-name.idle .l-dot, .l-name.done .l-dot { background: var(--color-green); }
+.l-who { overflow: hidden; text-overflow: ellipsis; }
+.l-st { margin-left: auto; font: 400 var(--text-xs) var(--font-sans); color: var(--text-muted); white-space: nowrap; }
+.l-name.blocked .l-st { color: var(--color-red); }
+@media (hover: hover) and (pointer: fine) { .link-row:has(.l-name:hover) { border-color: var(--text-dim); } }
+.link-none { padding: 10px 12px; border: 1px dashed var(--color-border); border-radius: var(--radius); }
+.link-add { align-items: center; padding: 10px; border-radius: var(--radius); background: var(--color-surface); border: 1px solid var(--color-border); }
+.link-add[hidden] { display: none; }
+.la-me { font: 600 var(--text-sm) var(--font-sans); color: var(--text-primary); max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-add .btn .ic { width: 14px; height: 14px; }
+.la-says { flex: 1 0 100%; margin: 0; font: 400 var(--text-xs)/1.45 var(--font-sans); color: var(--text-secondary); }
+.link-msgs > summary { gap: 6px; }
+.link-msgs > summary .ic { width: 14px; height: 14px; color: var(--color-info); }
+.ctabs .lhand { margin-left: 2px; }
+
+/* History: grouped by day */
+.hlist .hday { display: block; padding: 10px 0 2px; border-top: 0; font: 600 0.66rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+.hlist .hday:first-child { padding-top: 0; }
+.hlist .hday + li { border-top: 0; }
+.hlist li:not(.hday) { grid-template-columns: 3.4rem 1fr; }
+.hall { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font: 600 var(--text-sm) var(--font-sans); color: var(--color-orange-ink); text-decoration: none; }
+.hall .ic { width: 15px; height: 15px; }
+@media (hover: hover) and (pointer: fine) { .hall:hover { text-decoration: underline; } }
+
+/* Settings: labelled groups, the risky buttons apart at the bottom */
+.cset { display: grid; gap: 6px; }
+.cset[hidden], .crew-manage[hidden] { display: none; }
+.crew-hint { font-size: var(--text-xs); color: var(--text-dim); }
+.cdanger { padding-top: var(--space-3); border-top: 1px solid var(--color-border); align-items: center; }
+.cgap { flex: 1 1 auto; }
+.la-says[hidden] { display: none; }
+.extra { grid-template-columns: minmax(0, 1fr); }
+.cpanel, .cteam, .chist, .cpanel > *, .cteam > * { min-width: 0; }
+.ctabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ctabs::-webkit-scrollbar { display: none; }
+.link-add select { flex: 1 1 7rem; }
+@media (max-width: 560px) {
+  .extra { max-height: 50vh; }
+  .ctabs [role="tab"] { padding: 0 8px; gap: 4px; }
+  .ctabs .lhand { width: 8px; height: 8px; padding: 0; font-size: 0; } /* the hand-off flag becomes a dot */
+  .link-row .l-rel { min-width: 0; flex-basis: 4.8rem; white-space: normal; }
+  .l-st { display: none; }
+  .la-me { flex: 1 0 100%; max-width: none; }
+}
+.extra > .ctabs, .extra > .cpanel { flex-shrink: 0; min-height: min-content; }
+/* The conversation never spills over the answers when space runs short. */
+.sheet > .term { overflow: hidden; }
+/* Phone: the open ⋯ panel takes the conversation's place instead of squeezing it to nothing. */
+@media (max-width: 560px) {
+  .sheet:has(#sheet-extra:not([hidden])) > .term,
+  .sheet:has(#sheet-extra:not([hidden])) > .sheet-sub,
+  .sheet:has(#sheet-extra:not([hidden])) > .recap,
+  .sheet:has(#sheet-extra:not([hidden])) > .jobs { display: none; }
+  .sheet > .extra { max-height: none; flex: 1 1 auto; min-height: 0; }
+}
+.ctabs { border-bottom: 0; box-shadow: inset 0 -1px var(--color-border); } .ctabs [role="tab"] { margin-bottom: 0; }

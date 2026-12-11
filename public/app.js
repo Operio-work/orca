@@ -63,8 +63,8 @@ const T = {
     
     e_shell_locked: 'Confirm opening a shell first.', e_confirm_needed: 'Confirm opening a shell first.', e_not_ready: 'That draft isn’t ready to approve.', e_bad_schedule: 'That schedule isn’t a valid cron line (5 fields).', shellConfirmTitle: 'Open a real shell?', shellConfirmSub: 'A shell types straight into this computer as you. Anyone who can reach this page can use it. Shells stay open for {0} min after you confirm.', shellConfirmGo: 'Open shell', shellConfirmed: 'Shells open for {0} min', 
     memTitle: 'Memory', memAgents: 'Agents {0}', memMachine: 'Machine {0} / {1}', memSwap: 'Swap {0} / {1}', memProcs: '{0} processes', memSwapped: '+{0} swapped', memNone: 'not measured', memEmpty: 'No agents running', memOpen: 'Open {0}',
-    linksTitle: 'Links', relWaitsOn: 'Depends on', relFeeds: 'Feeds', relTalk: 'Talks with', relReportsTo: 'Reports to', relLeads: 'Leads', linkAdd: 'Link', linkRemove: 'Remove link with {0}', linkPick: 'Pick an agent', linkNone: 'No links yet', linkAdded: 'Linked with {0}', linkRemoved: 'Link removed', linksN: '{0} linked',
-    linkHint: 'Linked agents can message each other (orca-send). When an agent it depends on finishes, you approve the hand-off — nothing is sent without you.',
+    linksTitle: 'Links', relWaitsOn: 'Depends on', relFeeds: 'Feeds', relTalk: 'Talks with', relReportsTo: 'Reports to', relLeads: 'Leads', linkAdd: 'Link', linkRemove: 'Remove link with {0}', linkPick: 'Pick an agent', linkNone: 'No links yet', linkAdded: 'Linked with {0}', linkRemoved: 'Link removed', linksN: '{0} linked', tabTeam: 'Team', tabSettings: 'Settings', cardMore: 'Team, history and settings', worksWith: 'Works with', tagsTitle: 'Tags', crewHint: 'Names you reuse. Pinned names come first when you name an agent.', histToday: 'Today', histYesterday: 'Yesterday', linkNoOthers: 'Start another agent to link it with this one.', saysWaitsOn: 'When {1} finishes, you decide whether its result goes to {0}.', saysFeeds: 'When {0} finishes, you decide whether its result goes to {1}.', saysTalk: '{0} and {1} can send each other messages.', saysReportsTo: '{1} leads {0}: it can give {0} work, and you can pass results up.', saysLeads: '{0} leads {1}: it can give {1} work, and you can pass results up.',
+    linkHint: 'Nothing passes between agents without your OK.',
     handTitle: '{0} finished', handTo: 'Hand its result to {0}?', handNote: 'Note for {0} (optional)', handSend: 'Send to {0}', handDismiss: 'Not now', handSent: 'Handed to {0}', handQueued: 'Queued for {0} — it gets it when idle', handBadge: 'Hand-off', tHand: 'hand off', tWaits: 'waits on {0}', tMsgs: '{0} messages in 24h',
     msgsTitle: 'Messages', msgNone: 'No messages yet', msgIntro: 'ORCA note', msgHandoff: 'Hand-off', msgQueued: 'queued', msgFailed: 'not delivered', tTalk: '{0} ↔ {1} · {2} messages in 24h · last {3} ago', tTalkQueued: ' · {0} waiting', tTalkOpen: 'Open the messages',
     e_link_exists: 'Those two are already linked that way.', e_link_cycle: 'That would make them wait on each other.', e_link_self: 'Pick another agent.',
@@ -119,7 +119,7 @@ const T = {
     e_bad_kind: 'Pick an agent from the list.',
     e_bad_name: 'Names: 1–40 letters, numbers, spaces or . _ : -',
     e_bad_agent_name: 'Agent names: start with a lowercase letter, then lowercase letters, digits, - or _ (32 max).',
-    crewTitle: 'Name it', crewMore: 'Crew', pin: 'Pin {0} to the crew', unpin: 'Unpin {0}', hideName: 'Remove {0} from the list',
+    crewTitle: 'Name it', crewMore: 'Saved names', pin: 'Pin {0} to the crew', unpin: 'Unpin {0}', hideName: 'Remove {0} from the list',
     taken: '{0} is already in use', nameAsk: 'name?', crewKey: 'Press {0} for {1}', pinned: '{0} pinned', unpinned: '{0} unpinned', hidden: '{0} removed from the list',
     tagSaved: 'Saved tags', tagNoneYet: 'No saved tags yet — type one and press Enter', tagNoMatch: 'No saved tag matches', tagNew: '+ new “{0}”', tagForget: 'Forget tag {0} (not on any agent)', tagForgotten: 'Forgot {0}', tagDone: 'Done', tagMax: 'Up to 6 tags per agent', tagUsedBy: 'on {0} agents', e_tag_in_use: 'That tag is still on an agent.',
     e_bad_tags: 'Tags: up to 6, letters, numbers, _ or -, 20 characters each.',
@@ -190,8 +190,8 @@ const T = {
     
     e_shell_locked: 'Primero confirma que quieres abrir una terminal.', e_confirm_needed: 'Primero confirma que quieres abrir una terminal.', e_not_ready: 'Ese borrador aún no está listo para aprobar.', e_bad_schedule: 'Ese horario no es una línea cron válida (5 campos).', shellConfirmTitle: '¿Abrir una terminal real?', shellConfirmSub: 'Una terminal escribe directo en esta computadora con tu usuario. Cualquiera que llegue a esta página puede usarla. Las terminales quedan abiertas {0} min después de confirmar.', shellConfirmGo: 'Abrir terminal', shellConfirmed: 'Terminales abiertas por {0} min', 
     memTitle: 'Memoria', memAgents: 'Agentes {0}', memMachine: 'Equipo {0} / {1}', memSwap: 'Swap {0} / {1}', memProcs: '{0} procesos', memSwapped: '+{0} en swap', memNone: 'sin medir', memEmpty: 'No hay agentes', memOpen: 'Abrir {0}',
-    linksTitle: 'Enlaces', relWaitsOn: 'Depende de', relFeeds: 'Alimenta a', relTalk: 'Habla con', relReportsTo: 'Reporta a', relLeads: 'Dirige a', linkAdd: 'Enlazar', linkRemove: 'Quitar enlace con {0}', linkPick: 'Elige un agente', linkNone: 'Sin enlaces', linkAdded: 'Enlazado con {0}', linkRemoved: 'Enlace quitado', linksN: '{0} enlazados',
-    linkHint: 'Los agentes enlazados pueden escribirse (orca-send). Cuando termina un agente del que depende, tú apruebas el relevo — nada se envía sin ti.',
+    linksTitle: 'Enlaces', relWaitsOn: 'Depende de', relFeeds: 'Alimenta a', relTalk: 'Habla con', relReportsTo: 'Reporta a', relLeads: 'Dirige a', linkAdd: 'Enlazar', linkRemove: 'Quitar enlace con {0}', linkPick: 'Elige un agente', linkNone: 'Sin enlaces', linkAdded: 'Enlazado con {0}', linkRemoved: 'Enlace quitado', linksN: '{0} enlazados', tabTeam: 'Equipo', tabSettings: 'Ajustes', cardMore: 'Equipo, historial y ajustes', worksWith: 'Trabaja con', tagsTitle: 'Etiquetas', crewHint: 'Nombres que reutilizas. Los fijados salen primero al nombrar un agente.', histToday: 'Hoy', histYesterday: 'Ayer', linkNoOthers: 'Inicia otro agente para enlazarlo con este.', saysWaitsOn: 'Cuando {1} termine, tú decides si su resultado pasa a {0}.', saysFeeds: 'Cuando {0} termine, tú decides si su resultado pasa a {1}.', saysTalk: '{0} y {1} pueden enviarse mensajes.', saysReportsTo: '{1} dirige a {0}: puede darle trabajo, y tú puedes pasarle sus resultados.', saysLeads: '{0} dirige a {1}: puede darle trabajo, y tú puedes pasarle sus resultados.',
+    linkHint: 'Nada pasa entre agentes sin tu OK.',
     handTitle: '{0} terminó', handTo: '¿Pasar su resultado a {0}?', handNote: 'Nota para {0} (opcional)', handSend: 'Enviar a {0}', handDismiss: 'Ahora no', handSent: 'Pasado a {0}', handQueued: 'En cola para {0} — lo recibe al quedar libre', handBadge: 'Relevo', tHand: 'relevo', tWaits: 'espera a {0}', tMsgs: '{0} mensajes en 24 h',
     msgsTitle: 'Mensajes', msgNone: 'Sin mensajes', msgIntro: 'Nota de ORCA', msgHandoff: 'Relevo', msgQueued: 'en cola', msgFailed: 'no entregado', tTalk: '{0} ↔ {1} · {2} mensajes en 24 h · último hace {3}', tTalkQueued: ' · {0} en espera', tTalkOpen: 'Abrir los mensajes',
     e_link_exists: 'Esos dos ya están enlazados así.', e_link_cycle: 'Así se esperarían el uno al otro.', e_link_self: 'Elige otro agente.',
@@ -246,7 +246,7 @@ const T = {
     e_bad_kind: 'Elige un agente de la lista.',
     e_bad_name: 'Nombres: 1–40 letras, números, espacios o . _ : -',
     e_bad_agent_name: 'Nombres de agente: empieza con minúscula; luego minúsculas, dígitos, - o _ (máx. 32).',
-    crewTitle: 'Nómbralo', crewMore: 'Equipo', pin: 'Fijar {0} en el equipo', unpin: 'Quitar fijado de {0}', hideName: 'Quitar {0} de la lista',
+    crewTitle: 'Nómbralo', crewMore: 'Nombres guardados', pin: 'Fijar {0} en el equipo', unpin: 'Quitar fijado de {0}', hideName: 'Quitar {0} de la lista',
     taken: '{0} ya está en uso', nameAsk: '¿nombre?', crewKey: 'Pulsa {0} para {1}', pinned: '{0} fijado', unpinned: '{0} sin fijar', hidden: '{0} quitado de la lista',
     tagSaved: 'Etiquetas guardadas', tagNoneYet: 'Aún no hay etiquetas — escribe una y pulsa Enter', tagNoMatch: 'Ninguna etiqueta coincide', tagNew: '+ nueva «{0}»', tagForget: 'Olvidar etiqueta {0} (no está en ningún agente)', tagForgotten: 'Olvidada {0}', tagDone: 'Listo', tagMax: 'Hasta 6 etiquetas por agente', tagUsedBy: 'en {0} agentes', e_tag_in_use: 'Esa etiqueta sigue en un agente.',
     e_bad_tags: 'Etiquetas: hasta 6, letras, números, _ o -, 20 caracteres cada una.',
@@ -940,7 +940,7 @@ function renderSheet() {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tagmini'; b.textContent = '#' + x;
       b.style.setProperty('--tag', tagColor(x));
-      b.addEventListener('click', () => setExtra(true));
+      b.addEventListener('click', () => setExtra(true, 'settings'));
       return b;
     }));
   }
@@ -970,6 +970,7 @@ function renderSheet() {
   const sc = $('#sheet-compact');
   sc.textContent = t('compactNow');
   sc.hidden = a.agent !== 'claude' || !(access.admin || isMine(a));
+  $('#sleep-set').hidden = $('#sheet-sleep-actions').hidden && sc.hidden;
   sc.disabled = ['working', 'blocked'].includes(a.status);
   sc.title = sc.disabled ? statusText(a.status) : t('ctxTooltip');
   if (histFor.terminal !== a.terminal || (a.jobs?.last || 0) !== histFor.last) loadHistory(a);
@@ -1130,12 +1131,6 @@ endForm.addEventListener('submit', async e => {
 const histEl = $('#sheet-history');
 let histFor = { terminal: null, last: -1, entries: [] };
 const HIST_SKIP = new Set(['agent.keys']); // the panel shows what matters; the Journal has all
-histEl.addEventListener('toggle', () => {
-  try { localStorage.setItem('orca-hist-open', histEl.open ? '1' : '0'); } catch { /* private mode */ }
-  const a = byPane.get(selected);
-  if (histEl.open && a) loadHistory(a); // fresh on every open
-});
-try { histEl.open = localStorage.getItem('orca-hist-open') === '1'; } catch { /* private mode */ }
 async function loadHistory(a) {
   const key = a.terminal;
   histFor = { terminal: key, last: a.jobs?.last || 0, entries: histFor.terminal === key ? histFor.entries : [] };
@@ -1150,23 +1145,36 @@ async function loadHistory(a) {
 function hhmm(ts) { const d = new Date(ts); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 function renderHistory(a) {
   const list = histFor.entries;
-  histEl.querySelector('.hsum').textContent = list.length ? t('histN', list.length) : '';
+  const hn = $('#sheet-extra [data-ctab="history"] .ctab-n');
+  hn.textContent = list.length ? String(list.length) : '';
+  hn.title = list.length ? t('histN', list.length) : '';
   histEl.querySelector('.hall').href = '/journal.html?agent=' + enc(a.terminal) + '&name=' + enc(label(a));
   const ol = histEl.querySelector('.hlist');
   if (!list.length) { ol.replaceChildren(Object.assign(document.createElement('li'), { className: 'hempty', textContent: t('histEmpty') })); return; }
   const J = window.OrcaJText;
-  ol.replaceChildren(...list.slice(0, 25).map(x => {
+  const dayOf = ts => {
+    const d = new Date(ts), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === now.toDateString()) return t('histToday');
+    if (d.toDateString() === y.toDateString()) return t('histYesterday');
+    return d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'short' });
+  };
+  let lastDay = '';
+  ol.replaceChildren(...list.slice(0, 25).flatMap(x => {
+    const out = [];
+    const day = dayOf(x.ts);
+    if (day !== lastDay) { lastDay = day; out.push(Object.assign(document.createElement('li'), { className: 'hday', textContent: day })); }
     const li = document.createElement('li');
     li.className = 'h-' + (x.group || 'other');
+    out.push(li);
     const when = document.createElement('time');
     when.dateTime = new Date(x.ts).toISOString();
-    when.textContent = new Date(x.ts).toDateString() === new Date().toDateString() ? hhmm(x.ts) : `${new Date(x.ts).toLocaleDateString(lang, { weekday: 'short' })} ${hhmm(x.ts)}`;
+    when.textContent = hhmm(x.ts);
     const p = document.createElement('p');
     p.textContent = J ? J.describe(x, lang, me) : x.event;
     li.append(when, p);
     const d = J?.detail(x);
     if (d) { const q = document.createElement('p'); q.className = 'hdet'; q.textContent = d; li.append(q); }
-    return li;
+    return out;
   }));
 }
 
@@ -1896,7 +1904,8 @@ function renderCrew() {
     box.querySelector('.crew-label').textContent = t('crewTitle');
     box.querySelector('.crew-chips').replaceChildren(...crewOrder().map((c, i) => crewChip(c, i, name => rename({ name }), naming)));
   }
-  // Crew management (⋯ More): pin / unpin, remove from the list.
+  // Saved names (⋯ More → Settings): pin / unpin, remove from the list.
+  document.querySelector('.crew-manage').hidden = !crewList.length;
   $('#crew-manage').replaceChildren(...crewList.map(c => {
     const row = document.createElement('span');
     row.className = 'crew-item' + (c.pinned ? ' pinned' : '');
@@ -2073,12 +2082,36 @@ document.addEventListener('keydown', e => {
 $('#sheet-close').addEventListener('click', () => closeSheet());
 scrim.addEventListener('click', () => closeSheet());
 
-// ⋯ More: links, history, name ideas, tags, move, clear name, end
-function setExtra(open) {
+// ⋯ More: three tabs. Team (links, hand-offs, messages), History, Settings (tags, model, sleep, names, end).
+const CTABS = ['team', 'history', 'settings'];
+let ctab = 'team';
+try { if (CTABS.includes(localStorage.getItem('orca-card-tab'))) ctab = localStorage.getItem('orca-card-tab'); } catch { /* private mode */ }
+function setCtab(name) {
+  if (!CTABS.includes(name)) return;
+  ctab = name;
+  try { localStorage.setItem('orca-card-tab', name); } catch { /* private mode */ }
+  document.querySelectorAll('#sheet-extra [data-ctab]').forEach(b => { const on = b.dataset.ctab === name; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll('#sheet-extra [data-cpanel]').forEach(s => { s.hidden = s.dataset.cpanel !== name; });
+  const a = byPane.get(selected);
+  if (a && name === 'history' && !$('#sheet-extra').hidden) loadHistory(a); // fresh on every look
+}
+function setExtra(open, tab) {
+  if (tab) setCtab(tab);
   $('#sheet-extra').hidden = !open;
   $('#sheet-more').setAttribute('aria-expanded', String(open));
+  if (open && ctab === 'history' && byPane.get(selected)) loadHistory(byPane.get(selected));
 }
+setCtab(ctab);
 $('#sheet-more').addEventListener('click', () => setExtra($('#sheet-extra').hidden));
+document.querySelectorAll('#sheet-extra [data-ctab]').forEach(b => b.addEventListener('click', () => setCtab(b.dataset.ctab)));
+$('#sheet-extra .ctabs').addEventListener('keydown', e => { // arrow keys move between tabs
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const next = CTABS[(CTABS.indexOf(ctab) + d + CTABS.length) % CTABS.length];
+  setCtab(next);
+  $(`#sheet-extra [data-ctab="${next}"]`).focus();
+});
 
 // Keys row: fade the right edge while more keys hide off-screen.
 const keysEl = $('#sheet-keys');
@@ -2789,9 +2822,11 @@ function renderLinks(a) {
   if (linksEl.dataset.key === key) return;
   linksEl.dataset.key = key;
   // A waiting hand-off opens the section by itself (once per offer).
-  if (hands.length && linksAutoOpened !== hands[0].id + hands[0].end) { linksAutoOpened = hands[0].id + hands[0].end; linksEl.open = true; setExtra(true); }
-  linksEl.querySelector('.lsum').textContent = mine.length ? t('linksN', mine.length) : '';
-  const lh = linksEl.querySelector('.lhand');
+  if (hands.length && linksAutoOpened !== hands[0].id + hands[0].end) { linksAutoOpened = hands[0].id + hands[0].end; setExtra(true, 'team'); }
+  const tn = $('#sheet-extra [data-ctab="team"] .ctab-n');
+  tn.textContent = mine.length ? String(mine.length) : '';
+  tn.title = mine.length ? t('linksN', mine.length) : '';
+  const lh = $('#sheet-extra [data-ctab="team"] .lhand');
   lh.hidden = !hands.length; lh.textContent = t('handBadge');
   $('#sheet-more').classList.toggle('dot', hands.length > 0); // the hand-off badge sits inside ⋯
 
@@ -2826,8 +2861,9 @@ function renderLinks(a) {
     const rel = relationOf(l, a.pane);
     const li = el('li', 'link-row ' + rel);
     li.append(el('span', 'l-rel', t({ waitsOn: 'relWaitsOn', feeds: 'relFeeds', talk: 'relTalk', reportsTo: 'relReportsTo', leads: 'relLeads' }[rel])));
-    const go = el('button', 'l-name ' + (o?.status || ''), label(o));
+    const go = el('button', 'l-name ' + (o?.status || ''));
     go.type = 'button';
+    go.append(el('i', 'l-dot'), el('span', 'l-who', label(o)), el('small', 'l-st', o ? statusText(o.status) : ''));
     go.addEventListener('click', () => o && select(o.pane));
     li.append(go);
     const x = el('button', 'icon-btn l-x');
@@ -2842,8 +2878,13 @@ function renderLinks(a) {
   // Agent picker (keeps the current choice across refreshes)
   const sel = linkForm.elements.other;
   const keep = sel.value;
-  sel.replaceChildren(new Option(t('linkPick'), ''), ...agents.filter(x => x.pane !== a.pane).map(x => new Option(label(x) + (x.name ? '' : ` (${shortPane(x.pane)})`), x.pane)));
+  const others = agents.filter(x => x.pane !== a.pane);
+  sel.replaceChildren(new Option(t('linkPick'), ''), ...others.map(x => new Option(label(x) + (x.name ? '' : ` (${shortPane(x.pane)})`), x.pane)));
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  linkForm.hidden = !others.length;
+  if (!others.length && !mine.length) list.replaceChildren(el('li', 'link-none', t('linkNoOthers')));
+  linkForm.querySelector('.la-me').textContent = label(a);
+  linkSays();
 
   const n = msgCounts[a.pane]?.n || 0;
   $('#link-msgs .mcount').textContent = n ? ` · ${n}` : '';
@@ -2867,6 +2908,17 @@ async function removeLink(l) {
   catch (e) { toast(errText(e), true); }
 }
 
+// The sentence under the picker says what the link will do, in plain words.
+function linkSays() {
+  const a = byPane.get(selected);
+  const o = byPane.get(linkForm.elements.other.value);
+  const box = linkForm.querySelector('.la-says');
+  const rel = linkForm.elements.rel.value;
+  box.textContent = a && o ? t('says' + rel[0].toUpperCase() + rel.slice(1), label(a), label(o)) : '';
+  box.hidden = !box.textContent;
+}
+linkForm.elements.rel.addEventListener('change', linkSays);
+linkForm.elements.other.addEventListener('change', linkSays);
 linkForm.addEventListener('submit', async e => {
   e.preventDefault();
   const a = byPane.get(selected);

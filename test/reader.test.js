@@ -155,7 +155,7 @@ test('language files: the new Reader strings exist in every language', () => {
     assert.equal(app.split(`${key}: '`).length - 1, 2, `${key} in EN and ES (app.js)`);
     for (const lang of ['fr', 'it', 'pt']) assert.match(fs.readFileSync(path.join(pub, 'i18n', lang + '.js'), 'utf8'), new RegExp(`"${key}": "[^"]+"`), `${key} in ${lang}`);
   }
-  assert.match(fs.readFileSync(path.join(pub, 'sw.js'), 'utf8'), /operio-orca-shell-v29/);
+  assert.match(fs.readFileSync(path.join(pub, 'sw.js'), 'utf8'), /operio-orca-shell-v30/);
 });
 
 test('reader: client view counts steps instead of naming tools, for logs and for the screen', () => {
