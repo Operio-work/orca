@@ -5,6 +5,20 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.11.10] - 2026-12-11
+
+### Changed
+- **Agent card: Team, History and Settings tabs.** The ⋯ panel was one long list; it is now three tabs with counts,
+  and the last one used is remembered. **Team** shows waiting hand-offs first, then the agents it works with as rows
+  with their live status (tap one to open it), and a sentence-style form ("reservations · Feeds · menu-post · Link")
+  that says in plain words what the link will do. **History** is grouped by day. **Settings** holds details, tags,
+  model, sleep, saved names (was "Crew", hidden when empty) and Move, with Clear name and End agent set apart.
+  A waiting hand-off opens the Team tab by itself.
+
+### Fixed
+- With ⋯ open, the conversation no longer shrinks to nothing and spills over the answer buttons. On a phone the
+  open panel takes the conversation's place.
+
 ## [0.11.9] - 2026-12-11
 
 ### Added

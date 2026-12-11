@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.11.10',
+    title: { en: 'A clearer agent card', es: 'Una ficha de agente más clara' },
+    items: [
+      {
+        title: { en: 'Team, History and Settings', es: 'Equipo, Historial y Ajustes' },
+        body: {
+          en: 'Everything behind ⋯ on an agent is now in three tabs. Team shows hand-offs waiting for your OK and the agents it works with, with their live status; linking two agents reads like a sentence and says what will happen. History is grouped by day. Settings keeps the rest, with ending an agent set apart so it is never tapped by mistake.',
+          es: 'Todo lo que estaba detrás de ⋯ en un agente ahora está en tres pestañas. Equipo muestra los relevos que esperan tu OK y los agentes con los que trabaja, con su estado en vivo; enlazar dos agentes se lee como una frase y dice qué pasará. El Historial se agrupa por día. Ajustes guarda el resto, con la opción de terminar un agente aparte para no tocarla por error.',
+        },
+      },
+      {
+        title: { en: 'More room on the phone', es: 'Más espacio en el teléfono' },
+        body: {
+          en: 'On a phone the open panel takes the conversation\'s place instead of squeezing it, so nothing overlaps the answer buttons.',
+          es: 'En el teléfono el panel abierto ocupa el lugar de la conversación en vez de apretarla, así nada se encima sobre los botones de respuesta.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.9',
     title: { en: 'A view made for your business', es: 'Una vista hecha para tu negocio' },
     items: [
