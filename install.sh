@@ -18,7 +18,7 @@
 set -euo pipefail
 
 # ─── Pinned versions (ORCA moves herdr and the panel together) ───────────
-PANEL_VERSION="0.11.8"
+PANEL_VERSION="0.11.9"
 HERDR_VERSION="0.9.5"
 HERDR_BASE_URL="https://github.com/herdrdev/herdr/releases/download/v${HERDR_VERSION}"
 # sha256 of each release asset, from the GitHub release v0.9.5 (published 2026-10-14).
@@ -35,7 +35,7 @@ HERDR_SHA256_macos_aarch64="fb77c2232a05a8035421382c894392f4174e4e38a18e48af3dd0
 # Served by make.operio.work, with the GitHub release as a mirror. Same file, same sha256.
 PANEL_URL="https://make.operio.work/releases/operio-orca-${PANEL_VERSION}.tar.gz"
 PANEL_MIRROR_URL="https://github.com/operio-work/orca/releases/download/v${PANEL_VERSION}/operio-orca-${PANEL_VERSION}.tar.gz"
-PANEL_SHA256="767a3b3873e814be22fc5cd4e803e237a24b4bc008b6bf0b63d7b751b25836f2"
+PANEL_SHA256="e74fcb836b7f15f05e9d4bd3881dfa8c9a4ddb10405e25e51c8a430720c8e506"
 # For testing only: fetch the tarball from another URL (e.g. a local copy of the site).
 # The sha256 above is still enforced; there is no way to override it.
 if [ -n "${OPERIO_ORCA_PANEL_URL:-}" ]; then PANEL_URL="$OPERIO_ORCA_PANEL_URL"; PANEL_MIRROR_URL=""; fi
