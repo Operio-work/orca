@@ -15,6 +15,8 @@
       try { var t = localStorage.getItem('operio-orca-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
       document.documentElement.classList.add('js');
     </script>
+    <!-- Visit counts: Operio's own cookieless analytics (stats.operio.work). Only measures on the live domain. -->
+    <script defer src="https://stats.operio.work/o.js" data-website-id="7564b536-8f7d-413c-86f3-3d9c72b1192a" data-domains="make.operio.work"></script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

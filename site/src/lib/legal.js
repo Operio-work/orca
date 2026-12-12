@@ -6,7 +6,7 @@
 // Never put hosting internals here (hosts, IPs, paths): name providers by category and country.
 
 const TERMS_UPDATED = { en: 'Last updated: November 29, 2026', es: 'Última actualización: 29 de noviembre de 2026' };
-const UPDATED = { en: 'Last updated: November 19, 2026', es: 'Última actualización: 19 de noviembre de 2026' };
+const UPDATED = { en: 'Last updated: December 12, 2026', es: 'Última actualización: 12 de diciembre de 2026' };
 
 export const legal = {
   en: {
@@ -69,7 +69,8 @@ export const legal = {
       intro: `<p>This notice explains what data ORCA handles: on this website, in the free panel on your own computer, and in ORCA Managed by Operio. It adds to Operio's <a href="https://operio.work/privacy">Privacy Policy</a>, which names the company responsible for your data, its address, and how to exercise your rights (ARCO) under Mexico's data protection law.</p>`,
       sections: [
         { heading: '1. This website', html: `<ul>
-<li>No account, no sign-in, no advertising, no analytics and no tracking cookies.</li>
+<li>No account, no sign-in, no advertising and no tracking cookies.</li>
+<li>To know which pages are useful, we count visits with Operio's own cookieless analytics, hosted on our servers. It does not identify you, and the data is not shared with third parties.</li>
 <li>Your theme choice (light or dark) is kept in your own browser and never sent to us.</li>
 <li>Like any web server, ours records each request (IP address, page, browser and time) for security and troubleshooting, and keeps these records for a short time.</li>
 <li>Links to Operio's other sites, to GitHub and to the booking page go to services with their own privacy notices.</li>
@@ -154,7 +155,8 @@ export const legal = {
       intro: `<p>Este aviso explica qué datos maneja ORCA: en este sitio, en el panel gratuito en tu propia computadora y en ORCA Gestionado por Operio. Complementa la <a href="https://operio.work/es/privacy">Política de privacidad</a> de Operio, que es su aviso de privacidad integral: ahí están la empresa responsable de tus datos, su domicilio y cómo ejercer tus derechos ARCO conforme a la ley mexicana de protección de datos.</p>`,
       sections: [
         { heading: '1. Este sitio', html: `<ul>
-<li>Sin cuenta, sin inicio de sesión, sin publicidad, sin analítica y sin cookies de rastreo.</li>
+<li>Sin cuenta, sin inicio de sesión, sin publicidad y sin cookies de rastreo.</li>
+<li>Para saber qué páginas son útiles, contamos las visitas con la analítica propia de Operio, sin cookies y alojada en nuestros servidores. No te identifica y los datos no se comparten con terceros.</li>
 <li>Tu elección de tema (claro u oscuro) se guarda en tu propio navegador y nunca se nos envía.</li>
 <li>Como cualquier servidor web, el nuestro registra cada solicitud (dirección IP, página, navegador y hora) por seguridad y para resolver problemas, y guarda esos registros poco tiempo.</li>
 <li>Los enlaces a otros sitios de Operio, a GitHub y a la página de citas llevan a servicios con sus propios avisos de privacidad.</li>
