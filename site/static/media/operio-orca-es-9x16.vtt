@@ -3,33 +3,38 @@ WEBVTT
 1
 00:00:00.000 --> 00:00:04.800
 [Música, sin narración]
+Cinco agentes. Cinco ventanas.
+¿Cuál está atorado?
 ORCA por Operio
-Todos tus agentes de IA en un tablero, y en tu bolsillo.
 
 2
-00:00:05.050 --> 00:00:15.813
-Tus agentes se quedan esperando mientras estás en otra ventana
-Te avisa en el celular y respondes con un toque
+00:00:05.050 --> 00:00:12.280
+Un tablero
+Cada agente, en vivo. Trabajando, te necesita, listo.
 
 3
-00:00:16.143 --> 00:00:23.556
-Cinco agentes, cinco pestañas y no sabes quién está atorado
-Un tablero en vivo con todos tus agentes
+00:00:12.530 --> 00:00:19.760
+¿Te necesita?
+Lee la pregunta. Un toque la responde.
 
 4
-00:00:23.886 --> 00:00:30.256
-No puedes despegarte del escritorio mientras corren
-Manéjalos desde tu celular
+00:00:20.010 --> 00:00:27.240
+Nuevo · Equipo
+Los agentes se pasan el trabajo. Solo con tu OK.
 
 5
-00:00:30.586 --> 00:00:42.026
-Las mismas instrucciones cada mañana y borradores que salen sin revisar
-Rutinas programadas cuyos borradores esperan tu visto bueno
+00:00:27.490 --> 00:00:34.720
+Rutinas
+Tareas que corren cada día. Los borradores esperan tu aprobación.
 
 6
-00:00:42.406 --> 00:00:49.606
+00:00:34.970 --> 00:00:42.200
+En tu bolsillo
+Tu teléfono te avisa. Responde desde donde estés.
+
+7
+00:00:42.450 --> 00:00:49.666
 ORCA por Operio
-Hazlo tú mismo: Gratis y de código abierto
-Que Operio lo haga por ti: ORCA Gestionado por Operio
+Úsalo tú mismo: Gratis y de código abierto
+Que Operio lo opere: ORCA Managed por Operio
 make.operio.work/es
-Corre sobre herdr (Apache-2.0)

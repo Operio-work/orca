@@ -1,6 +1,6 @@
 # ORCA
 
-![Demo de ORCA: el menú ⋯ Más, un líder pide un trabajador y tú lo apruebas, el trabajador reporta su resultado y Administración → Herramientas](docs/readme-demo.gif)
+![Demo de ORCA: el tablero se pone rojo cuando un agente te necesita, un toque responde una pregunta, un relevo espera tu OK y tu teléfono recibe un aviso](docs/readme-demo.gif)
 
 Un panel de control gratuito y autoalojado para los agentes de IA que corres en tu propia
 computadora (Claude Code, Codex, Gemini, opencode, modelos locales y otros), con **rutinas** programadas cuyos

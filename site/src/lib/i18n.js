@@ -56,7 +56,7 @@ const en = {
       close: 'Close the video',
       captions: 'English',
       posterAlt:
-        'ORCA demo: an agent stops to ask how to seat a party of eight, with three answers to tap.'
+        'ORCA demo: an agent asks how to reply to a 2-star review, and one tap answers it.'
     },
 
     painsTitle: 'Several agents should not mean babysitting them',
@@ -701,7 +701,7 @@ const es = {
       close: 'Cerrar el video',
       captions: 'Español',
       posterAlt:
-        'Demo de ORCA: un agente se detiene a preguntar dónde sentar a un grupo de ocho, con tres respuestas para tocar.'
+        'Demo de ORCA: un agente pregunta cómo responder una reseña de 2 estrellas, y un toque la responde.'
     },
 
     painsTitle: 'Tener varios agentes no debería significar cuidarlos todo el día',
