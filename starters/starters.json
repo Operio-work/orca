@@ -60,7 +60,7 @@
     },
     {
       "id": "reporter",
-      "look": "analyst",
+      "look": "writer",
       "icon": "📊",
       "skills": [
         "weekly-owner-summary",

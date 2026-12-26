@@ -275,5 +275,7 @@ pueden traducir entre español e inglés. Para verlo en la demo:
 
 ## Licencia
 
+El arte de Orbi y las marcas de Operio son activos de marca; su uso se rige por el [aviso de arte](public/avatars/LICENSE-ART.md). Consulta [cómo agregar conjuntos de avatares](docs/avatars.md).
+
 MIT, Copyright (c) 2026 Operio. herdr y los demás componentes conservan sus propias licencias;
 ver `THIRD_PARTY_NOTICES.md`.

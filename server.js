@@ -35,6 +35,7 @@ const { createKb, KbError, installKnowledgeSkill } = require('./lib/kb');
 const { createKbAccess, scopeOf: kbScopeOf } = require('./lib/kb-access');
 const transcript = require('./lib/transcript');
 const { createProfiles, ProfileError, reportsError, BUILTIN: PROFILE_TOOLS } = require('./lib/profiles');
+const { createAvatars, resolveLook, pickActive } = require('./lib/avatars');
 const { readStarters, viewStarters, starterProfile } = require('./lib/starters');
 const packsLib = require('./lib/packs');
 const { createAccounts, AccountError } = require('./lib/accounts');
@@ -216,6 +217,7 @@ const templates = createTemplates({ dir: CFG.CONFIG_DIR, operioFile: path.join(C
 // Saved agents (profiles.js): instructions + skills + tools, started again and resumed. Admins edit;
 // whoever may start an agent in the profile's folder may start it. One live copy per profile.
 const profiles = createProfiles({ configDir: STATE_DIR, kinds: KINDS, models: MODELS, log });
+const avatars = createAvatars({ publicDir: PUBLIC, configDir: STATE_DIR });
 // Several logins per agent kind (accounts.js): an account = its own config folder for that CLI.
 const accounts = createAccounts({ configDir: STATE_DIR, home: HOME, log });
 // MCP servers for saved agents (tools.js): catalogue + write-only secrets, admins only.
@@ -340,6 +342,9 @@ state.contextRule = { ...cleanContextRule, lastRuns: Array.isArray(storedContext
 // its usual tags, so a reused name brings them back on a new agent.
 // state.names = { use: {name: {n, last}}, pinned, hidden, tags }.
 state.names = { use: {}, pinned: [], hidden: [], tags: {}, ...(state.names || {}) };
+state.names.avatars = state.names.avatars || {};
+state.avatars = state.avatars || {};
+state.avatarSet = typeof state.avatarSet === 'string' ? state.avatarSet : null;
 function noteName(name) {
   if (!AGENT_NAME_RE.test(name)) return;
   const u = state.names.use[name] ||= { n: 0, last: 0 };
@@ -351,6 +356,23 @@ function crew(inUse) {
   const score = n => { const u = N.use[n] || { n: 0, last: 0 }; return u.n * Math.pow(0.5, (Date.now() - u.last) / (14 * 864e5)); };
   const learned = Object.keys(N.use).filter(n => !N.pinned.includes(n) && !N.hidden.includes(n)).sort((a, b) => score(b) - score(a));
   return [...N.pinned, ...learned].slice(0, 12).map(name => ({ name, pinned: N.pinned.includes(name), inUse: inUse.has(name), tags: N.tags[name] || [] }));
+}
+function activeAvatarSet() { return pickActive(avatars.list(), state.avatarSet); }
+function avatarOf(terminal, profileId, name) {
+  const profilesNow = profiles.list();
+  const saved = profilesNow.find(p => p.id === profileId)?.avatar || profilesNow.find(p => p.id === name)?.avatar || '';
+  let h = 2166136261; for (const c of String(name || terminal || profileId || '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const raw = resolveLook({ agent: state.avatars[terminal], name: state.names.avatars[name], saved, automatic: ['dev', 'writer', 'ops', 'research', 'sales', 'reception'][h % 6] });
+  const active = activeAvatarSet();
+  if (active?.looks.includes(raw)) return raw;
+  const base = avatars.read('orbi');
+  if (base?.looks.includes(raw)) return raw;
+  return active?.looks[h % active.looks.length] || 'dev';
+}
+function avatarSetOf(look) {
+  const active = activeAvatarSet();
+  if (active?.looks.includes(look)) return active.id;
+  return avatars.read('orbi')?.looks.includes(look) ? 'orbi' : active?.id || 'orbi';
 }
 // A name given to an agent: count it, and bring back its usual tags if the agent has none.
 function applyName(terminal, name) {
@@ -2596,7 +2618,7 @@ async function api(req, res, url) {
     // and logins/MCP tools are Operio's to set up.
     return send(res, 200, {
       edition: CFG.HOSTED ? 'hosted' : 'free', me: login || null,
-      sections: { people: false, agents: true, accounts: canManageLogins(login), tools: canManageLogins(login), skills: true, knowledge: true, templates: true, routines: true, keys: canManageLogins(login), activity: true, security: true, context: true },
+      sections: { people: false, agents: true, avatars: true, accounts: canManageLogins(login), tools: canManageLogins(login), skills: true, knowledge: true, templates: true, routines: true, keys: canManageLogins(login), activity: true, security: true, context: true },
       security: { pushDevices: state.subs.length, hosted: CFG.HOSTED },
       counts: { tools: tools.list().length, profiles: profiles.list().length, accounts: accounts.list().filter(x => x.id !== 'default').length, skills: skills.list().length, docs: kb.list().length, routines: (() => { try { return loadRoutines().routines.length; } catch { return null; } })() },
     });
@@ -2640,6 +2662,7 @@ async function api(req, res, url) {
       .map(r => ({ id: r.id, lead: nameOf(byT.get(r.lead)), leadPane: byT.get(r.lead).pane, profile: r.profile, label: profiles.get(r.profile)?.label || r.profile, task: r.task, at: r.at, canApprove: canApproveSpawn(login, r) }));
     return send(res, 200, {
       profiles: profiles.list().map(p => ({ ...p, running: live.get(p.id) || null, workers: workers[p.id] || [], canResume: !!state.profileSessions[p.id] })),
+      avatarSets: avatars.list().map(s => ({ id: s.id, label: s.label, looks: s.looks })), activeAvatarSet: activeAvatarSet()?.id || null,
       mcp: isAdmin(login) ? tools.view().map(t => ({ id: t.id, name: t.name, ready: !t.missing.length })) : [],
       spawns, leads: agentsNow.filter(a => a.agent).map(a => ({ pane: a.pane, name: nameOf(a) })), maxWorkers: MAX_WORKERS,
       canEdit: canSetupAgents(login), kinds: KINDS.filter(k => k !== 'shell'), models: MODELS, tools: Object.keys(PROFILE_TOOLS),
@@ -2691,8 +2714,16 @@ async function api(req, res, url) {
     const [agents, layout] = await Promise.all([listAgents(), workspaceLayout().catch(() => ({ tabs: [], workspaces: [] }))]);
     const liveSleeping = agents.filter(a => state.sleeping[a.pane]);
     const sleeping = liveSleeping.map(a => sleepingItem(a, state.sleeping[a.pane]));
-    const withState = agents.map(a => ({ ...a, state: state.sleeping[a.pane] ? 'sleeping' : 'active' }));
+    const withState = agents.map(a => { const avatar = avatarOf(a.terminal, state.instances[a.terminal]?.profile, a.name); return { ...a, avatar, avatarSet: avatarSetOf(avatar), state: state.sleeping[a.pane] ? 'sleeping' : 'active' }; });
     return send(res, 200, { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview }, now: Date.now() });
+  }
+  if (req.method === 'GET' && pathname === '/api/avatars') return send(res, 200, { sets: avatars.list(), active: activeAvatarSet()?.id || null });
+  if (pathname === '/api/avatars/active') {
+    if (req.method === 'GET') return send(res, 200, { active: activeAvatarSet()?.id || null });
+    if (req.method !== 'POST' || !canSetupAgents(loginOf(req))) throw new HttpError(403, 'forbidden');
+    if (!avatars.read(String(body.set || ''))) throw new HttpError(400, 'bad_avatar_set');
+    state.avatarSet = String(body.set); saveState();
+    return send(res, 200, { active: state.avatarSet });
   }
 
   if (req.method === 'GET' && pathname === '/api/agents/sleeping') {
@@ -3326,10 +3357,21 @@ async function api(req, res, url) {
 
 
   // ── Per-agent actions
-  const m = pathname.match(/^\/api\/agents\/([^/]+)\/(rename|focus|zoom|prompt|keys|tags|move|seen|answer|claim|stop|end|model|sleep|wake|finish|compact)$/);
+  const m = pathname.match(/^\/api\/agents\/([^/]+)\/(rename|focus|zoom|prompt|keys|tags|move|seen|answer|claim|stop|end|model|sleep|wake|finish|compact|avatar)$/);
   if (!m) return send(res, 404, { error: 'not found' });
   const pane = decodeURIComponent(m[1]);
   const action = m[2];
+  if (action === 'avatar') {
+    const look = String(body.avatar || '');
+    const set = activeAvatarSet();
+    if (look && !set.looks.includes(look)) throw new HttpError(400, 'bad_avatar');
+    const agent = (await listAgents()).find(x => x.pane === pane);
+    if (!agent) throw new HttpError(404, 'gone');
+    if (look) state.avatars[agent.terminal] = look; else delete state.avatars[agent.terminal];
+    if (agent.name && AGENT_NAME_RE.test(agent.name)) { if (look) state.names.avatars[agent.name] = look; else delete state.names.avatars[agent.name]; }
+    saveState();
+    return send(res, 200, { ok: true, avatar: avatarOf(agent.terminal, state.instances[agent.terminal]?.profile, agent.name) });
+  }
   if (!PANE_RE.test(pane)) throw new HttpError(400, 'bad_request');
 
   if (action === 'compact') {
@@ -3603,6 +3645,16 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.svg', '.webmanifest', '.
 const staticCache = new Map(); // file -> { tag, raw, br, gz }
 function serveStatic(req, res, pathname) {
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  if (rel.startsWith('avatars/')) {
+    const [, id, name, ...extra] = rel.split('/');
+    const file = !extra.length && avatars.file(id, name);
+    if (!file) return send(res, 404, 'not found', 'text/plain');
+    return fs.readFile(file, (err, raw) => {
+      if (err) return send(res, 404, 'not found', 'text/plain');
+      res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff', ...SECURITY_HEADERS });
+      res.end(raw);
+    });
+  }
   // The cron helpers are shared with the browser (the Routines tab's schedule picker).
   const file = rel === 'cron.js' ? path.join(__dirname, 'lib', 'cron.js') : path.resolve(PUBLIC, rel);
   if (rel !== 'cron.js' && !file.startsWith(PUBLIC + path.sep)) return send(res, 404, 'not found', 'text/plain');

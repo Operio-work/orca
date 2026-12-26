@@ -1,0 +1,10 @@
+{
+  "id": "orbi",
+  "version": 1,
+  "label": { "en": "Orbi", "es": "Orbi", "fr": "Orbi", "pt": "Orbi", "it": "Orbi" },
+  "looks": ["dev", "writer", "ops", "research", "sales", "reception"],
+  "poses": ["idle", "working", "blocked", "done", "talking", "unknown"],
+  "tier": "free",
+  "license": "brand",
+  "notice": "LICENSE-ART.md"
+}

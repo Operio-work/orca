@@ -3,6 +3,8 @@
 (g => { g.ORCA_I18N = {
   lang: "it",
   app: {
+    "adm_avatars": "Avatar", "admAvatarSet": "Set di avatar attivo", "admAvatarIntro": "Scegli il set installato che ORCA usa per gli agenti. I set aggiuntivi vengono rilevati nella cartella dati.", "admAvatarSaved": "Set di avatar salvato", "agAvatar": "Avatar",
+    "avatarChoose": "Scegli avatar", "agAvatarAuto": "Automatico", "av_dev": "Sviluppo", "av_writer": "Scrittura", "av_ops": "Operazioni", "av_research": "Ricerca", "av_sales": "Vendite", "av_reception": "Accoglienza",
     "ctxTrigger_commit": "Dopo un nuovo commit git",
     "ctxTrigger_todos": "Quando tutte le attività sono completate",
     "ctxTrigger_tests": "Quando i test passano dopo un errore",

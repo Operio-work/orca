@@ -169,6 +169,8 @@
         <header class="sheet-head">
           <button id="sheet-close" class="icon-btn close" type="button" data-i18n-title="close"><svg class="ic back" aria-hidden="true"><use href="#i-back"/></svg><svg class="ic x" aria-hidden="true"><use href="#i-x"/></svg></button>
           <span id="sheet-badge" class="badge" role="img"><svg class="ic" aria-hidden="true"><use href="#b-idle"/></svg></span>
+          <button id="sheet-look" class="avatar-pick" type="button" aria-label="Choose avatar" data-i18n-title="avatarChoose" hidden></button>
+          <div id="look-pop" class="look-pop" hidden role="radiogroup" aria-label="Avatar look"></div>
           <div class="who">
             <form class="name-form" id="name-form">
               <input id="sheet-name" class="name" name="name" maxlength="40" autocomplete="off" spellcheck="false" enterkeyhint="done">
@@ -489,6 +491,7 @@
           <label class="nd-field"><span data-i18n="agType">Type</span><select name="type"><option value="agent" data-i18n="agTypeAgent">Agent (reusable)</option><option value="worker" data-i18n="agTypeWorker">Worker (one task, then closes)</option></select></label>
           <label id="ag-minutes-row" class="nd-field" hidden><span data-i18n="agMinutes">Time limit (minutes)</span><input name="minutes" type="number" min="5" max="480" step="5" value="120"></label>
         </div>
+        <label class="nd-field"><span data-i18n="agAvatar">Avatar look</span><select name="avatar"></select></label>
         <div class="ag-row">
           <label class="nd-field"><span data-i18n="kind">Agent</span><select name="kind"></select></label>
           <label id="ag-model-row" class="nd-field"><span data-i18n="modelTitle">Model</span><select name="model"></select></label>

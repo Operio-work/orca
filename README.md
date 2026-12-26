@@ -322,5 +322,7 @@ translated between English and Spanish. To see it in the demo:
 
 ## License
 
+Orbi artwork and Operio marks are brand assets; their use is governed by [the artwork notice](public/avatars/LICENSE-ART.md). See [how to add avatar sets](docs/avatars.md).
+
 MIT, Copyright (c) 2026 Operio. herdr and the other components keep their own licenses; see
 `THIRD_PARTY_NOTICES.md`.

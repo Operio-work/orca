@@ -237,6 +237,9 @@
     f('id').value = p?.id || '';
     f('id').disabled = !isNew;
     f('label').value = p?.label && p.label !== p.id ? p.label : '';
+    const activeSet = data.avatarSets.find(s => s.id === data.activeAvatarSet) || data.avatarSets.find(s => s.id === 'orbi') || data.avatarSets[0];
+    f('avatar').replaceChildren(new Option(t('agAvatarAuto'), ''), ...(activeSet?.looks || []).map(look => { const text = t('av_' + look); return new Option(text === 'av_' + look ? look : text, look); }));
+    f('avatar').value = activeSet?.looks.includes(p?.avatar) ? p.avatar : '';
     f('kind').replaceChildren(...data.kinds.map(k => new Option(KIND_LABEL(k), k)));
     f('kind').value = p?.kind || (data.kinds.includes('claude') ? 'claude' : data.kinds[0]);
     fillModels(f('kind').value, p?.model || '', p?.account || 'default');
@@ -303,6 +306,7 @@
     const body = {
       id: isNew ? f('id').value.trim() : editing.id, create: isNew, rev: isNew ? undefined : editing.rev,
       label: f('label').value.trim(), kind: f('kind').value, model: f('model').value, account: f('account').value, folder: f('folder').value.trim(),
+      avatar: f('avatar').value,
       instructions: f('instructions').value, tools: { builtin: f('builtin').value, mcp: [...form.querySelectorAll('input[name=mcp]:checked')].map(x => x.value), mcpOnly: f('mcpOnly').checked, browserSites: f('browserSites').value.split('\n').map(x => x.trim()).filter(Boolean) },
       skills: [...form.querySelectorAll('input[name=skill]:checked')].map(x => x.value),
       type: f('type').value, reportsTo: f('reportsTo').value || null, worker: { maxMinutes: Number(f('minutes').value) || 120 },

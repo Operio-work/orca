@@ -13,11 +13,11 @@
   // Grouped like the sidebar shows them. Sections a panel doesn't offer are left out (/api/admin).
   const GROUPS = [
     ['', ['overview']],
-    ['admG_team', ['people', 'agents', 'accounts']],
+    ['admG_team', ['people', 'agents', 'avatars', 'accounts']],
     ['admG_work', ['tools', 'skills', 'knowledge', 'templates', 'routines']],
     ['admG_setup', ['keys', 'activity', 'security', 'context', 'shortcuts']],
   ];
-  const ICON = { overview: 'i-map', people: 'i-team', agents: 'i-team', accounts: 'i-link', tools: 'i-gear', skills: 'i-skill', knowledge: 'i-book', templates: 'i-tpl', routines: 'i-clock', keys: 'i-key', activity: 'i-journal', security: 'i-power', context: 'i-journal', shortcuts: 'i-kbd' };
+  const ICON = { overview: 'i-map', people: 'i-team', agents: 'i-team', avatars: 'i-team', accounts: 'i-link', tools: 'i-gear', skills: 'i-skill', knowledge: 'i-book', templates: 'i-tpl', routines: 'i-clock', keys: 'i-key', activity: 'i-journal', security: 'i-power', context: 'i-journal', shortcuts: 'i-kbd' };
   // These sections are the managers themselves (their dialog's content moves in here).
   const EMBED = {
     agents: () => window.OrcaAgents, accounts: () => window.OrcaAgents?.acc, skills: () => window.OrcaSkills,
@@ -289,7 +289,21 @@
     return box;
   }
 
+  async function avatarsView() {
+    const cfg = await call('/api/avatars');
+    const select = el('select'); select.setAttribute('aria-label', t('admAvatarSet'));
+    for (const set of cfg.sets) select.append(new Option(set.label[lang] || set.label.en || set.id, set.id));
+    select.value = cfg.active;
+    const save = action(t('save'), async () => {
+      save.disabled = true;
+      try { await post('/api/avatars/active', { set: select.value }); toast(t('admAvatarSaved')); }
+      catch (err) { toast(errText(err), true); }
+      finally { save.disabled = false; }
+    });
+    return [p('hint', t('admAvatarIntro')), select, row(save)];
+  }
   const VIEWS = {
+    avatars: () => { const ph = [p('hint', '…')]; avatarsView().then(v => { if (cur === 'avatars') body.replaceChildren(el('h3', 'adm-h', t('adm_avatars')), ...v); }); return ph; },
     tools: () => { const ph = [p('hint', '…')]; toolsView().then(v => { if (cur === 'tools') body.replaceChildren(el('h3', 'adm-h', t('adm_tools')), ...v); }); return ph; },
     people: peopleView,
     shortcuts: () => [p('hint', t('admShortcutsIntro')), window.OrcaShortcuts.list()],
