@@ -20,6 +20,8 @@
 #                         skills list | remove KEY | install, catalog-set (JSON on stdin)
 #   operio-orca packs       industry packs from ORCA Host (~/.config/operio-orca/packs):
 #                         packs list | remove ID | add (JSON on stdin)
+#   operio-orca avatars    avatar sets (~/.config/operio-orca/avatars):
+#                         avatars list | remove ID | add (JSON on stdin)
 #   operio-orca kb          the business's documents for agents (~/.config/operio-orca/knowledge):
 #                         kb search "question" [-n 5] [--collection NAME] [--json] | add PATH (stdin)
 #                         | remove PATH | list | status | reindex [--full]
@@ -852,6 +854,21 @@ cmd_packs() {
   "$NODE_BIN" "$APP_DIR/lib/packs-cli.js" "$sub" "$CONFIG_DIR" "${2:-}"
 }
 
+cmd_avatars() {
+  local sub="${1:-}"
+  case "$sub" in
+    add|list) [ $# -eq 1 ] || die "avatars $sub takes no arguments (add reads JSON on stdin)" ;;
+    remove) [ $# -eq 2 ] || die "usage: operio-orca avatars remove ID" ;;
+    ''|help|-h|--help) printf '%s\n' \
+      'operio-orca avatars list         installed avatar sets, one per line: ID vVERSION TIER LOOKS' \
+      'operio-orca avatars remove ID    remove an installed set' \
+      'operio-orca avatars add          install a set from JSON on stdin {set, files}'; return 0 ;;
+    *) die "unknown avatars command: $sub (add, remove, list)" ;;
+  esac
+  [ -n "$NODE_BIN" ] || die "node not found"
+  "$NODE_BIN" "$APP_DIR/lib/avatars-cli.js" "$sub" "$CONFIG_DIR" "${2:-}"
+}
+
 cmd_kb() {
   local sub="${1:-}"
   case "$sub" in
@@ -1011,6 +1028,7 @@ case "${1:-help}" in
   templates) shift; cmd_templates "$@" ;;
   skills) shift; cmd_skills "$@" ;;
   packs) shift; cmd_packs "$@" ;;
+  avatars) shift; cmd_avatars "$@" ;;
   kb) shift; cmd_kb "$@" ;;
   browser) shift; cmd_browser "$@" ;;
   artifact|artifacts) shift; cmd_artifact "$@" ;;
@@ -1020,6 +1038,6 @@ case "${1:-help}" in
   uninstall) shift; cmd_uninstall "$@" ;;
   run) cmd_run ;;
   version|--version|-V) cmd_version ;;
-  help|-h|--help) sed -n '2,38p' "$self" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,41p' "$self" | sed 's/^# \{0,1\}//' ;;
   *) die "unknown command: $1 (try: operio-orca help)" ;;
 esac

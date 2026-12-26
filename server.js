@@ -35,7 +35,7 @@ const { createKb, KbError, installKnowledgeSkill } = require('./lib/kb');
 const { createKbAccess, scopeOf: kbScopeOf } = require('./lib/kb-access');
 const transcript = require('./lib/transcript');
 const { createProfiles, ProfileError, reportsError, BUILTIN: PROFILE_TOOLS } = require('./lib/profiles');
-const { createAvatars, resolveLook } = require('./lib/avatars');
+const { createAvatars, resolveLook, pickActive } = require('./lib/avatars');
 const { readStarters, viewStarters, starterProfile } = require('./lib/starters');
 const packsLib = require('./lib/packs');
 const { createAccounts, AccountError } = require('./lib/accounts');
@@ -344,7 +344,7 @@ state.contextRule = { ...cleanContextRule, lastRuns: Array.isArray(storedContext
 state.names = { use: {}, pinned: [], hidden: [], tags: {}, ...(state.names || {}) };
 state.names.avatars = state.names.avatars || {};
 state.avatars = state.avatars || {};
-state.avatarSet = state.avatarSet || 'orbi';
+state.avatarSet = typeof state.avatarSet === 'string' ? state.avatarSet : null;
 function noteName(name) {
   if (!AGENT_NAME_RE.test(name)) return;
   const u = state.names.use[name] ||= { n: 0, last: 0 };
@@ -357,19 +357,20 @@ function crew(inUse) {
   const learned = Object.keys(N.use).filter(n => !N.pinned.includes(n) && !N.hidden.includes(n)).sort((a, b) => score(b) - score(a));
   return [...N.pinned, ...learned].slice(0, 12).map(name => ({ name, pinned: N.pinned.includes(name), inUse: inUse.has(name), tags: N.tags[name] || [] }));
 }
+function activeAvatarSet() { return pickActive(avatars.list(), state.avatarSet); }
 function avatarOf(terminal, profileId, name) {
   const profilesNow = profiles.list();
   const saved = profilesNow.find(p => p.id === profileId)?.avatar || profilesNow.find(p => p.id === name)?.avatar || '';
   let h = 2166136261; for (const c of String(name || terminal || profileId || '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   const raw = resolveLook({ agent: state.avatars[terminal], name: state.names.avatars[name], saved, automatic: ['dev', 'writer', 'ops', 'research', 'sales', 'reception'][h % 6] });
-  const active = avatars.read(state.avatarSet) || avatars.read('orbi');
+  const active = activeAvatarSet();
   if (active?.looks.includes(raw)) return raw;
   const base = avatars.read('orbi');
   if (base?.looks.includes(raw)) return raw;
   return active?.looks[h % active.looks.length] || 'dev';
 }
 function avatarSetOf(look) {
-  const active = avatars.read(state.avatarSet) || avatars.read('orbi');
+  const active = activeAvatarSet();
   if (active?.looks.includes(look)) return active.id;
   return avatars.read('orbi')?.looks.includes(look) ? 'orbi' : active?.id || 'orbi';
 }
@@ -2661,7 +2662,7 @@ async function api(req, res, url) {
       .map(r => ({ id: r.id, lead: nameOf(byT.get(r.lead)), leadPane: byT.get(r.lead).pane, profile: r.profile, label: profiles.get(r.profile)?.label || r.profile, task: r.task, at: r.at, canApprove: canApproveSpawn(login, r) }));
     return send(res, 200, {
       profiles: profiles.list().map(p => ({ ...p, running: live.get(p.id) || null, workers: workers[p.id] || [], canResume: !!state.profileSessions[p.id] })),
-      avatarSets: avatars.list().map(s => ({ id: s.id, label: s.label, looks: s.looks })), activeAvatarSet: avatars.read(state.avatarSet)?.id || 'orbi',
+      avatarSets: avatars.list().map(s => ({ id: s.id, label: s.label, looks: s.looks })), activeAvatarSet: activeAvatarSet()?.id || null,
       mcp: isAdmin(login) ? tools.view().map(t => ({ id: t.id, name: t.name, ready: !t.missing.length })) : [],
       spawns, leads: agentsNow.filter(a => a.agent).map(a => ({ pane: a.pane, name: nameOf(a) })), maxWorkers: MAX_WORKERS,
       canEdit: canSetupAgents(login), kinds: KINDS.filter(k => k !== 'shell'), models: MODELS, tools: Object.keys(PROFILE_TOOLS),
@@ -2716,9 +2717,9 @@ async function api(req, res, url) {
     const withState = agents.map(a => { const avatar = avatarOf(a.terminal, state.instances[a.terminal]?.profile, a.name); return { ...a, avatar, avatarSet: avatarSetOf(avatar), state: state.sleeping[a.pane] ? 'sleeping' : 'active' }; });
     return send(res, 200, { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview }, now: Date.now() });
   }
-  if (req.method === 'GET' && pathname === '/api/avatars') return send(res, 200, { sets: avatars.list(), active: avatars.read(state.avatarSet)?.id || 'orbi' });
+  if (req.method === 'GET' && pathname === '/api/avatars') return send(res, 200, { sets: avatars.list(), active: activeAvatarSet()?.id || null });
   if (pathname === '/api/avatars/active') {
-    if (req.method === 'GET') return send(res, 200, { active: avatars.read(state.avatarSet)?.id || 'orbi' });
+    if (req.method === 'GET') return send(res, 200, { active: activeAvatarSet()?.id || null });
     if (req.method !== 'POST' || !canSetupAgents(loginOf(req))) throw new HttpError(403, 'forbidden');
     if (!avatars.read(String(body.set || ''))) throw new HttpError(400, 'bad_avatar_set');
     state.avatarSet = String(body.set); saveState();
@@ -3362,7 +3363,7 @@ async function api(req, res, url) {
   const action = m[2];
   if (action === 'avatar') {
     const look = String(body.avatar || '');
-    const set = avatars.read(state.avatarSet) || avatars.read('orbi');
+    const set = activeAvatarSet();
     if (look && !set.looks.includes(look)) throw new HttpError(400, 'bad_avatar');
     const agent = (await listAgents()).find(x => x.pane === pane);
     if (!agent) throw new HttpError(404, 'gone');
