@@ -847,9 +847,17 @@ function updateTile(el, a) {
 
 function paintLookButton(a) {
   const b = $('#sheet-look'); if (!b) return;
-  b.querySelector('img').src = avatarUrl({ ...a, status: 'idle' }, 64);
-  b.querySelector('img').onerror = () => { b.hidden = true; };
-  b.hidden = !a;
+  if (!a) { b.hidden = true; return; }
+  let img = b.querySelector('img');
+  if (!img) { img = document.createElement('img'); img.alt = ''; img.width = 40; img.height = 40; b.append(img); }
+  const src = avatarUrl({ ...a, status: 'idle' }, 64);
+  if (img.dataset.src !== src) {
+    b.hidden = true;
+    img.dataset.src = src;
+    img.onload = () => { b.hidden = false; };
+    img.onerror = () => { b.hidden = true; };
+    img.src = src;
+  } else if (img.complete && img.naturalWidth) b.hidden = false;
 }
 $('#sheet-look')?.addEventListener('click', async () => {
   const a = byPane.get(selected), pop = $('#look-pop'); if (!a || !pop) return;
