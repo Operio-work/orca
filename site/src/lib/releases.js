@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.12.0',
+    title: { en: 'Meet Orbi', es: 'Conoce a Orbi' },
+    items: [
+      {
+        title: { en: 'Agents with a face', es: 'Agentes con cara' },
+        body: {
+          en: 'Every agent on the map now shows Orbi, a small robot dressed for its job: dev, writer, ops, research, sales or reception. Its face and ring tell you at a glance whether it is working, waiting for you, done or talking.',
+          es: 'Cada agente en el mapa ahora muestra a Orbi, un pequeño robot vestido para su trabajo: desarrollo, redacción, operaciones, investigación, ventas o recepción. Su cara y su aro te dicen de un vistazo si está trabajando, esperando por ti, terminado o hablando.',
+        },
+      },
+      {
+        title: { en: 'Choose the style', es: 'Elige el estilo' },
+        body: {
+          en: 'Admin → Avatars picks the set used across the panel. More sets can be added to an install with one command, and they appear without a restart.',
+          es: 'Administración → Avatares elige el conjunto que usa todo el panel. Se pueden añadir más conjuntos a una instalación con un solo comando, y aparecen sin reiniciar.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.11.10',
     title: { en: 'A clearer agent card', es: 'Una ficha de agente más clara' },
     items: [

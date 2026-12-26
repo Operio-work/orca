@@ -5,6 +5,19 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-26
+
+### Added
+- **Orbi avatars.** Agents get Orbi, a small robot with a glowing face, in six jobs (dev, writer, ops, research,
+  sales, reception). Its face and ring show the agent's state: idle, working, blocked, done, talking or unknown.
+  Admin → Avatars chooses the set for the whole panel; agent, name and saved-agent looks still apply.
+- **Extra avatar sets.** `operio-orca avatars add` installs a set from JSON on stdin (checked: names, looks, poses,
+  WebP bytes, size caps; replaced in one step), `avatars remove ID` and `avatars list`. Sets live in
+  `<config>/avatars/<id>/` and show up without a restart. See `docs/avatars.md`.
+
+### Notes
+- The Orbi pictures are brand assets under `public/avatars/LICENSE-ART.md` (use inside ORCA only); the code stays MIT.
+
 ## [0.11.10] - 2026-12-11
 
 ### Changed
