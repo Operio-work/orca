@@ -17,6 +17,8 @@
     </script>
     <!-- Visit counts: Operio's own cookieless analytics (stats.operio.work). Only measures on the live domain. -->
     <script defer src="https://stats.operio.work/o.js" data-website-id="7564b536-8f7d-413c-86f3-3d9c72b1192a" data-domains="make.operio.work"></script>
+    <!-- Heatmaps (clicks + scroll depth, no session replay; set in the stats site's settings). ~60 KB, so it loads after the page, on the live domain only. -->
+    <script>addEventListener('load',function(){if(location.hostname!=='make.operio.work')return;var s=document.createElement('script');s.src='https://stats.operio.work/recorder.js';s.setAttribute('data-website-id','7564b536-8f7d-413c-86f3-3d9c72b1192a');document.head.appendChild(s)})</script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">
