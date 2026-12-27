@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.12.1',
+    title: { en: 'A tidier map', es: 'Un mapa más ordenado' },
+    items: [
+      {
+        title: { en: 'Fold a space', es: 'Contrae un espacio' },
+        body: {
+          en: 'Tap the arrow by a space’s name to fold it into one line. Its agents stay visible as small faces, a red ring shows who needs you, and tapping a face opens that agent. Your browser remembers what you folded.',
+          es: 'Toca la flecha junto al nombre de un espacio para contraerlo en una sola línea. Sus agentes siguen a la vista como caritas, un aro rojo muestra quién te necesita y al tocar una cara se abre ese agente. Tu navegador recuerda lo que contrajiste.',
+        },
+      },
+      {
+        title: { en: 'Bigger faces, simpler client view', es: 'Caras más grandes, vista de cliente más simple' },
+        body: {
+          en: 'Each agent card now leads with a bigger Orbi. In client view the cards show only the face, the name and what the agent is doing.',
+          es: 'Cada ficha de agente ahora empieza con un Orbi más grande. En la vista de cliente las fichas muestran solo la cara, el nombre y lo que está haciendo el agente.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.12.0',
     title: { en: 'Meet Orbi', es: 'Conoce a Orbi' },
     items: [

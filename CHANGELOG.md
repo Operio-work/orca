@@ -5,6 +5,16 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-27
+
+### Changed
+- **Spaces on the map fold up.** A chevron by each space's name folds it to one line with a small face per agent
+  (red ring = needs you; tap a face to open that agent). Each browser remembers what you folded.
+- **Bigger faces on agent cards.** The avatar leads the card: on top of tall cards, beside the text on wide ones.
+  Cards are a little taller.
+- **Simpler cards in client view.** Only the face, the name and the state; task titles, context size, job counts,
+  tags, claims, shell tiles and rename are hidden.
+
 ## [0.12.0] - 2026-12-26
 
 ### Added
