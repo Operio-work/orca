@@ -2715,7 +2715,13 @@ async function api(req, res, url) {
     const liveSleeping = agents.filter(a => state.sleeping[a.pane]);
     const sleeping = liveSleeping.map(a => sleepingItem(a, state.sleeping[a.pane]));
     const withState = agents.map(a => { const avatar = avatarOf(a.terminal, state.instances[a.terminal]?.profile, a.name); return { ...a, avatar, avatarSet: avatarSetOf(avatar), state: state.sleeping[a.pane] ? 'sleeping' : 'active' }; });
-    return send(res, 200, { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview }, now: Date.now() });
+    const body = { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview } };
+    // Most polls find nothing new: answer 304 to the tag the page already has (the clock is left out of the tag).
+    const tag = '"' + crypto.createHash('sha1').update(JSON.stringify(body)).digest('base64url').slice(0, 22) + '"';
+    if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-store', ...SECURITY_HEADERS }); return res.end(); }
+    body.now = Date.now();
+    res.setHeader('ETag', tag);
+    return send(res, 200, body);
   }
   if (req.method === 'GET' && pathname === '/api/avatars') return send(res, 200, { sets: avatars.list(), active: activeAvatarSet()?.id || null });
   if (pathname === '/api/avatars/active') {
