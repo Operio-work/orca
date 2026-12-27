@@ -1,4 +1,19 @@
+<div align="center">
+
+<img src="docs/readme/orbi-lineup.webp" width="760" alt="Orbi, el avatar de los agentes de ORCA, en seis estilos: desarrollo, redacción, operaciones, investigación, ventas y recepción">
+
 # ORCA
+
+**Un tablero para todos los agentes de IA de tu computadora. Nada sale hasta que tú lo apruebes.**
+
+[![Release](https://img.shields.io/github/v/release/Operio-work/orca?color=f5a623&label=release)](https://github.com/Operio-work/orca/releases/latest)
+[![License: MIT](https://img.shields.io/badge/code-MIT-2ea043)](LICENSE)
+[![Node 20+](https://img.shields.io/badge/node-20%2B-339933)](https://nodejs.org)
+![Linux · macOS · WSL2](https://img.shields.io/badge/runs%20on-Linux%20·%20macOS%20·%20WSL2-555)
+
+[**Instalar**](#instalación) · [Sitio web](https://make.operio.work/es) · [Guías de uso](https://make.operio.work/es/docs) · [English](README.md)
+
+</div>
 
 ![Demo de ORCA: el tablero se pone rojo cuando un agente te necesita, un toque responde una pregunta, un relevo espera tu OK y tu teléfono recibe un aviso](docs/readme-demo.gif)
 
@@ -7,8 +22,6 @@ computadora (Claude Code, Codex, Gemini, opencode, modelos locales y otros), con
 borradores esperan tu aprobación. Por [Operio](https://make.operio.work). Licencia MIT.
 
 ORCA significa **Orquesta, Responde, Controla, Aprueba**.
-
-[English](README.md)
 
 **📖 Guías de uso** (en lenguaje sencillo, gratis y Gestionado): [Español](https://make.operio.work/es/docs) · [English](https://make.operio.work/docs) · [Français](https://make.operio.work/fr/docs)
 
@@ -21,6 +34,22 @@ ORCA significa **Orquesta, Responde, Controla, Aprueba**.
   trabajadores que hacen una tarea, reportan y se cierran solos.
 - Herramientas MCP por agente con secretos que no se vuelven a mostrar, varias cuentas por tipo de
   agente, y el panel en inglés, español, francés, portugués o italiano.
+
+## Conoce a Orbi
+
+Cada agente del tablero tiene un Orbi, y su cara te dice qué está haciendo el agente antes de leer una palabra.
+
+<p align="center"><img src="docs/readme/orbi-states.webp" width="640" alt="Los cinco estados de Orbi en el tablero: inactivo, trabajando, te necesita, terminado y desconocido"></p>
+
+| Inactivo | Trabajando | Te necesita | Terminado | Desconocido |
+|:-:|:-:|:-:|:-:|:-:|
+| espera una tarea | ocupado, déjalo | te hizo una pregunta | listo para leer | aún sin señal |
+
+Seis estilos vienen gratis (desarrollo, redacción, operaciones, investigación, ventas, recepción). Elige uno por agente
+en su configuración, o cambia el conjunto entero en **Administración → Avatares**.
+[ORCA Gestionado](https://make.operio.work/es/managed) suma diez estilos más.
+También puedes instalar tu propio conjunto: ver [docs/avatars.md](docs/avatars.md).
+El arte de Orbi es un activo de marca de Operio, no MIT: ver [LICENSE-ART.md](public/avatars/LICENSE-ART.md).
 
 ORCA **funciona sobre [herdr](https://github.com/herdrdev/herdr)**, el espacio de trabajo
 en terminal para agentes de IA de Can Celik y colaboradores (Apache-2.0). herdr no es nuestro:

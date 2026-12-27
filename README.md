@@ -1,4 +1,19 @@
+<div align="center">
+
+<img src="docs/readme/orbi-lineup.webp" width="760" alt="Orbi, ORCA's agent avatar, in six looks: developer, writer, operations, research, sales and reception">
+
 # ORCA
+
+**One board for every AI agent on your computer. Nothing goes out until you approve it.**
+
+[![Release](https://img.shields.io/github/v/release/Operio-work/orca?color=f5a623&label=release)](https://github.com/Operio-work/orca/releases/latest)
+[![License: MIT](https://img.shields.io/badge/code-MIT-2ea043)](LICENSE)
+[![Node 20+](https://img.shields.io/badge/node-20%2B-339933)](https://nodejs.org)
+![Linux · macOS · WSL2](https://img.shields.io/badge/runs%20on-Linux%20·%20macOS%20·%20WSL2-555)
+
+[**Install**](#install) · [Website](https://make.operio.work) · [User guides](https://make.operio.work/docs) · [Español](README.es.md)
+
+</div>
 
 ![ORCA demo: the board turns red when agents need you, one tap answers a question, a hand-off waits for your OK, and your phone gets a push](docs/readme-demo.gif)
 
@@ -7,8 +22,6 @@ A free, self-hosted control panel for the AI coding agents you run on your own c
 your approval. By [Operio](https://make.operio.work). MIT licensed.
 
 ORCA stands for **Orchestrate, Reply, Check, Approve**.
-
-[Español](README.es.md)
 
 **📖 User guides** (plain language, free and Managed): [English](https://make.operio.work/docs) · [Español](https://make.operio.work/es/docs) · [Français](https://make.operio.work/fr/docs)
 
@@ -21,6 +34,21 @@ ORCA stands for **Orchestrate, Reply, Check, Approve**.
   report back and close themselves.
 - MCP tools per agent with write-only secrets, several accounts per agent kind, and the panel in
   English, Spanish, French, Portuguese or Italian.
+
+## Meet Orbi
+
+Every agent on the board gets an Orbi, and Orbi's face tells you what the agent is doing before you read a word.
+
+<p align="center"><img src="docs/readme/orbi-states.webp" width="640" alt="Orbi's five states on the board: idle, working, needs you, done and unknown"></p>
+
+| Idle | Working | Needs you | Done | Unknown |
+|:-:|:-:|:-:|:-:|:-:|
+| waiting for a task | busy, leave it be | asked you something | finished, ready to read | no signal yet |
+
+Six looks come free (developer, writer, operations, research, sales, reception). Pick one per agent in its settings,
+or change the whole set in **Admin → Avatars**. [ORCA Managed](https://make.operio.work/managed) adds ten more looks.
+You can also install your own set: see [docs/avatars.md](docs/avatars.md).
+The Orbi artwork is an Operio brand asset, not MIT: see [LICENSE-ART.md](public/avatars/LICENSE-ART.md).
 
 ORCA **runs on [herdr](https://github.com/herdrdev/herdr)**, the terminal workspace for AI
 agents by Can Celik and contributors (Apache-2.0). herdr is not ours: the installer downloads

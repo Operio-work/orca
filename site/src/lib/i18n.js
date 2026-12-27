@@ -143,6 +143,23 @@ const en = {
       changelog: 'Full changelog'
     },
 
+    orbi: {
+      eyebrow: 'Meet Orbi',
+      title: 'See how every agent is doing at a glance',
+      lead: 'Each agent on the board gets an Orbi. Its face changes with the agent, so you know who needs you before you read a word.',
+      looksLabel: 'Six looks, free',
+      looks: ['Developer', 'Writer', 'Operations', 'Research', 'Sales', 'Reception'],
+      statesLabel: 'What the face tells you',
+      states: [
+        ['Idle', 'Waiting for a task'],
+        ['Working', 'Busy, leave it be'],
+        ['Needs you', 'Asked you something'],
+        ['Done', 'Ready for you to read'],
+        ['Unknown', 'No signal yet'],
+      ],
+      more: 'Pick a look per agent, or switch the whole set in Admin. ORCA Managed adds ten more looks.',
+      moreLink: 'See ORCA Managed',
+    },
     tryIt: {
       eyebrow: 'Try it here',
       title: 'Answer an agent with one tap',
@@ -788,6 +805,23 @@ vsTitle: 'Cómo se compara ORCA',
       changelog: 'Registro de cambios completo'
     },
 
+    orbi: {
+      eyebrow: 'Conoce a Orbi',
+      title: 'Ve cómo va cada agente de un vistazo',
+      lead: 'Cada agente del tablero tiene un Orbi. Su cara cambia con el agente, así sabes quién te necesita antes de leer una palabra.',
+      looksLabel: 'Seis estilos, gratis',
+      looks: ['Desarrollo', 'Redacción', 'Operaciones', 'Investigación', 'Ventas', 'Recepción'],
+      statesLabel: 'Lo que te dice su cara',
+      states: [
+        ['Inactivo', 'Espera una tarea'],
+        ['Trabajando', 'Ocupado, déjalo'],
+        ['Te necesita', 'Te hizo una pregunta'],
+        ['Terminado', 'Listo para que lo leas'],
+        ['Desconocido', 'Aún sin señal'],
+      ],
+      more: 'Elige un estilo por agente o cambia el conjunto entero en Administración. ORCA Gestionado suma diez estilos más.',
+      moreLink: 'Ver ORCA Gestionado',
+    },
     tryIt: {
       eyebrow: 'Pruébalo aquí',
       title: 'Responde a un agente con un toque',

@@ -18,6 +18,9 @@
   const h = $derived(t.home);
   const L = (/** @type {{en:string, es:string}} */ o) => o[lang === 'es' ? 'es' : 'en'];
   const securityIcons = ['lock', 'folder', 'shield', 'phone'];
+  // Meet Orbi: the six free looks, then the five faces the board shows (same order as h.orbi.states).
+  const ORBI_LOOKS = ['dev', 'writer', 'ops', 'research', 'sales', 'reception'];
+  const ORBI_POSES = ['idle', 'working', 'blocked', 'done', 'unknown'];
 
   // Pixel sizes of the demo crops in static/pains (phone crops are 2x captures).
   /** @type {Record<string, [number, number]>} */
@@ -102,6 +105,39 @@
       <p>{h.tryIt.lead}</p>
     </div>
     <TryBoard s={h.tryIt} />
+  </div>
+</section>
+
+<section class="section orbi-sec" aria-labelledby="orbi">
+  <div class="container">
+    <div class="section-head orbi-head">
+      <p class="eyebrow">{h.orbi.eyebrow}</p>
+      <h2 id="orbi">{h.orbi.title}</h2>
+      <p>{h.orbi.lead}</p>
+    </div>
+
+    <p class="label orbi-label">{h.orbi.looksLabel}</p>
+    <ul class="orbi-looks">
+      {#each ORBI_LOOKS as look, i}
+        <li style="--i: {i}">
+          <img src="/orbi/{look}-idle-256.webp" width="128" height="128" alt="" loading="lazy" />
+          <span>{h.orbi.looks[i]}</span>
+        </li>
+      {/each}
+    </ul>
+
+    <p class="label orbi-label">{h.orbi.statesLabel}</p>
+    <ul class="orbi-states">
+      {#each h.orbi.states as [name, what], i}
+        <li>
+          <img src="/orbi/dev-{ORBI_POSES[i]}-256.webp" width="88" height="88" alt="" loading="lazy" />
+          <span class="st-name">{name}</span>
+          <span class="st-what">{what}</span>
+        </li>
+      {/each}
+    </ul>
+
+    <p class="orbi-more">{h.orbi.more} <a class="link" href={href(lang, '/managed')}>{h.orbi.moreLink} <span class="arrow" aria-hidden="true"><Icon name="arrow" size={16} /></span></a></p>
   </div>
 </section>
 
@@ -358,6 +394,33 @@
 </section>
 
 <style>
+
+  /* ── Meet Orbi: six looks, then the five faces of the board ── */
+  .orbi-head { max-width: 680px; }
+  .orbi-label { margin: 32px 0 12px; }
+  .orbi-looks { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .orbi-looks li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .orbi-looks img { width: 100%; max-width: 128px; height: auto; }
+  .orbi-looks span { font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); }
+  @media (prefers-reduced-motion: no-preference) {
+    .orbi-looks img { animation: orbi-float 4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; animation-delay: calc(var(--i) * -0.6s); }
+  }
+  @keyframes orbi-float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+  .orbi-states { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .orbi-states li {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+    padding: 16px 12px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-surface, transparent);
+  }
+  .orbi-states img { width: 88px; height: 88px; margin-bottom: 4px; }
+  .st-name { font-weight: 600; font-size: var(--text-sm); color: var(--text-primary); }
+  .st-what { font-size: 0.86rem; line-height: 1.4; color: var(--text-secondary); text-wrap: balance; }
+  .orbi-more { margin-top: 24px; color: var(--text-secondary); text-wrap: pretty; }
+  .orbi-more .link { white-space: nowrap; }
+  @media (max-width: 768px) {
+    .orbi-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+    .orbi-states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .orbi-states li:last-child { grid-column: 1 / -1; }
+  }
   /* ── Hero: the pain-aware promise on the left, the demo video on the right ── */
   .hero { position: relative; padding: 64px 0 64px; overflow: hidden; }
   .hero::after {

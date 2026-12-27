@@ -16,6 +16,10 @@
     ['working', 'done', 'done'],
   ];
   const status = $derived(s.status[step]);
+  // Each tile wears its Orbi: the look fits the job, the pose follows the tile's state.
+  const LOOK = ['reception', 'writer', 'sales'];
+  /** @type {Record<string, string>} */
+  const POSE = { needs: 'blocked', working: 'working', waiting: 'idle', done: 'done' };
 
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
@@ -54,6 +58,7 @@
     {#each s.tiles as tile, i}
       {@const st = TILE[step][i]}
       <li class="tile {st}">
+        <img class="t-av" src="/orbi/{LOOK[i]}-{POSE[st]}-128.webp" width="40" height="40" alt="" />
         <span class="t-name">{tile}</span>
         <span class="t-st"><span class="led" aria-hidden="true"></span>{s.states[st]}</span>
       </li>
@@ -117,6 +122,7 @@
   .tag { padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--line); font-size: 0.75rem; line-height: 1rem; color: var(--ink-2); }
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 16px 16px 0; list-style: none; }
   .tile { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); transition: border-color 500ms var(--e), background-color 500ms var(--e); }
+  .t-av { width: 40px; height: 40px; margin: -4px 0 0 -4px; }
   .t-name { font-family: var(--font-mono, ui-monospace, monospace); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t-st { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; line-height: 1rem; color: var(--ink-2); }
   .led { width: 8px; height: 8px; border-radius: 9999px; background: #6b6b6b; flex: none; transition: background-color 500ms var(--e); }
