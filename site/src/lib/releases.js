@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.12.2',
+    title: { en: 'Find any agent in a keystroke', es: 'Encuentra cualquier agente con una tecla' },
+    items: [
+      {
+        title: { en: 'Ctrl+K finds it', es: 'Ctrl+K lo encuentra' },
+        body: {
+          en: 'Press Ctrl+K (⌘K on Mac) or tap the search button, type a few letters and press Enter. It finds agents, with the ones waiting for you first, spaces, and everyday actions like switching views or folding every space.',
+          es: 'Pulsa Ctrl+K (⌘K en Mac) o toca el botón de búsqueda, escribe unas letras y pulsa Enter. Encuentra agentes, primero los que te esperan, espacios y acciones de todos los días como cambiar de vista o contraer todos los espacios.',
+        },
+      },
+      {
+        title: { en: 'Who needs you, from any tab', es: 'Quién te necesita, desde cualquier pestaña' },
+        body: {
+          en: 'The browser tab shows how many agents are waiting for you, like “(2) ORCA”, and the installed app shows the same number on its icon. Notices now appear at the top of the screen.',
+          es: 'La pestaña del navegador muestra cuántos agentes te esperan, como «(2) ORCA», y la app instalada muestra el mismo número en su icono. Los avisos ahora aparecen arriba de la pantalla.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.12.1',
     title: { en: 'A tidier map', es: 'Un mapa más ordenado' },
     items: [

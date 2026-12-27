@@ -5,6 +5,19 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-27
+
+### Added
+- **Find anything with Ctrl+K.** Ctrl+K (⌘K on Mac), `/`, or the search button opens one box that finds agents
+  (the ones needing you first), spaces and actions: switch views, fold or unfold every space, filter by state,
+  client view, sound, theme, language. Arrow keys move, Enter opens, Esc closes.
+- **Needs-you count in the tab title.** The browser tab reads "(2) ORCA" while two agents wait for you; an
+  installed app shows the same number on its icon.
+
+### Changed
+- **Lighter polling.** `/api/agents` sends an ETag; when nothing changed it answers 304 and the page skips the redraw.
+- **Notices at the top.** Toasts sit top-centre, newest first.
+
 ## [0.12.1] - 2026-12-27
 
 ### Changed
