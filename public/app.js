@@ -78,7 +78,7 @@ const T = {
     cleared: 'Name cleared', empty: '(no output yet)', sent: 'Sent to {0}', keySent: '{0} sent',
     armCtrlC: 'Tap ⌃C again to stop {0}', addTag: '+ tag', tagPrompt: 'tag, tag', removeTag: 'Remove tag {0}',
     newTitle: 'Start a new agent', name: 'Name', kind: 'Agent', folder: 'Folder', where: 'Where',
-    rnTitle: 'Rename', rnWs: 'Workspace', rnTab: 'Tab', rnSave: 'Save', rnSaving: 'Saving…', rnHint: 'Changes the names on the desktop too.', rnFor: 'Rename {0}', rnDone: 'Renamed to {0}', e_not_admin: 'Only an admin can rename workspaces and tabs.',
+    rnTitle: 'Rename', rnWs: 'Workspace', rnTab: 'Tab', rnSave: 'Save', rnSaving: 'Saving…', rnHint: 'Changes the names on the desktop too.', rnFor: 'Rename {0}', spCollapse: 'Collapse {0}', spExpand: 'Expand {0}', spNeeds: '{0} needs you', rnDone: 'Renamed to {0}', e_not_admin: 'Only an admin can rename workspaces and tabs.',
     orderSaved: 'Map order saved', orderTip: 'Drag to reorder the map',
     dndHint: 'Drop on a card to place it beside it, on a tab to add it there, or:', dndNewTab: 'New tab in {0}', dndNewWs: 'New workspace', dndSwap: 'Swap', dndRight: 'Right', dndBelow: 'Below', dndInto: 'Add here', dndSwapped: '{0} swapped with {1}',
     namePh: 'e.g. invoices', loadingOut: 'Reading the conversation…', modelDefault: 'Default', modelDefaultHint: 'its usual model',
@@ -206,7 +206,7 @@ const T = {
     cleared: 'Nombre quitado', empty: '(aún sin salida)', sent: 'Enviado a {0}', keySent: '{0} enviado',
     armCtrlC: 'Toca ⌃C otra vez para detener {0}', addTag: '+ etiqueta', tagPrompt: 'etiqueta, etiqueta', removeTag: 'Quitar etiqueta {0}',
     newTitle: 'Iniciar un agente', name: 'Nombre', kind: 'Agente', folder: 'Carpeta', where: 'Dónde',
-    rnTitle: 'Renombrar', rnWs: 'Espacio de trabajo', rnTab: 'Pestaña', rnSave: 'Guardar', rnSaving: 'Guardando…', rnHint: 'También cambia los nombres en el escritorio.', rnFor: 'Renombrar {0}', rnDone: 'Renombrado a {0}', e_not_admin: 'Solo un administrador puede renombrar espacios y pestañas.',
+    rnTitle: 'Renombrar', rnWs: 'Espacio de trabajo', rnTab: 'Pestaña', rnSave: 'Guardar', rnSaving: 'Guardando…', rnHint: 'También cambia los nombres en el escritorio.', rnFor: 'Renombrar {0}', spCollapse: 'Contraer {0}', spExpand: 'Expandir {0}', spNeeds: '{0} te necesita', rnDone: 'Renombrado a {0}', e_not_admin: 'Solo un administrador puede renombrar espacios y pestañas.',
     orderSaved: 'Orden del mapa guardado', orderTip: 'Arrastra para reordenar el mapa',
     dndHint: 'Suéltalo sobre una tarjeta para ponerlo al lado, sobre una pestaña para añadirlo ahí, o:', dndNewTab: 'Pestaña nueva en {0}', dndNewWs: 'Espacio de trabajo nuevo', dndSwap: 'Intercambiar', dndRight: 'Derecha', dndBelow: 'Abajo', dndInto: 'Añadir aquí', dndSwapped: '{0} intercambiado con {1}',
     namePh: 'p. ej. facturas', loadingOut: 'Leyendo la conversación…', modelDefault: 'Predeterminado', modelDefaultHint: 'su modelo habitual',
@@ -312,6 +312,8 @@ let byPane = new Map();     // pane -> agent
 let tagSlots = {};
 let tagLib = [];              // every saved tag: { tag, n (agents using it), last }
 let access = { admin: true, folders: null, shell: { confirmed: false, unlockedUntil: 0, unlockMs: 900000 } };
+let collapsedTabs = new Set((() => { try { return JSON.parse(safeGet('orca-collapsed') || '[]'); } catch { return []; } })()); // map spaces folded to their header (this browser)
+function toggleCollapsed(id) { collapsedTabs.has(id) ? collapsedTabs.delete(id) : collapsedTabs.add(id); safeSet('orca-collapsed', JSON.stringify([...collapsedTabs])); renderMap(); fitMap(true); }
 let mapOrder = [], orderPending = false; // the order of the tab boxes on the map (tab ids)
 let chatCounts = { room: null, byPane: {} }; // team chat unread counts (chat.js)
 let links = [], handoffs = [], msgCounts = {}, talk = []; // agent links (by pane), open hand-offs, message counts
@@ -548,7 +550,7 @@ function makeTile(pane) {
 // Fit the whole map in the window: shrink the tile height cap until it fits (or hits a
 // tappable floor). Runs when the layout's shape or the window changes, not on every poll.
 // The per-tab --min-h floor wins over the cap, so a busy map scrolls instead of clipping.
-const TILE_MIN_H = 54, TILE_MIN_W = 96;
+const TILE_MIN_H = 88, TILE_MIN_W = 96;
 let fitKey = '';
 // A tab whose narrowest pane would be thinner than TILE_MIN_W in one grid column takes a full row.
 function widenNarrow() {
@@ -569,7 +571,7 @@ function fitMap(force) {
   fitKey = [...mapEl.children].map(n => n.className + (n.querySelector?.('.panes')?.childElementCount ?? '')).join('|') + innerWidth + 'x' + innerHeight;
   const top = mapEl.getBoundingClientRect().top + window.scrollY;
   const avail = innerHeight - top - (isPhone() ? 12 : 20);
-  let cap = isPhone() ? 130 : 124;
+  let cap = 150;
   mapEl.style.setProperty('--pane-max', cap + 'px');
   for (let i = 0; i < 6 && mapEl.offsetHeight > avail && cap > 56; i++) {
     const over = mapEl.offsetHeight - avail;
@@ -685,9 +687,10 @@ function renderMap() {
     if (!block) {
       block = document.createElement('section');
       block.className = 'tabblock';
-      block.innerHTML = '<h2 class="tabhead"><span class="tlabel"></span><button type="button" class="trename" hidden><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="tcount"></span></h2><div class="panes"></div>';
+      block.innerHTML = '<h2 class="tabhead"><button type="button" class="tcollapse" aria-expanded="true"><svg class="ic tchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tlabel"></span></button><span class="tmini"></span><button type="button" class="trename" hidden><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="tcount"></span></h2><div class="panes"></div>';
       const tabId = tab.id;
       block.querySelector('.trename').addEventListener('click', e => { e.stopPropagation(); openRename(tabId); });
+      block.querySelector('.tcollapse').addEventListener('click', e => { e.stopPropagation(); if (bdragJustEnded) return; toggleCollapsed(tabId); });
       blocks.set(tab.id, block);
     }
     block.dataset.tab = tab.id;
@@ -695,11 +698,38 @@ function renderMap() {
     block.classList.toggle('wide', tab.panes.length >= 3 && agentPanes.length > 0);
     block.classList.toggle('vacant', agentPanes.length === 0);
     block.querySelector('.tlabel').textContent = placeName(tab.id);
+    // Collapsed: only the header, with a small face per agent (red ring = needs you).
+    const folded = collapsedTabs.has(tab.id);
+    block.classList.toggle('collapsed', folded);
+    const cb = block.querySelector('.tcollapse');
+    cb.setAttribute('aria-expanded', String(!folded));
+    cb.title = t(folded ? 'spExpand' : 'spCollapse', placeName(tab.id)); cb.setAttribute('aria-label', cb.title);
+    const mini = block.querySelector('.tmini');
+    if (folded) {
+      const faces = agentPanes.map(p => byPane.get(p.pane)).filter(Boolean)
+        .sort((x, y) => ({ blocked: 0, working: 1, done: 2, idle: 3 }[x.status] ?? 4) - ({ blocked: 0, working: 1, done: 2, idle: 3 }[y.status] ?? 4));
+      const key = faces.map(a => a.pane + a.status + avatarLook(a) + (a.name || '')).join('|');
+      if (mini.dataset.key !== key) {
+        mini.dataset.key = key;
+        mini.replaceChildren(...faces.slice(0, 6).map(a => {
+          const f = document.createElement('button'); f.type = 'button'; f.className = 'tmface ' + a.status;
+          const shown = a.name || suggestName(a.title) || t('unnamed');
+          f.title = `${shown} · ${statusText(a.status)}`; f.setAttribute('aria-label', f.title);
+          const img = document.createElement('img'); img.alt = ''; img.width = 24; img.height = 24; img.src = avatarUrl(a, 64); img.onerror = () => { img.hidden = true; };
+          f.append(img);
+          f.addEventListener('click', e => { e.stopPropagation(); pick(a.pane); });
+          return f;
+        }));
+      }
+      const needs = faces.filter(a => a.status === 'blocked').length;
+      block.classList.toggle('needs', needs > 0);
+      block.querySelector('.tcount').title = needs ? t('spNeeds', needs) : t('agentsIn', agentPanes.length);
+    } else if (mini.childElementCount) { mini.replaceChildren(); mini.dataset.key = ''; block.classList.remove('needs'); }
     const rb = block.querySelector('.trename');
     rb.hidden = !access.admin;
     rb.title = t('rnFor', placeName(tab.id)); rb.setAttribute('aria-label', rb.title);
     block.querySelector('.tcount').textContent = agentPanes.length;
-    block.querySelector('.tcount').title = t('agentsIn', agentPanes.length);
+    if (!folded) block.querySelector('.tcount').title = t('agentsIn', agentPanes.length);
     const panesEl = block.querySelector('.panes');
     // Terminal cells are about twice as tall as wide; keep the tab's real proportions.
     panesEl.style.setProperty('--ar', (tab.area.width / (tab.area.height * 2.1)).toFixed(3));
@@ -3632,6 +3662,7 @@ function bScroll() {
   if (v) { scrollBy(0, Math.max(-12, Math.min(12, v))); bPaint(bTarget(bdrag.x, bdrag.y)); }
   requestAnimationFrame(bScroll);
 }
+let bdragJustEnded = false;
 function bEnd(drop) {
   if (!bdrag) return;
   clearTimeout(bdrag.timer);
@@ -3643,6 +3674,7 @@ function bEnd(drop) {
     d.block.classList.remove('bdragging');
     document.body.classList.remove('dnd-on');
     bdrag = null;
+    bdragJustEnded = true; setTimeout(() => { bdragJustEnded = false; }, 0); // the click after a drag is not a fold
     if (drop && tg) saveOrder(d.tab, tg.el.dataset.tab, tg.side);
     return;
   }
@@ -3667,7 +3699,7 @@ async function saveOrder(tab, target, side) {
 mapEl.addEventListener('pointerdown', e => {
   if (e.button !== 0 || bdrag || drag || !access.admin) return;
   const head = e.target.closest('.tabhead');
-  if (!head || e.target.closest('.trename')) return;
+  if (!head || e.target.closest('.trename, .tmface')) return;
   const block = head.closest('.tabblock[data-tab]');
   if (!block) return;
   const touch = e.pointerType !== 'mouse';
