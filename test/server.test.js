@@ -19,16 +19,17 @@ const BASE = `127.0.0.1:${PORT}`;
 let child;
 let serverLog = ''; // everything the server printed (its JSON log): secrets must never be in it
 
-function req(method, p, { host = BASE, origin, body } = {}) {
+function req(method, p, { host = BASE, origin, body, extra } = {}) {
   return new Promise((resolve, reject) => {
     const data = body === undefined ? null : JSON.stringify(body);
     const headers = { Host: host, 'Content-Type': 'application/json' };
     if (origin) headers.Origin = origin;
+    if (extra) Object.assign(headers, extra);
     if (data) headers['Content-Length'] = Buffer.byteLength(data);
     const r = http.request({ host: '127.0.0.1', port: PORT, method, path: p, headers }, res => {
       let buf = '';
       res.on('data', c => { buf += c; });
-      res.on('end', () => { let json = null; try { json = JSON.parse(buf); } catch { /* text */ } resolve({ status: res.statusCode, json, text: buf }); });
+      res.on('end', () => { let json = null; try { json = JSON.parse(buf); } catch { /* text */ } resolve({ status: res.statusCode, json, text: buf, headers: res.headers }); });
     });
     r.on('error', reject);
     if (data) r.write(data);
@@ -202,6 +203,23 @@ test("a Claude agent's model is switched from its card, only while it is free", 
   const agents = (await req('GET', '/api/agents')).json.agents;
   assert.equal(agents.find(a => a.pane === 'w1:p91').model, 'sonnet');
   assert.equal(agents.find(a => a.pane === 'w1:p92').model, null);
+});
+
+test('/api/agents: an unchanged list answers 304 to its ETag, a changed one 200 with a new tag', async () => {
+  let first, again;
+  await until(async () => {
+    first = await req('GET', '/api/agents');
+    again = await req('GET', '/api/agents', { extra: { 'If-None-Match': first.headers.etag } });
+    return again.status === 304;
+  });
+  assert.equal(first.status, 200);
+  assert.match(first.headers.etag, /^"[\w-]{22}"$/);
+  assert.equal(typeof first.json.now, 'number');
+  assert.equal(again.text, '');
+  assert.equal(again.headers.etag, first.headers.etag);
+  const stale = await req('GET', '/api/agents', { extra: { 'If-None-Match': '"not-this-one"' } });
+  assert.equal(stale.status, 200);
+  assert.ok(Array.isArray(stale.json.agents));
 });
 
 test('LLM keys: set writes llm.env 0600, the API and log never carry the value, unset, apply refuses while an agent works', async () => {

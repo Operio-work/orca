@@ -2428,3 +2428,50 @@ dialog label.kb-drop { text-transform: none; letter-spacing: 0; }
 .client-view .tile .tstat { margin-top: 0; justify-content: center; letter-spacing: 0.04em; }
 .client-view .tile .tile-avatar { position: static; order: -1; transform: none; margin: 0; width: clamp(28px, calc(100cqh - 52px), 96px); max-height: none; }
 .client-view .tile .face { padding-left: 7px; }
+
+/* Toasts sit at the top, centred (Sam, 2026-12-27): newest on top, slide down into place. */
+.toasts, .toasts[popover] {
+  top: calc(var(--space-3) + env(safe-area-inset-top)); bottom: auto; left: 50%; right: auto;
+  transform: translateX(-50%); align-items: stretch; width: min(420px, calc(100vw - 2 * var(--space-3)));
+}
+.toasts .toast { animation-name: toast-down; }
+@keyframes toast-down { from { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 599px) {
+  .toasts, .toasts[popover] { left: 50%; right: auto; bottom: auto; }
+}
+
+/* Ctrl+K palette: find an agent, a space or an action. */
+dialog.palette {
+  width: min(560px, calc(100vw - 2 * var(--space-3))); max-height: min(70vh, 560px);
+  margin: max(10vh, calc(var(--space-4) + env(safe-area-inset-top))) auto auto; padding: 0;
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface);
+  color: var(--text-primary); box-shadow: var(--shadow-lg); overflow: hidden;
+}
+dialog.palette[open] { display: flex; animation: pf-in 160ms var(--ease-out); }
+dialog.palette::backdrop { background: rgb(0 0 0 / .45); }
+@keyframes pf-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } }
+.pf-box { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.pf-field { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); color: var(--text-muted); }
+.pf-field .ic { width: 18px; height: 18px; flex: none; }
+.pf-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: 400 16px/1.4 var(--font-sans); }
+.pf-input::-webkit-search-cancel-button { display: none; }
+.pf-list { list-style: none; margin: 0; padding: var(--space-2); overflow-y: auto; overscroll-behavior: contain; flex: 1; min-height: 0; }
+.pf-group { padding: var(--space-2) var(--space-2) 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.pf-item { display: flex; align-items: center; gap: var(--space-3); padding: 8px var(--space-2); border-radius: calc(var(--radius-lg) - 6px); cursor: pointer; }
+.pf-item[aria-selected="true"] { background: var(--color-surface-2); box-shadow: inset 0 0 0 1px var(--color-border); }
+.pf-face { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--color-surface-2); object-fit: cover; box-shadow: 0 0 0 2px var(--color-surface); }
+.pf-item.blocked .pf-face { box-shadow: 0 0 0 2px var(--color-red); }
+.pf-item.working .pf-face { box-shadow: 0 0 0 2px var(--st-working, var(--color-orange)); }
+.pf-ico { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--color-surface-2); color: var(--text-muted); }
+.pf-ico .ic { width: 16px; height: 16px; }
+.pf-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pf-label { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-item.blocked .pf-sub { color: var(--color-red-ink, var(--color-red)); }
+.pf-kbd { flex: none; min-width: 22px; padding: 1px 6px; border: 1px solid var(--color-border); border-radius: 6px; font: 500 12px/18px var(--font-mono, monospace); text-align: center; color: var(--text-muted); }
+.pf-empty { padding: var(--space-4); text-align: center; color: var(--text-muted); font-size: 14px; }
+.pf-hint { margin: 0; padding: 8px var(--space-4); border-top: 1px solid var(--color-border); font-size: 12px; color: var(--text-muted); }
+@media (hover: none) { .pf-hint, .pf-kbd { display: none; } }
+.tabblock.pf-flash { animation: pf-flash 1.2s var(--ease-out); }
+@keyframes pf-flash { 0%, 40% { box-shadow: 0 0 0 3px var(--color-orange); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { dialog.palette[open], .tabblock.pf-flash, .toasts .toast { animation: none; } }
