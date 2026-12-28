@@ -606,8 +606,13 @@ test('automations: an n8n instance set up in Admin shows its tagged workflows as
     const list = await req('GET', '/api/automations');
     assert.equal(list.json.instances.length, 1);
     const ag = await req('GET', '/api/agents');
-    const cards = ag.json.automations.cards;
+    const cards = ag.json.automations.cards.filter(c => c.kind !== 'routine');
     assert.equal(cards.length, 3);
+    // Routines show in the same box, one card each.
+    const rts = ag.json.automations.cards.filter(c => c.kind === 'routine');
+    assert.ok(rts.length >= 1 && rts.every(c => c.id.startsWith('rt:') && c.instance === 'routines'));
+    assert.equal((await req('GET', '/api/automations/runs?card=' + encodeURIComponent(rts[0].id))).status, 200);
+    assert.equal((await post('/api/automations/seen', { card: rts[0].id, run: '20260101-000000-abcd' })).status, 404);
     assert.equal(cards.filter(c => c.status === 'blocked').length, 2);
     const failed = cards.find(c => c.reason === 'failed');
     const runs = await req('GET', '/api/automations/runs?card=' + encodeURIComponent(failed.id));
@@ -618,7 +623,7 @@ test('automations: an n8n instance set up in Admin shows its tagged workflows as
     const after = await req('GET', '/api/agents');
     assert.equal(after.json.automations.cards.find(c => c.id === failed.id).reason, 'failedSeen');
     assert.equal((await post('/api/automations/delete', { id: r.json.instance.id })).status, 200);
-    assert.equal((await req('GET', '/api/agents')).json.automations.cards.length, 0);
+    assert.equal((await req('GET', '/api/agents')).json.automations.cards.filter(c => c.kind !== 'routine').length, 0);
     const file = fs.readFileSync(path.join(CFG, 'automations.json'), 'utf8');
     assert.ok(!file.includes(n8n.key), 'a removed instance takes its key with it');
     assert.ok(!serverLog.includes(n8n.key), 'the key is never logged');

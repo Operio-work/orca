@@ -9,8 +9,10 @@ The installer pins one panel release and one herdr release together; `operio-orc
 - **n8n workflows on the board.** Admin → Automations connects an n8n instance (address, API key, tag). Every
   workflow with the tag (default `orca`) gets a card under the Map: running, waiting for you (a Wait or approval
   step), failed (with the failing step and its message), or off. Waiting and failed cards count in the tab title
-  and show in Ctrl+K. *Mark as seen* quiets a failure until the next one; admins get *Open in n8n*. Read only:
+  and show in Ctrl+K. *Mark as seen* quiets a failure until the next one; admins get *Open*. Turned-off ones show red. Read only:
   ORCA never runs or changes a workflow. The key stays in `automations.json` (mode 600) and is only sent to that n8n.
+- **Routines in the same box.** Every routine gets a card next to the n8n ones: running, draft ready to approve,
+  failed, last run OK, or turned off (red). *Open* takes you to Routines, where you approve or reject the draft.
 
 ## [0.12.2] - 2026-12-27
 

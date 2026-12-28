@@ -69,11 +69,11 @@
       .map(({ a }) => ({ kind: 'agent', a, label: shown(a), sub: `${statusText(a.status)} · ${placeName(a.tab)}`, run: () => { if (view === 'holo') window.OrcaHolo?.focus(a.pane); select(a.pane); } }));
     // Automations (n8n cards): with a query, or when one needs you.
     const au = (window.OrcaAutomations?.cards() || [])
-      .map(c => ({ c, s: score(q, c.name, [c.space, t('auTitle')]) }))
+      .map(c => ({ c, s: score(q, window.OrcaAutomations.nameOf(c), [c.space, t('auTitle'), t('auRoutines')]) }))
       .filter(x => x.s > 0 && (q || x.c.status === 'blocked'))
       .sort((x, y) => (y.s - x.s) || ((RANK[x.c.status] ?? 4) - (RANK[y.c.status] ?? 4)))
       .slice(0, q ? 6 : 4)
-      .map(({ c }) => ({ kind: 'agent', a: { avatar: 'ops', avatarSet: 'orbi', status: c.status }, label: c.name, sub: `${t('auSub', c.space)}`, run: () => window.OrcaAutomations.open(c.id) }));
+      .map(({ c }) => ({ kind: 'agent', a: { avatar: 'ops', avatarSet: 'orbi', status: c.status }, label: window.OrcaAutomations.nameOf(c), sub: window.OrcaAutomations.spaceText(c), run: () => window.OrcaAutomations.open(c.id) }));
     const sp = q ? tabs
       .filter(tb => agents.some(a => a.tab === tb.id) && score(q, placeName(tb.id), []) > 0)
       .slice(0, 5)

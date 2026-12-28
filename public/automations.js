@@ -13,10 +13,12 @@
   let first = true;
   let folded = safeGet('orca-auto-folded') === '1';
 
-  const REASON = { waiting: 'auWaiting', failed: 'auFailed', running: 'auRunning', ok: 'auOk', failedSeen: 'auFailedSeen', off: 'auOff', none: 'auNone' };
+  const REASON = { waiting: 'auWaiting', failed: 'auFailed', running: 'auRunning', ok: 'auOk', failedSeen: 'auFailedSeen', off: 'auOff', none: 'auNone', draft: 'auDraft' };
   const reasonText = c => t(REASON[c.reason] || 'auNone');
-  const runText = s => t('auRun_' + (['success', 'error', 'running', 'waiting', 'canceled', 'crashed', 'new'].includes(s) ? s : 'other'));
+  const runText = s => t('auRun_' + (['success', 'error', 'running', 'waiting', 'canceled', 'crashed', 'new', 'started', 'ready', 'approved', 'rejected', 'done', 'failed'].includes(s) ? s : 'other'));
   const face = c => ({ avatar: 'ops', avatarSet: 'orbi', status: c.status });
+  const nameOf = c => c.names?.[lang] || c.name;
+  const spaceText = c => (c.kind === 'routine' ? t('auRoutine') : t('auSub', c.space));
   const linksShown = () => !document.body.classList.contains('client-view');
 
   function update(d) {
@@ -35,11 +37,11 @@
     img.className = 'auto-face'; img.alt = ''; img.width = img.height = 48; img.loading = 'lazy';
     img.src = avatarUrl(face(c), 64);
     const txt = el('span', 'auto-txt');
-    txt.append(el('span', 'auto-name', c.name));
+    txt.append(el('span', 'auto-name', nameOf(c)));
     const sub = el('span', 'auto-sub', reasonText(c) + (c.last?.at ? ' · ' + t('jobAgo', ago(c.last.at)) : ''));
     txt.append(sub);
     b.append(img, txt);
-    b.title = `${c.name} · ${reasonText(c)}${c.stale ? ' · ' + t('auStale') : ''}`;
+    b.title = `${nameOf(c)} · ${reasonText(c)}${c.stale ? ' · ' + t('auStale') : ''}`;
     b.setAttribute('aria-label', b.title);
     b.addEventListener('click', () => open(c.id));
     return b;
@@ -73,7 +75,7 @@
       for (const inst of data.instances) {
         const cards = data.cards.filter(c => c.instance === inst.id);
         if (!cards.length) continue;
-        if (many) kids.push(el('h3', 'auto-group', inst.name));
+        if (many) kids.push(el('h3', 'auto-group', inst.kind === 'routines' ? t('auRoutines') : inst.name));
         const grid = el('div', 'auto-grid');
         grid.append(...cards.map(card));
         kids.push(grid);
@@ -97,11 +99,11 @@
     const c = data.cards.find(x => x.id === id);
     if (!c) return;
     if (!dlg) makeDialog();
-    const title = el('h2', null, c.name); title.id = 'auto-dlg-title';
+    const title = el('h2', null, nameOf(c)); title.id = 'auto-dlg-title';
     const img = document.createElement('img'); img.className = 'auto-face'; img.alt = ''; img.width = img.height = 56; img.src = avatarUrl(face(c), 128);
     const head = el('header', 'auto-dlg-head');
     const ht = el('div', 'auto-dlg-ht');
-    ht.append(title, el('p', `auto-dlg-sub ${c.status} r-${c.reason}`, `${t('auSub', c.space)} · ${reasonText(c)}`));
+    ht.append(title, el('p', `auto-dlg-sub ${c.status} r-${c.reason}`, `${spaceText(c)} · ${reasonText(c)}`));
     const x = el('button', 'icon-btn', '×'); x.type = 'button'; x.setAttribute('aria-label', t('close')); x.addEventListener('click', () => dlg.close());
     head.append(img, ht, x);
     const bodyEl = el('div', 'auto-dlg-body');
@@ -115,6 +117,7 @@
     catch (err) { bodyEl.replaceChildren(el('p', 'hint warn', t('auLoadFail') + ' ' + errText(err))); addFoot(foot, c, null); return; }
     const out = [];
     if (c.reason === 'waiting') out.push(el('p', 'auto-note', t('auWaitHint')));
+    if (c.reason === 'draft') out.push(el('p', 'auto-note', t('auDraftHint')));
     if (r.error && (c.reason === 'failed' || c.reason === 'failedSeen')) {
       const box = el('div', 'auto-error');
       box.append(el('strong', null, r.error.node ? t('auErrorAt', r.error.node) : t('auFailed')));
@@ -151,6 +154,11 @@
       });
       kids.push(seen);
     }
+    if (c.kind === 'routine' && window.OrcaRoutines) {
+      const o = el('button', 'btn' + (c.reason === 'draft' ? ' primary' : ''), t('auOpen')); o.type = 'button';
+      o.addEventListener('click', () => { dlg.close(); window.OrcaRoutines.open(); });
+      kids.push(o);
+    }
     if (c.url && linksShown()) {
       const a = el('a', 'btn', t('auOpen')); a.href = c.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       kids.push(a);
@@ -167,7 +175,7 @@
 
   document.addEventListener('operio-orca:lang', render);
   window.OrcaAutomations = {
-    update, render, open,
+    update, render, open, nameOf, spaceText,
     cards: () => data.cards,
     needs: () => data.cards.filter(c => c.status === 'blocked').length,
   };

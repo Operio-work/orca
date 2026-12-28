@@ -2724,6 +2724,13 @@ async function api(req, res, url) {
     return send(res, 200, { instances: automations.list(), demo: !!automations.demo });
   }
   if (req.method === 'GET' && pathname === '/api/automations/runs') {
+    const card = String(url.searchParams.get('card') || '');
+    if (card.startsWith('rt:')) {
+      const login = loginOf(req);
+      if (!(true)) throw new HttpError(403, 'forbidden');
+      refreshRuns();
+      return send(res, 200, { runs: routinesLib.boardRuns(card.slice(3), rstate), error: null });
+    }
     try { return send(res, 200, await automations.runs(url.searchParams.get('card'), { links: canManageLogins(loginOf(req)) })); }
     catch (e) { throw e.message === 'not_found' ? new HttpError(404, 'not_found') : new HttpError(502, 'automation_' + e.message); }
   }
@@ -2732,7 +2739,7 @@ async function api(req, res, url) {
     const liveSleeping = agents.filter(a => state.sleeping[a.pane]);
     const sleeping = liveSleeping.map(a => sleepingItem(a, state.sleeping[a.pane]));
     const withState = agents.map(a => { const avatar = avatarOf(a.terminal, state.instances[a.terminal]?.profile, a.name); return { ...a, avatar, avatarSet: avatarSetOf(avatar), state: state.sleeping[a.pane] ? 'sleeping' : 'active' }; });
-    const body = { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview }, automations: automations.view({ links: canManageLogins(loginOf(req)) }) };
+    const body = { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview }, automations: boardView(req) };
     // Most polls find nothing new: answer 304 to the tag the page already has (the clock is left out of the tag).
     const tag = '"' + crypto.createHash('sha1').update(JSON.stringify(body)).digest('base64url').slice(0, 22) + '"';
     if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-store', ...SECURITY_HEADERS }); return res.end(); }
@@ -3090,6 +3097,17 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true, instance: r, instances: automations.list() });
   }
   if (pathname === '/api/automations/seen') {
+    if (String(body.card || '').startsWith('rt:')) {
+      const login = loginOf(req);
+      if (!(true)) throw new HttpError(403, 'forbidden');
+      const id = String(body.card).slice(3), run = String(body.run || '');
+      const r = rstate.runs[run];
+      if (!routinesLib.ID_RE.test(id) || !routinesLib.RUN_RE.test(run) || !r || r.id !== id || r.state !== 'failed') throw new HttpError(404, 'not_found');
+      (rstate.routines[id] ||= {}).seen = run;
+      saveRstate();
+      jr(req, 'automation.seen', null, { card: body.card, run });
+      return send(res, 200, { ok: true, id: body.card, seen: run });
+    }
     try { const r = automations.seen(body.card, body.run); jr(req, 'automation.seen', null, { card: r.id, run: r.seen }); return send(res, 200, { ok: true, ...r }); }
     catch (e) { throw new HttpError(e.message === 'not_found' ? 404 : 400, 'automation_' + e.message); }
   }
@@ -3863,6 +3881,18 @@ const scheduler = new Scheduler({
   tickMs: CFG.ROUTINE_TICK_MS,
   log,
 });
+
+// The Map's Automations box: n8n cards plus one card per routine (for those who may see routines).
+function boardView(req) {
+  const login = loginOf(req);
+  const v = automations.view({ links: canManageLogins(login) });
+  if (!(true)) return v;
+  let cards = [];
+  try { refreshRuns(); cards = routinesLib.boardCards(loadRoutines().routines, rstate); }
+  catch (e) { log('routine.board_error', { detail: e.message }); }
+  if (!cards.length) return v;
+  return { instances: [...v.instances, { id: 'routines', name: 'Routines', kind: 'routines', ok: true, error: null }], cards: [...v.cards, ...cards] };
+}
 
 function runsView() {
   refreshRuns();

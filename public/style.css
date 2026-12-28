@@ -2553,3 +2553,7 @@ dialog.auto-dlg::backdrop { background: color-mix(in srgb, #000 40%, transparent
 .auto-card.r-off .auto-face { box-shadow: 0 0 0 2px var(--color-red); }
 .auto-card.r-off .auto-sub, .auto-dlg-sub.r-off { color: var(--color-red-ink); font-weight: 500; }
 .auto-card.r-off .auto-sub::before, .auto-dlg-sub.r-off::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--color-red); vertical-align: 1px; }
+.auto-run.done .auto-dot, .auto-run.approved .auto-dot { background: var(--color-green); }
+.auto-run.failed .auto-dot { background: var(--color-red); }
+.auto-run.started .auto-dot { background: var(--st-working); }
+.auto-run.ready .auto-dot { background: var(--color-info); }

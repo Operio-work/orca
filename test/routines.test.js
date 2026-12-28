@@ -143,3 +143,21 @@ test('tools: optional list of tool ids, Claude only', () => {
   assert.match(R.validate({ ...base, tools: ['../x'] }).errors.join(), /tools/);
   assert.match(R.validate({ ...base, agent: 'codex', tools: ['web-browser'] }).errors.join(), /claude/);
 });
+
+test("boardCards: newest run decides; draft and unseen failure need you; off is red", () => {
+  const rt = (id, enabled) => ({ id, name: { en: id.toUpperCase(), es: id }, enabled });
+  const state = { routines: { b: { seen: "20261228-100000-bbbb" } }, runs: {
+    "20261228-090000-aaaa": { id: "a", state: "done", at: 1 },
+    "20261228-100000-aaaa": { id: "a", state: "ready", at: 2 },
+    "20261228-100000-bbbb": { id: "b", state: "failed", at: 2 },
+    "20261228-100000-cccc": { id: "c", state: "failed", at: 2 },
+    "20261228-100000-dddd": { id: "d", state: "started", at: 2 },
+  } };
+  const cards = R.boardCards([rt("a", true), rt("b", true), rt("c", false), rt("d", true), rt("e", false), rt("f", true)], state);
+  const by = Object.fromEntries(cards.map(c => [c.id, [c.status, c.reason]]));
+  assert.deepEqual(by, { "rt:a": ["blocked", "draft"], "rt:b": ["idle", "failedSeen"], "rt:c": ["blocked", "failed"], "rt:d": ["working", "running"], "rt:e": ["idle", "off"], "rt:f": ["idle", "none"] });
+  assert.equal(cards[0].status, "blocked");
+  assert.deepEqual(cards.find(c => c.id === "rt:a").names, { en: "A", es: "a" });
+  assert.equal(R.boardRuns("a", state).map(r => r.status).join(), "ready,done");
+});
+
