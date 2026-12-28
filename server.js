@@ -44,6 +44,7 @@ const { createBrowser } = require('./lib/browser');
 const { createOllama } = require('./lib/ollama');
 const opencodeTranscript = require('./lib/opencode-transcript');
 const { createReaders } = require('./lib/readers');
+const { createAutomations, createDemoAutomations } = require('./lib/automations');
 const llm = require('./lib/llm');
 const identity = require('./lib/identity');
 const artifactsCli = require('./lib/artifacts-cli');
@@ -222,6 +223,13 @@ const avatars = createAvatars({ publicDir: PUBLIC, configDir: STATE_DIR });
 const accounts = createAccounts({ configDir: STATE_DIR, home: HOME, log });
 // MCP servers for saved agents (tools.js): catalogue + write-only secrets, admins only.
 const tools = createTools({ configDir: STATE_DIR, log });
+// n8n workflows as cards on the board (lib/automations.js). Read only; the API keys stay in its 0600 file.
+const automations = process.env.OPERIO_ORCA_DEMO === '1' && process.env.OPERIO_ORCA_DEMO_DIR
+  ? createDemoAutomations()
+  : createAutomations({ file: path.join(STATE_DIR, 'automations.json'), log });
+const AUTOMATIONS_MS = Math.max(1000, Number(process.env.OPERIO_ORCA_AUTOMATIONS_MS) || 30000);
+automations.poll();
+setInterval(() => { if (automations.count()) automations.poll(); }, AUTOMATIONS_MS).unref();
 const browser = createBrowser({ configDir: STATE_DIR, appDir: __dirname });
 // operio-orca browser on|off|test, run for the panel (admins). Output is plain text for the page.
 function browserCli(args, timeout) {
@@ -2618,9 +2626,9 @@ async function api(req, res, url) {
     // and logins/MCP tools are Operio's to set up.
     return send(res, 200, {
       edition: CFG.HOSTED ? 'hosted' : 'free', me: login || null,
-      sections: { people: false, agents: true, avatars: true, accounts: canManageLogins(login), tools: canManageLogins(login), skills: true, knowledge: true, templates: true, routines: true, keys: canManageLogins(login), activity: true, security: true, context: true },
+      sections: { people: false, agents: true, avatars: true, accounts: canManageLogins(login), tools: canManageLogins(login), skills: true, knowledge: true, templates: true, routines: true, keys: canManageLogins(login), automations: canManageLogins(login), activity: true, security: true, context: true },
       security: { pushDevices: state.subs.length, hosted: CFG.HOSTED },
-      counts: { tools: tools.list().length, profiles: profiles.list().length, accounts: accounts.list().filter(x => x.id !== 'default').length, skills: skills.list().length, docs: kb.list().length, routines: (() => { try { return loadRoutines().routines.length; } catch { return null; } })() },
+      counts: { tools: tools.list().length, profiles: profiles.list().length, accounts: accounts.list().filter(x => x.id !== 'default').length, skills: skills.list().length, docs: kb.list().length, routines: (() => { try { return loadRoutines().routines.length; } catch { return null; } })(), automations: automations.count() },
     });
   }
 
@@ -2710,12 +2718,21 @@ async function api(req, res, url) {
     });
   }
 
+  // Automations (n8n): the admin list (never the keys), and one card's last runs.
+  if (req.method === 'GET' && pathname === '/api/automations') {
+    if (!canManageLogins(loginOf(req))) throw new HttpError(403, 'forbidden');
+    return send(res, 200, { instances: automations.list(), demo: !!automations.demo });
+  }
+  if (req.method === 'GET' && pathname === '/api/automations/runs') {
+    try { return send(res, 200, await automations.runs(url.searchParams.get('card'), { links: canManageLogins(loginOf(req)) })); }
+    catch (e) { throw e.message === 'not_found' ? new HttpError(404, 'not_found') : new HttpError(502, 'automation_' + e.message); }
+  }
   if (req.method === 'GET' && pathname === '/api/agents') {
     const [agents, layout] = await Promise.all([listAgents(), workspaceLayout().catch(() => ({ tabs: [], workspaces: [] }))]);
     const liveSleeping = agents.filter(a => state.sleeping[a.pane]);
     const sleeping = liveSleeping.map(a => sleepingItem(a, state.sleeping[a.pane]));
     const withState = agents.map(a => { const avatar = avatarOf(a.terminal, state.instances[a.terminal]?.profile, a.name); return { ...a, avatar, avatarSet: avatarSetOf(avatar), state: state.sleeping[a.pane] ? 'sleeping' : 'active' }; });
-    const body = { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview } };
+    const body = { agents: withState, sleeping, tabs: layout.tabs, workspaces: layout.workspaces, mapOrder: state.mapOrder || [], tagColors: state.tagColors, tagLib: tagLibrary(agents), me: person(loginOf(req)), people: PEOPLE_LOGINS().map(person), ...linksView(agents), browserAsks: browserAsksFor(loginOf(req), agents), chat: chatView(loginOf(req), agents), access: accessView(loginOf(req)), journal: { toReview }, automations: automations.view({ links: canManageLogins(loginOf(req)) }) };
     // Most polls find nothing new: answer 304 to the tag the page already has (the clock is left out of the tag).
     const tag = '"' + crypto.createHash('sha1').update(JSON.stringify(body)).digest('base64url').slice(0, 22) + '"';
     if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-store', ...SECURITY_HEADERS }); return res.end(); }
@@ -3055,6 +3072,27 @@ async function api(req, res, url) {
   }
 
   // ── LLM keys (localhost + same origin like every write; the value is never logged or echoed)
+  if (pathname === '/api/automations' || pathname === '/api/automations/delete' || pathname === '/api/automations/test') {
+    if (!canManageLogins(loginOf(req))) throw new HttpError(403, 'forbidden');
+    if (automations.demo) throw new HttpError(403, 'demo');
+    let r;
+    try {
+      if (pathname === '/api/automations') {
+        r = automations.put(body);
+        jr(req, 'automation.save', null, { instance: r.id, name: r.name, key: !!body.key });
+        r = await automations.test(r.id); // check it at once, so the admin sees "connected" or why not
+      } else if (pathname === '/api/automations/delete') {
+        r = automations.remove(body.id);
+        jr(req, 'automation.remove', null, { instance: r.id, name: r.name });
+      } else r = await automations.test(body.id);
+    } catch (e) { throw new HttpError(e.message === 'not_found' ? 404 : 400, 'automation_' + e.message); }
+    log('automations.' + pathname.split('/').pop(), { instance: r.id });
+    return send(res, 200, { ok: true, instance: r, instances: automations.list() });
+  }
+  if (pathname === '/api/automations/seen') {
+    try { const r = automations.seen(body.card, body.run); jr(req, 'automation.seen', null, { card: r.id, run: r.seen }); return send(res, 200, { ok: true, ...r }); }
+    catch (e) { throw new HttpError(e.message === 'not_found' ? 404 : 400, 'automation_' + e.message); }
+  }
   if (pathname === '/api/llm/set' || pathname === '/api/llm/unset') {
     if (DEMO) throw new HttpError(403, 'demo');
     const name = String(body.name || '').trim();

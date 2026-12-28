@@ -14,10 +14,10 @@
   const GROUPS = [
     ['', ['overview']],
     ['admG_team', ['people', 'agents', 'avatars', 'accounts']],
-    ['admG_work', ['tools', 'skills', 'knowledge', 'templates', 'routines']],
+    ['admG_work', ['tools', 'skills', 'knowledge', 'templates', 'routines', 'automations']],
     ['admG_setup', ['keys', 'activity', 'security', 'context', 'shortcuts']],
   ];
-  const ICON = { overview: 'i-map', people: 'i-team', agents: 'i-team', avatars: 'i-team', accounts: 'i-link', tools: 'i-gear', skills: 'i-skill', knowledge: 'i-book', templates: 'i-tpl', routines: 'i-clock', keys: 'i-key', activity: 'i-journal', security: 'i-power', context: 'i-journal', shortcuts: 'i-kbd' };
+  const ICON = { overview: 'i-map', people: 'i-team', agents: 'i-team', avatars: 'i-team', accounts: 'i-link', tools: 'i-gear', skills: 'i-skill', knowledge: 'i-book', templates: 'i-tpl', routines: 'i-clock', automations: 'i-gear', keys: 'i-key', activity: 'i-journal', security: 'i-power', context: 'i-journal', shortcuts: 'i-kbd' };
   // These sections are the managers themselves (their dialog's content moves in here).
   const EMBED = {
     agents: () => window.OrcaAgents, accounts: () => window.OrcaAgents?.acc, skills: () => window.OrcaSkills,
@@ -25,7 +25,7 @@
   };
   let data = null, cur = null, draft = null, dirty = false, mounted = null;
   // Client view: logins, keys, MCP tools and context limits are Operio's job, not the business's.
-  const TECH = ['accounts', 'keys', 'tools', 'context'];
+  const TECH = ['accounts', 'keys', 'tools', 'context', 'automations'];
   const has = s => s === 'overview' || (s === 'shortcuts' && !!window.OrcaShortcuts)
     || (!!data?.sections[s] && !(TECH.includes(s) && document.body.classList.contains('client-view')));
 
@@ -305,6 +305,7 @@
   const VIEWS = {
     avatars: () => { const ph = [p('hint', '…')]; avatarsView().then(v => { if (cur === 'avatars') body.replaceChildren(el('h3', 'adm-h', t('adm_avatars')), ...v); }); return ph; },
     tools: () => { const ph = [p('hint', '…')]; toolsView().then(v => { if (cur === 'tools') body.replaceChildren(el('h3', 'adm-h', t('adm_tools')), ...v); }); return ph; },
+    automations: () => { const ph = [p('hint', '…')]; automationsView().then(v => { if (cur === 'automations') body.replaceChildren(el('h3', 'adm-h', t('adm_automations')), ...v); }); return ph; },
     people: peopleView,
     shortcuts: () => [p('hint', t('admShortcutsIntro')), window.OrcaShortcuts.list()],
     overview: overviewView,
@@ -349,12 +350,91 @@
     if (!runs.childElementCount) runs.append(el('li', 'hint', t('ctxNoRuns')));
     out.push(runs); return out;
   }
+
+  // ── Automations: n8n instances whose tagged workflows show as cards on the Map. Read only.
+  let autoEdit = null; // instance id being edited, 'new', or null
+  async function automationsView() {
+    let r;
+    try { r = await call('/api/automations'); } catch (err) { toast(errText(err), true); return []; }
+    const list = r.instances || [];
+    const out = [p('hint', t('auAdmIntro')), p('hint', t('auAdmKeyHelp'))];
+    const ul = el('ul', 'adm-people auto-adm-list');
+    for (const x of list) {
+      const li = el('li', 'auto-adm-row');
+      const info = el('div', 'auto-adm-info');
+      info.append(el('strong', null, x.name), el('code', 'auto-adm-url', x.url));
+      const st = x.ok === true ? t('auAdmOk', x.workflows ?? 0) : x.ok === false ? errText(new Error('automation_' + x.error)) : t('auAdmChecking');
+      info.append(el('span', 'adm-state ' + (x.ok === true ? 'ok' : x.ok === false ? 'warn' : ''), st));
+      info.append(el('span', 'hint', `${t('auAdmTag')}: ${x.tag || '—'} · ${t('auAdmKey')}: ${x.hint}`));
+      const acts = el('div', 'adm-actions');
+      const test = action(t('auAdmTest'), async () => {
+        test.disabled = true;
+        try { const j = await post('/api/automations/test', { id: x.id }); toast(j.instance.ok ? t('auAdmOk', j.instance.workflows ?? 0) : errText(new Error('automation_' + j.instance.error)), !j.instance.ok); show('automations', true); }
+        catch (err) { test.disabled = false; toast(errText(err), true); }
+      }, '');
+      const edit = action(t('auAdmEdit'), () => { autoEdit = x.id; show('automations', true); }, '');
+      let armed = false;
+      const rm = action(t('auAdmRemove'), async () => {
+        if (!armed) { armed = true; rm.textContent = t('auAdmRemoveSure'); setTimeout(() => { armed = false; rm.textContent = t('auAdmRemove'); }, 4000); return; }
+        rm.disabled = true;
+        try { await post('/api/automations/delete', { id: x.id }); toast(t('auAdmRemoved', x.name)); if (typeof refresh === 'function') refresh(); show('automations', true); }
+        catch (err) { rm.disabled = false; toast(errText(err), true); }
+      }, 'danger');
+      acts.append(test, edit, rm);
+      li.append(info, acts);
+      if (autoEdit === x.id) li.append(autoForm(x));
+      ul.append(li);
+    }
+    if (!list.length) ul.append(el('li', 'hint', t('auAdmNone')));
+    out.push(ul);
+    if (autoEdit === 'new' || !list.length) out.push(autoForm(null));
+    else if (!autoEdit) out.push(row(action(t('auAdmNew'), () => { autoEdit = 'new'; show('automations', true); })));
+    return out;
+  }
+  function autoForm(x) {
+    const f = el('form', 'auto-adm-form');
+    const field = (label, name, type, value, ph, help) => {
+      const w = el('label', 'ctx-field');
+      w.append(el('span', null, label));
+      const i = el('input'); i.name = name; i.type = type; i.value = value || ''; if (ph) i.placeholder = ph;
+      i.autocomplete = 'off'; i.spellcheck = false;
+      w.append(i);
+      if (help) w.append(el('span', 'hint', help));
+      return w;
+    };
+    const name = field(t('auAdmName'), 'name', 'text', x?.name, t('auAdmNamePh'));
+    const url = field(t('auAdmUrl'), 'url', 'url', x?.url, 'http://192.168.1.10:5678');
+    const key = field(t('auAdmKey'), 'key', 'password', '', '', x ? t('auAdmKeyKeep', x.hint) : null);
+    const tag = field(t('auAdmTag'), 'tag', 'text', x ? x.tag : 'orca', 'orca', t('auAdmTagHint'));
+    name.querySelector('input').required = true; name.querySelector('input').maxLength = 60;
+    url.querySelector('input').required = true;
+    if (!x) key.querySelector('input').required = true;
+    const save = el('button', 'btn primary', x ? t('auAdmSave') : t('auAdmAdd')); save.type = 'submit';
+    const acts = el('div', 'adm-actions');
+    if (x || autoEdit === 'new') acts.append(action(t('auAdmCancel'), () => { autoEdit = null; show('automations', true); }, ''));
+    acts.append(save);
+    f.append(name, url, key, tag, acts);
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      save.disabled = true;
+      try {
+        const j = await post('/api/automations', { id: x?.id, name: fd.get('name'), url: fd.get('url'), key: fd.get('key') || undefined, tag: fd.get('tag') });
+        autoEdit = null;
+        const i = j.instance;
+        toast(i.ok ? t('auAdmOk', i.workflows ?? 0) : t('auAdmSaved', i.name) + ' · ' + errText(new Error('automation_' + i.error)), !i.ok, 6000);
+        if (typeof refresh === 'function') refresh();
+        show('automations', true);
+      } catch (err) { save.disabled = false; toast(errText(err), true); }
+    });
+    return f;
+  }
   // Overview: one card per area with its count; a tap opens the section.
   function overviewView() {
     const c = data.counts || {};
     const cards = [
       ['agents', c.profiles], ['accounts', c.accounts], ['tools', c.tools], ['skills', c.skills],
-      ['knowledge', c.docs], ['templates', null], ['routines', c.routines], ['people', data.access?.people?.length],
+      ['knowledge', c.docs], ['templates', null], ['routines', c.routines], ['automations', c.automations], ['people', data.access?.people?.length],
     ].filter(([s]) => has(s));
     const grid = el('div', 'adm-cards');
     for (const [s, n] of cards) {

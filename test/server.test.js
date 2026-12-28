@@ -593,3 +593,35 @@ test('a routine that asks for the web browser starts Claude with it, its read an
   assert.ok(allow.includes('mcp__web-browser__browser_navigate') && allow.includes('mcp__web-browser__browser_click'));
   assert.ok(!allow.some(x => /evaluate|run_code|file_upload/.test(x)));
 });
+
+test('automations: an n8n instance set up in Admin shows its tagged workflows as cards', async () => {
+  const { startFakeN8n } = require('./fixtures/fake-n8n');
+  const n8n = await startFakeN8n({ key: 'n8n-secret-key-9876' });
+  try {
+    assert.equal((await post('/api/automations', { name: 'Ops', url: n8n.url, key: 'x' })).status, 400);
+    const r = await post('/api/automations', { name: 'Ops', url: n8n.url, key: n8n.key });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.instance.ok, true);
+    assert.equal(r.json.instance.hint, '****9876');
+    const list = await req('GET', '/api/automations');
+    assert.equal(list.json.instances.length, 1);
+    const ag = await req('GET', '/api/agents');
+    const cards = ag.json.automations.cards;
+    assert.equal(cards.length, 3);
+    assert.equal(cards.filter(c => c.status === 'blocked').length, 2);
+    const failed = cards.find(c => c.reason === 'failed');
+    const runs = await req('GET', '/api/automations/runs?card=' + encodeURIComponent(failed.id));
+    assert.equal(runs.status, 200);
+    assert.match(runs.json.error.message, /mail server/);
+    assert.equal((await req('GET', '/api/automations/runs?card=n8n:zzzzzz:x')).status, 404);
+    assert.equal((await post('/api/automations/seen', { card: failed.id })).status, 200);
+    const after = await req('GET', '/api/agents');
+    assert.equal(after.json.automations.cards.find(c => c.id === failed.id).reason, 'failedSeen');
+    assert.equal((await post('/api/automations/delete', { id: r.json.instance.id })).status, 200);
+    assert.equal((await req('GET', '/api/agents')).json.automations.cards.length, 0);
+    const file = fs.readFileSync(path.join(CFG, 'automations.json'), 'utf8');
+    assert.ok(!file.includes(n8n.key), 'a removed instance takes its key with it');
+    assert.ok(!serverLog.includes(n8n.key), 'the key is never logged');
+    assert.ok(!fs.readFileSync(path.join(CFG, 'journal', fs.readdirSync(path.join(CFG, 'journal')).find(f => f.endsWith('.jsonl')) || ''), 'utf8').includes(n8n.key));
+  } finally { await n8n.close(); }
+});

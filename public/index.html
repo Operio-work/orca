@@ -23,6 +23,7 @@
   <script src="/reader.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/palette.js" defer></script>
+  <script src="/automations.js" defer></script>
   <script src="/chat.js" defer></script>
   <script src="/cron.js" defer></script>
   <script src="/routines.js" defer></script>
@@ -128,6 +129,7 @@
     <div class="work">
       <svg id="link-lines" class="link-lines" aria-hidden="true"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="arrow-lead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="arrow-hand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><g></g></svg>
       <main id="map" class="map" aria-label="Workspace" aria-busy="true"><div class="tabblock sk-block wide"><span class="sk-head"></span><div class="sk-panes n3"><span class="sk-tile"><i></i><i></i></span><span class="sk-tile"><i></i><i></i></span><span class="sk-tile"><i></i><i></i></span></div></div><div class="tabblock sk-block"><span class="sk-head"></span><div class="sk-panes n1"><span class="sk-tile"><i></i><i></i></span></div></div><div class="tabblock sk-block"><span class="sk-head"></span><div class="sk-panes n2"><span class="sk-tile"><i></i><i></i></span><span class="sk-tile"><i></i><i></i></span></div></div><div class="tabblock sk-block"><span class="sk-head"></span><div class="sk-panes n1"><span class="sk-tile"><i></i><i></i></span></div></div><div class="tabblock sk-block"><span class="sk-head"></span><div class="sk-panes n2"><span class="sk-tile"><i></i><i></i></span><span class="sk-tile"><i></i><i></i></span></div></div><div class="tabblock sk-block"><span class="sk-head"></span><div class="sk-panes n1"><span class="sk-tile"><i></i><i></i></span></div></div></main>
+      <section id="map-automations" class="auto-zone" aria-live="polite" hidden></section>
       <section id="map-sleeping" class="sleep-zone map-sleep-zone" aria-live="polite" hidden></section>
       <section id="holo" class="office holo" aria-labelledby="holo-title" hidden>
         <h2 id="holo-title" class="sr-only" data-i18n="holoView">Holo table</h2>
