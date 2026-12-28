@@ -11,6 +11,26 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.13.0',
+    title: { en: 'Your automations, next to your agents', es: 'Tus automatizaciones, junto a tus agentes' },
+    items: [
+      {
+        title: { en: 'Workflows on the Map', es: 'Flujos en el Mapa' },
+        body: {
+          en: 'Connect your automation server once in Admin and every tagged workflow gets its own card under the Map: running, waiting for you, failed, last run OK or turned off. Open a card to see its last runs and, when one failed, the step and the reason. ORCA only reads; it never runs or changes a workflow.',
+          es: 'Conecta tu servidor de automatizaciones una vez en Administración y cada flujo etiquetado tiene su propia tarjeta bajo el Mapa: en curso, esperándote, falló, última ejecución bien o apagado. Abre una tarjeta para ver sus últimas ejecuciones y, si una falló, el paso y el motivo. ORCA solo lee; nunca ejecuta ni cambia un flujo.',
+        },
+      },
+      {
+        title: { en: 'Routines in the same place', es: 'Rutinas en el mismo lugar' },
+        body: {
+          en: 'Each routine has a card too. A draft waiting for your approval or a failed run counts as needing you, in the tab title and in Ctrl+K. Turned-off ones show in red, and Open takes you straight to Routines to approve or reject.',
+          es: 'Cada rutina también tiene su tarjeta. Un borrador que espera tu aprobación o una ejecución fallida cuenta como que te necesita, en el título de la pestaña y en Ctrl+K. Las apagadas se ven en rojo, y Abrir te lleva directo a Rutinas para aprobar o rechazar.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.12.2',
     title: { en: 'Find any agent in a keystroke', es: 'Encuentra cualquier agente con una tecla' },
     items: [

@@ -5,6 +5,8 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-28
+
 ### Added
 - **n8n workflows on the board.** Admin → Automations connects an n8n instance (address, API key, tag). Every
   workflow with the tag (default `orca`) gets a card under the Map: running, waiting for you (a Wait or approval
