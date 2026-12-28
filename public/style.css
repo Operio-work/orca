@@ -2549,3 +2549,7 @@ dialog.auto-dlg::backdrop { background: color-mix(in srgb, #000 40%, transparent
 .auto-adm-form .ctx-field { display: grid; gap: 4px; }
 .auto-adm-form input { min-height: 36px; margin: 0; width: 100%; }
 .auto-adm-info .adm-state { margin: 0; font: 500 var(--text-sm) var(--font-sans); }
+/* Turned-off workflow: red status (Sam 2026-12-28) */
+.auto-card.r-off .auto-face { box-shadow: 0 0 0 2px var(--color-red); }
+.auto-card.r-off .auto-sub, .auto-dlg-sub.r-off { color: var(--color-red-ink); font-weight: 500; }
+.auto-card.r-off .auto-sub::before, .auto-dlg-sub.r-off::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--color-red); vertical-align: 1px; }

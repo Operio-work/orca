@@ -28,7 +28,7 @@
   }
 
   function card(c) {
-    const b = el('button', `auto-card ${c.status}${c.stale ? ' stale' : ''}`);
+    const b = el('button', `auto-card ${c.status} r-${c.reason}${c.stale ? ' stale' : ''}`);
     b.type = 'button';
     b.dataset.card = c.id;
     const img = document.createElement('img');
@@ -101,7 +101,7 @@
     const img = document.createElement('img'); img.className = 'auto-face'; img.alt = ''; img.width = img.height = 56; img.src = avatarUrl(face(c), 128);
     const head = el('header', 'auto-dlg-head');
     const ht = el('div', 'auto-dlg-ht');
-    ht.append(title, el('p', 'auto-dlg-sub ' + c.status, `${t('auSub', c.space)} · ${reasonText(c)}`));
+    ht.append(title, el('p', `auto-dlg-sub ${c.status} r-${c.reason}`, `${t('auSub', c.space)} · ${reasonText(c)}`));
     const x = el('button', 'icon-btn', '×'); x.type = 'button'; x.setAttribute('aria-label', t('close')); x.addEventListener('click', () => dlg.close());
     head.append(img, ht, x);
     const bodyEl = el('div', 'auto-dlg-body');
