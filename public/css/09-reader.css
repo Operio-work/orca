@@ -1,0 +1,77 @@
+/* ── Reader from the transcript (Claude agents): markdown as written ── */
+.reader .rtext { display: grid; gap: 0.35em; }
+.reader .rsay > p + p, .reader .rsay > * + .rh { margin-top: 0.25em; }
+.reader code { font: 400 0.86em/1.4 var(--font-mono); padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--term-fg) 8%, transparent); }
+.reader code.rp { cursor: copy; }
+.reader b { font-weight: 600; }
+.reader hr { border: 0; border-top: 1px solid var(--term-line); margin: 0.3em 0; width: 100%; }
+.rcode { margin: 0; padding: 8px 10px; overflow-x: auto; white-space: pre; max-height: 50vh; border: 1px solid var(--term-line); border-radius: var(--radius); font: 400 0.75rem/1.5 var(--font-mono); color: var(--term-fg); background: color-mix(in srgb, var(--term-fg) 4%, var(--term-bg)); }
+.rtable { overflow-x: auto; max-width: 100%; border: 1px solid var(--term-line); border-radius: var(--radius); }
+.rtable table { border-collapse: collapse; font-size: 0.92em; min-width: 100%; }
+.rtable th, .rtable td { padding: 4px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--term-line); }
+.rtable tr:last-child td { border-bottom: 0; }
+.rtable th { font-weight: 600; white-space: nowrap; }
+.rquote { margin: 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--term-line); color: color-mix(in srgb, var(--term-fg) 80%, var(--term-dim)); display: grid; gap: 0.35em; }
+.rsteps { margin: 0; padding: 6px 10px 8px 2.2em; display: grid; gap: 2px; font: 400 0.75rem/1.5 var(--font-mono); color: var(--term-fg); max-height: 40vh; overflow: auto; }
+.rsteps b { color: var(--term-dim); font-weight: 600; }
+.rsteps .rerr, .rsteps .rerr b { color: var(--color-red-ink); }
+.rsteps .rerr::marker { content: "✕  "; color: var(--color-red-ink); }
+.rtool.has-err { border-color: color-mix(in srgb, var(--color-red-ink) 55%, var(--term-line)); }
+.rtool.has-err > summary { color: var(--color-red-ink); }
+/* Reader header: which agent, its model, how full its context is */
+.rdhead { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 2px 6px; font: 600 var(--text-xs)/1.2 var(--font-mono); color: var(--term-dim); }
+.rdhead[hidden] { display: none; }
+.rd-kind { padding: 2px 8px; border: 1px solid var(--term-line); border-radius: 999px; color: var(--term-fg); letter-spacing: .04em; }
+.rd-model { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400; }
+.rd-meter { margin-left: auto; display: flex; align-items: center; gap: 6px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rd-meter[hidden] { display: none; }
+.rd-bar { width: 64px; height: 4px; border-radius: 999px; background: var(--term-line); overflow: hidden; }
+.rd-bar i { display: block; height: 100%; width: var(--pct, 0%); border-radius: inherit; background: var(--color-green-ink); transition: width .5s var(--ease-out); }
+.rd-meter.warn .rd-bar i { background: var(--color-orange); }
+.rd-meter.high .rd-bar i { background: var(--color-red-ink); }
+.rd-meter.nobar .rd-bar { display: none; }
+/* "Thinking…" while the agent works and has said nothing new */
+.rthink { align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--term-dim); }
+.rthink i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .35; animation: rthink 1.2s infinite ease-in-out; }
+.rthink i:nth-child(2) { animation-delay: .2s; }
+.rthink i:nth-child(3) { animation-delay: .4s; }
+@keyframes rthink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rthink i { animation: none; opacity: .7; } }
+.rnote { margin: 10px 0; text-align: center; font: 600 var(--text-xs)/1.4 var(--font-mono); letter-spacing: .04em; color: var(--term-dim); border-top: 1px dashed currentColor; padding-top: 6px; }
+.rask { align-self: stretch; display: grid; gap: 0.4em; padding: 10px 12px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--color-orange) 50%, var(--term-line)); background: color-mix(in srgb, var(--color-orange) 8%, var(--term-bg)); }
+.rask ol { margin: 0; padding-left: 1.6em; display: grid; gap: 2px; }
+.rask-q { font-weight: 600; }
+.rask-hint { font-size: var(--text-xs); color: var(--term-dim); }
+
+/* ── Live terminal in the card (PIN): a real xterm of the agent's pane ── */
+.live-term { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 6px; background: var(--term-bg); border: 1px solid var(--term-line); border-radius: var(--radius); }
+.live-term[hidden] { display: none; }
+.live-term .xterm { width: max-content; }
+.live-term:focus-within { outline: 2px solid var(--color-orange); outline-offset: -2px; }
+.live-lock { flex: 1 1 auto; display: grid; place-content: center; justify-items: center; gap: var(--space-3); text-align: center; padding: var(--space-4); background: var(--term-bg); border: 1px solid var(--term-line); border-radius: var(--radius); color: var(--term-dim); font: 400 var(--text-sm)/1.5 var(--font-sans); }
+.live-lock[hidden] { display: none; }
+.term-lockbtn[hidden] { display: none; }
+
+/* Keys belong to the terminal: in Reader they stay folded unless the agent needs a key or you open them. */
+.dock:not(.mode-term):not(.keys-open) .keys { display: none; }
+
+/* ── One mode at a time. Reader: the conversation + answers/chips/reply box. Terminal: only the
+   terminal and its keys (you type into the terminal itself). ── */
+.sheet.mode-term .recap, .sheet.mode-term .jobs, .sheet.mode-term .title,
+.sheet.mode-term #answers, .sheet.mode-term #chips, .sheet.mode-term #prompt-form,
+.sheet.mode-term #sheet-needs, .sheet.mode-term #sheet-stop, .sheet.mode-term .answer-row { display: none !important; }
+.dock.mode-term { padding-top: 6px; }
+
+/* ── Compact header block: task title and the Reader/Terminal switch share one row ── */
+.sheet-sub { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: 6px var(--space-2) 6px var(--space-3); }
+.sheet-sub .title { flex: 1; min-width: 0; padding: 0; font-size: var(--text-sm); -webkit-line-clamp: 1; }
+.sheet-sub .term-bar { flex: none; padding: 0; margin-left: auto; }
+.recap { padding: 5px 10px; gap: 3px; cursor: pointer; }
+.recap p { font-size: var(--text-xs); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.recap.open p { -webkit-line-clamp: unset; display: block; }
+.r-next { padding-top: 3px; }
+.jobs summary { min-height: 28px; }
+.sheet > .term { margin-bottom: 0; }
+.dock { gap: 6px; }
+.reader { padding: var(--space-2) var(--space-3) var(--space-3); gap: var(--space-2); }
+@media (min-width: 960px) { .sheet-sub { padding: 6px var(--space-4) 6px var(--space-5, 20px); } .dock { padding-top: var(--space-2); } }

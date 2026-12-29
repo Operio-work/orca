@@ -1,0 +1,63 @@
+/* ORCA — Operio Unified Design Tokens v3.0 (tokens.css). Token names only;
+   app values below are derived from them. Signature: the workspace as a live map. */
+
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 600; font-display: swap; src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2'); }
+
+:root {
+  color-scheme: dark;
+  --st-idle: var(--color-green);
+  --st-working: var(--color-orange);
+  --st-blocked: var(--color-red);
+  --on-orange: #0A0A0A;
+  --on-red: #FFFFFF;
+  --tile-bg: var(--color-surface-3);
+  --tile-line: #2A2A2A;
+  /* Card terminal: follows the app theme unless its own toggle picks one (data-term) */
+  --term-bg: #0E0E10; --term-fg: #E6E6E9; --term-dim: #9A9AA3; --term-line: #26262B;
+  --term-sel: rgb(245 166 35 / 0.35); --term-bar: #3A3A40;
+  --grid-line: var(--color-border-dim);
+  --ring: 0 0 0 3px var(--glow-orange-sm);
+  --sheet-w: clamp(440px, 36vw, 560px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* AA-safe muted text (token tertiary is 3.3:1 on surfaces): derived from the two text tokens */
+  --text-muted: color-mix(in srgb, var(--text-secondary) 80%, var(--text-tertiary));}
+[data-theme="light"] {
+  color-scheme: light;
+  --tile-bg: var(--color-surface);
+  --tile-line: var(--color-border);
+  --term-bg: #FBFBFA; --term-fg: #1D1F23; --term-dim: #5E626B; --term-line: #DADADD;
+  --term-sel: rgb(245 166 35 / 0.32); --term-bar: #C4C4C9;}
+[data-term="dark"] { --term-bg: #0E0E10; --term-fg: #E6E6E9; --term-dim: #9A9AA3; --term-line: #26262B; --term-bar: #3A3A40; }
+[data-term="light"] { --term-bg: #FBFBFA; --term-fg: #1D1F23; --term-dim: #5E626B; --term-line: #DADADD; --term-bar: #C4C4C9; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  color: var(--text-primary);
+  background-color: var(--color-bg);
+  -webkit-tap-highlight-color: transparent;
+  caret-color: var(--color-orange);}
+body { isolation: isolate; }
+/* Circuit background (Operio tokens v3 motif): traces in --circuit-line, nodes in brand orange that slowly pulse. */
+body::before, body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-size: calc(var(--circuit-size) * 4); mask-size: calc(var(--circuit-size) * 4);}
+body::before { background: var(--circuit-line); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 100H50L70 80H110L130 100H160M20 0V30L40 50V66.5M20 160V133.5M140 0V40L120 60H93.5M140 160V140L125 125H113.5M60 160V140L80 120H96.5M60 0V11.5M103.5 20H126.5M0 60H6.5M160 60H153.5'/%3E%3Ccircle cx='40' cy='70' r='3.5'/%3E%3Ccircle cx='20' cy='130' r='3.5'/%3E%3Ccircle cx='90' cy='60' r='3.5'/%3E%3Ccircle cx='110' cy='125' r='3.5'/%3E%3Ccircle cx='100' cy='120' r='3.5'/%3E%3Ccircle cx='60' cy='15' r='3.5'/%3E%3Ccircle cx='100' cy='20' r='3.5'/%3E%3Ccircle cx='130' cy='20' r='3.5'/%3E%3Ccircle cx='10' cy='60' r='3.5'/%3E%3Ccircle cx='150' cy='60' r='3.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 100H50L70 80H110L130 100H160M20 0V30L40 50V66.5M20 160V133.5M140 0V40L120 60H93.5M140 160V140L125 125H113.5M60 160V140L80 120H96.5M60 0V11.5M103.5 20H126.5M0 60H6.5M160 60H153.5'/%3E%3Ccircle cx='40' cy='70' r='3.5'/%3E%3Ccircle cx='20' cy='130' r='3.5'/%3E%3Ccircle cx='90' cy='60' r='3.5'/%3E%3Ccircle cx='110' cy='125' r='3.5'/%3E%3Ccircle cx='100' cy='120' r='3.5'/%3E%3Ccircle cx='60' cy='15' r='3.5'/%3E%3Ccircle cx='100' cy='20' r='3.5'/%3E%3Ccircle cx='130' cy='20' r='3.5'/%3E%3Ccircle cx='10' cy='60' r='3.5'/%3E%3Ccircle cx='150' cy='60' r='3.5'/%3E%3C/svg%3E"); }
+body::after { background: var(--color-orange); opacity: .35; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Ccircle cx='40' cy='70' r='2'/%3E%3Ccircle cx='110' cy='125' r='2'/%3E%3Ccircle cx='130' cy='20' r='2'/%3E%3Ccircle cx='150' cy='60' r='2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Ccircle cx='40' cy='70' r='2'/%3E%3Ccircle cx='110' cy='125' r='2'/%3E%3Ccircle cx='130' cy='20' r='2'/%3E%3Ccircle cx='150' cy='60' r='2'/%3E%3C/svg%3E"); animation: circuit-pulse 6s var(--ease) infinite alternate; }
+@keyframes circuit-pulse { from { opacity: .12; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+::selection { background: var(--glow-orange); color: var(--text-primary); }
+* { scrollbar-width: thin; scrollbar-color: var(--text-dim) transparent; }
+:focus-visible { outline: none; box-shadow: var(--ring); }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+.shell { max-width: 1320px; margin: 0 auto; padding: 0 var(--space-4) env(safe-area-inset-bottom); }
