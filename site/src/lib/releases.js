@@ -11,6 +11,33 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.13.1',
+    title: { en: 'Routines you can scan at a glance', es: 'Rutinas que se entienden de un vistazo' },
+    items: [
+      {
+        title: { en: 'Drafts on top, one row per routine', es: 'Borradores arriba, una fila por rutina' },
+        body: {
+          en: 'Drafts waiting for your approval sit at the top with their text and Approve or Reject. Each routine is one short row with an on/off switch, its schedule in plain words and its last result; click it for everything else.',
+          es: 'Los borradores que esperan tu aprobación están arriba, con su texto y Aprobar o Rechazar. Cada rutina es una fila corta con un interruptor, su horario en palabras simples y su último resultado; haz clic para ver lo demás.',
+        },
+      },
+      {
+        title: { en: 'Old runs clean themselves up', es: 'Las ejecuciones viejas se limpian solas' },
+        body: {
+          en: 'Archive or delete a run, or clear all finished ones at once. Finished runs are archived after 30 days and removed after 180, and the log keeps six months.',
+          es: 'Archiva o borra una ejecución, o limpia todas las terminadas de una vez. Las terminadas se archivan a los 30 días y se borran a los 180, y el registro guarda seis meses.',
+        },
+      },
+      {
+        title: { en: 'A clearer menu', es: 'Un menú más claro' },
+        body: {
+          en: 'The menu is grouped into Go to, Display, Notifications and Admin, with switches and current values on the right. On a phone it opens as a sheet from the bottom.',
+          es: 'El menú se agrupa en Ir a, Pantalla, Avisos y Administración, con interruptores y valores actuales a la derecha. En el teléfono se abre como una hoja desde abajo.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.13.0',
     title: { en: 'Your automations, next to your agents', es: 'Tus automatizaciones, junto a tus agentes' },
     items: [

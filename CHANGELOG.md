@@ -5,7 +5,14 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-29
+
 ### Changed
+- **A clearer ⋯ menu.** Grouped into Go to, Display, Notifications and Admin, with the current value or an on/off
+  switch on the right of each row. Journal moved in from the header; a dot on ⋯ shows when days wait for review.
+  Arrow keys move through it; on phones it opens as a sheet from the bottom.
+- **Tidier styles.** `style.css` is split into ordered files in `public/css/`, without duplicate or dead rules. Nothing
+  looks different.
 - **Routines, easier to use.** Drafts waiting for you sit on top with their text and Approve / Reject. Each routine
   is one short row (on/off switch, schedule in words, next run, last result); click it for Run now, the schedule,
   its runs and, under Advanced, the agent, folder and prompt. Filter All / On / Off and search.
