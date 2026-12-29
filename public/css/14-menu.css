@@ -1,0 +1,45 @@
+/* ── ⋯ Menu (shadcn dropdown-menu pattern on Operio tokens): labelled groups, separators,
+   values and switches on the right. Desktop: a dropdown under the button. Phone: a sheet
+   from the bottom with large rows. ── */
+.mm { min-width: 268px; padding: 4px; gap: 0; }
+.mm-group { display: grid; gap: 2px; padding: 4px 0; }
+.mm-group + .mm-group { border-top: 1px solid var(--color-border); }
+.mm-group:not(:has(> :is(button, a):not([hidden]))) { display: none; }
+.mm-label { padding: 6px 10px 2px; font: 600 var(--text-xs) var(--font-sans); color: var(--text-muted); letter-spacing: 0.02em; }
+.mm :is(button, .mm-item) { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border: 0; border-radius: calc(var(--radius) - 2px); background: none; color: var(--text-secondary); font: 400 var(--text-sm) var(--font-sans); text-align: left; text-decoration: none; cursor: pointer; }
+.mm :is(button, .mm-item)[hidden] { display: none; }
+.mm :is(button, .mm-item) > span { flex: none; }
+.mm :is(button, .mm-item) > span:first-of-type { flex: 1; min-width: 0; }
+.mm .ic { width: 16px; height: 16px; flex: none; color: var(--text-muted); }
+.mm :is(button, .mm-item):focus-visible { outline: 2px solid var(--color-orange); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .mm :is(button, .mm-item):hover { background: var(--color-surface-2); color: var(--text-primary); } .mm :is(button, .mm-item):hover .ic { color: var(--text-primary); } }
+.mm button[aria-pressed="true"] { background: none; box-shadow: none; color: var(--text-secondary); }
+.mm-val, .mm .mm-code { font: 500 var(--text-xs) var(--font-sans); color: var(--text-muted); }
+.mm .mm-code { font-family: var(--font-mono); border: 1px solid var(--color-border); border-radius: 4px; padding: 1px 5px; }
+.mm .mm-ext { width: 13px; height: 13px; opacity: .7; }
+.mm-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-orange); color: var(--on-orange, #111); font: 600 var(--text-xs)/20px var(--font-sans); text-align: center; }
+.mm-badge[hidden], .mm-dot[hidden] { display: none; }
+.mm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-orange); }
+/* Switch: off grey, on green (state comes from aria-pressed on the item) */
+.mm-switch { position: relative; flex: none; width: 32px; height: 18px; border-radius: 999px; background: var(--color-surface-3); box-shadow: inset 0 0 0 1px var(--color-border); transition: background var(--dur-fast, .15s); }
+.mm-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-muted); transition: transform var(--dur-fast, .15s) var(--ease-out, ease-out), background var(--dur-fast, .15s); }
+.mm [aria-pressed="true"] .mm-switch { background: var(--color-green); box-shadow: none; }
+.mm [aria-pressed="true"] .mm-switch::after { transform: translateX(14px); background: #fff; }
+/* Plan usage: two small bars on the right of its row */
+.mm-usage .um-mini { display: grid; gap: 3px; flex: none; }
+.mm-usage .um-row { grid-template-columns: 1.6em 40px 3em; font-size: 10px; }
+.mm-usage .um-lbl, .mm-usage .um-pct { display: block; }
+.mm-usage.stale .um-pct { color: var(--text-dim); }
+/* The ⋯ button shows a dot when something inside waits for you */
+.mm-btn { position: relative; }
+.mm-btn-dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-orange); box-shadow: 0 0 0 2px var(--color-bg); }
+.mm-btn-dot[hidden] { display: none; }
+/* Phone: a bottom sheet over a dimmed page */
+@media (max-width: 599px) {
+  .mm { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; min-width: 0; max-height: 85dvh; overflow: auto; padding: 6px 8px calc(10px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45); animation: mm-up .22s var(--ease-out, ease-out); }
+  .mm::before { content: ''; display: block; width: 36px; height: 4px; margin: 4px auto 6px; border-radius: 2px; background: var(--color-border); }
+  .mm :is(button, .mm-item) { min-height: 48px; font-size: var(--text-md, 1rem); }
+  .mm .ic { width: 18px; height: 18px; }
+}
+@keyframes mm-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mm, .mm-switch, .mm-switch::after { animation: none; transition: none; } }
