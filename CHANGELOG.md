@@ -5,6 +5,17 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+### Changed
+- **Routines, easier to use.** Drafts waiting for you sit on top with their text and Approve / Reject. Each routine
+  is one short row (on/off switch, schedule in words, next run, last result); click it for Run now, the schedule,
+  its runs and, under Advanced, the agent, folder and prompt. Filter All / On / Off and search.
+
+### Added
+- **Clean-up for routine runs.** Archive or delete a finished run (and its file), archive all finished runs at once,
+  and delete a routine (its folder moves to `routines-archive`). Every hour, finished runs older than 30 days are
+  archived and archived ones older than 180 days removed; the run log moves past months into
+  `logs/routines-YYYY-MM.jsonl` and keeps 6 months.
+
 ## [0.13.0] - 2026-12-28
 
 ### Added

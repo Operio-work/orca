@@ -3876,7 +3876,7 @@ async function fireRoutine(r, trigger) {
 }
 
 const scheduler = new Scheduler({
-  list: () => loadRoutines().routines,
+  list: () => { housekeep(); return loadRoutines().routines; },
   fire: fireRoutine,
   tickMs: CFG.ROUTINE_TICK_MS,
   log,
@@ -3894,10 +3894,37 @@ function boardView(req) {
   return { instances: [...v.instances, { id: 'routines', name: 'Routines', kind: 'routines', ok: true, error: null }], cards: [...v.cards, ...cards] };
 }
 
+// Newest run of a routine, archived ones included (for the dot on its row).
+function lastRunOf(id) {
+  let best = null;
+  for (const r of Object.values(rstate.runs)) if (r.id === id && (!best || r.at > best.at)) best = r;
+  return best ? { state: best.state, at: best.at } : null;
+}
+// Output files live in the drafts and reports folders; never remove anything outside them.
+function removeRunOutput(out) {
+  if (typeof out !== 'string') return;
+  const p = path.resolve(out);
+  if ([CFG.DRAFTS_DIR, CFG.REPORTS_DIR].some(d => p.startsWith(path.resolve(d) + path.sep))) fs.rmSync(p, { force: true });
+}
+// Once an hour: archive finished runs older than 30 days, forget archived ones older than
+// 180 (and their files), and move past months of the log into monthly files (6 months kept).
+var lastSweep = 0; // var: the scheduler may tick before this line runs
+function housekeep(now = Date.now()) {
+  if (now - lastSweep < 36e5) return;
+  lastSweep = now;
+  try {
+    const { archived, removed } = routinesLib.sweep(rstate, now);
+    for (const x of removed) removeRunOutput(x.out);
+    if (archived || removed.length) { saveRstate(); runLog({ state: 'swept', archived, removed: removed.length }); }
+    const lg = routinesLib.rotateLogs(CFG.LOGS_DIR, now);
+    if (lg.rotated.length || lg.deleted.length) log('routine.logs', lg);
+  } catch (e) { log('routine.sweep_error', { detail: e.message }); }
+}
+
 function runsView() {
   refreshRuns();
-  return Object.entries(rstate.runs).sort((a, b) => b[1].at - a[1].at).slice(0, 50)
-    .map(([run, r]) => ({ run, id: r.id, approval: r.approval, state: r.state, at: r.at, trigger: r.trigger, pane: r.pane || null, output: shortHome(r.out), decidedAt: r.decidedAt || null }));
+  return Object.entries(rstate.runs).filter(([, r]) => !r.archivedAt).sort((a, b) => b[1].at - a[1].at).slice(0, 50)
+    .map(([run, r]) => ({ run, id: r.id, approval: r.approval, state: r.state, at: r.at, trigger: r.trigger, pane: r.pane || null, output: shortHome(r.out), decidedAt: r.decidedAt || null, clearable: routinesLib.isFinished(r) }));
 }
 
 async function routinesApi(req, res, pathname) {
@@ -3905,11 +3932,23 @@ async function routinesApi(req, res, pathname) {
     const { routines, invalid } = loadRoutines();
     const list = routines.map(r => {
       const at = scheduler.nextFor(r);
-      return { id: r.id, name: r.name, problem: r.problem, schedule: r.schedule, packSchedule: r.packSchedule, approval: r.approval, agent: r.agent, cwd: r.cwd, enabled: r.enabled, prompt: r.prompt, nextAt: at ? at.getTime() : null };
+      return { id: r.id, name: r.name, problem: r.problem, schedule: r.schedule, packSchedule: r.packSchedule, approval: r.approval, agent: r.agent, cwd: r.cwd, enabled: r.enabled, prompt: r.prompt, nextAt: at ? at.getTime() : null, own: true, last: lastRunOf(r.id) };
     });
-    return send(res, 200, { routines: list, invalid, runs: runsView(), dir: shortHome(CFG.ROUTINES_DIR), now: Date.now() });
+    const archived = Object.values(rstate.runs).filter(r => r.archivedAt).length;
+    const finished = Object.values(rstate.runs).filter(r => !r.archivedAt && routinesLib.isFinished(r)).length;
+    const R = routinesLib.RETENTION;
+    return send(res, 200, { routines: list, invalid, runs: runsView(), archived, finished, retention: { archiveDays: R.archiveAfter / 864e5, deleteDays: R.deleteAfter / 864e5, logMonths: R.keepMonths }, dir: shortHome(CFG.ROUTINES_DIR), now: Date.now() });
   }
-  const dm = pathname.match(/^\/api\/routines\/runs\/([^/]+)(\/decide)?$/);
+  // Clean-up: archive every finished run (or one routine's).
+  if (pathname === '/api/routines/clean') {
+    if (req.method !== 'POST') throw new HttpError(405, 'method');
+    const body = await readBody(req);
+    const n = routinesLib.archiveFinished(rstate, Date.now(), body.id ? String(body.id) : null);
+    saveRstate();
+    runLog({ state: 'runs_archived', count: n, routine: body.id || null });
+    return send(res, 200, { ok: true, archived: n });
+  }
+  const dm = pathname.match(/^\/api\/routines\/runs\/([^/]+)(\/(?:decide|archive|delete))?$/);
   if (dm) {
     const run = decodeURIComponent(dm[1]);
     if (!routinesLib.RUN_RE.test(run) || !rstate.runs[run]) throw new HttpError(404, 'not_found');
@@ -3920,7 +3959,22 @@ async function routinesApi(req, res, pathname) {
       try { text = fs.readFileSync(r.out, 'utf8').slice(0, 200 * 1024); } catch { /* not written yet */ }
       return send(res, 200, { run, id: r.id, state: r.state, approval: r.approval, output: shortHome(r.out), text });
     }
-    if (req.method === 'POST' && dm[2]) {
+    if (req.method === 'POST' && (dm[2] === '/archive' || dm[2] === '/delete')) {
+      await readBody(req);
+      if (!routinesLib.isFinished(r)) throw new HttpError(409, 'run_not_finished');
+      if (dm[2] === '/archive') {
+        routinesLib.archiveRun(rstate, run);
+        saveRstate();
+        runLog({ run, routine: r.id, state: 'archived' });
+        return send(res, 200, { ok: true });
+      }
+      removeRunOutput(r.out);
+      delete rstate.runs[run];
+      saveRstate();
+      runLog({ run, routine: r.id, state: 'deleted' });
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && dm[2] === '/decide') {
       const body = await readBody(req);
       if (!['approve', 'reject'].includes(body.action)) throw new HttpError(400, 'bad_request');
       if (r.approval !== 'draft' || r.state !== 'ready') throw new HttpError(409, 'not_ready');
@@ -3932,13 +3986,28 @@ async function routinesApi(req, res, pathname) {
     }
     throw new HttpError(405, 'method');
   }
-  const m = pathname.match(/^\/api\/routines\/([^/]+)\/(enable|schedule|run)$/);
+  const m = pathname.match(/^\/api\/routines\/([^/]+)\/(enable|schedule|run|delete)$/);
   if (!m || req.method !== 'POST') throw new HttpError(404, 'not_found');
   const id = decodeURIComponent(m[1]);
   if (!routinesLib.ID_RE.test(id)) throw new HttpError(400, 'bad_request');
   const r = loadRoutines().routines.find(x => x.id === id);
   if (!r) throw new HttpError(404, 'not_found');
   const body = await readBody(req);
+  if (m[2] === 'delete') {
+    // The folder moves to routines-archive next to the routines folder (restore by moving it back).
+    const dir = path.join(CFG.ROUTINES_DIR, id);
+    if (!fs.existsSync(path.join(dir, 'routine.json'))) throw new HttpError(404, 'not_found');
+    const arch = path.join(path.dirname(CFG.ROUTINES_DIR), 'routines-archive');
+    fs.mkdirSync(arch, { recursive: true, mode: 0o700 });
+    const to = path.join(arch, `${id}-${routinesLib.newRunId()}`);
+    fs.renameSync(dir, to);
+    delete rstate.routines[id];
+    routinesLib.archiveFinished(rstate, Date.now(), id);
+    saveRstate();
+    log('routine.delete', { id });
+    runLog({ routine: id, state: 'routine_archived', to: shortHome(to) });
+    return send(res, 200, { ok: true, archivedTo: shortHome(to) });
+  }
   const cur = rstate.routines[id] ||= {};
   if (m[2] === 'enable') {
     cur.enabled = body.enabled === true;
@@ -4015,4 +4084,5 @@ server.listen(PORT, HOST, () => {
   log('listen', { host: HOST, port: PORT, demo: DEMO || undefined, herdr: HERDR, allowedHosts: [...ALLOWED_HOSTS.names, ...ALLOWED_HOSTS.pinned], pushDevices: state.subs.length });
   reconcileSleeping().catch(e => log('agent.sleep_reconcile_error', { code: e.code || 'internal' }));
   scheduler.start();
+  setTimeout(() => housekeep(), 5000).unref(); // first clean-up soon after start, then hourly
 });

@@ -161,3 +161,39 @@ test("boardCards: newest run decides; draft and unseen failure need you; off is 
   assert.equal(R.boardRuns("a", state).map(r => r.status).join(), "ready,done");
 });
 
+test('clean-up: archive finished runs, sweep old ones, never touch drafts or running', () => {
+  const DAY = 864e5, now = Date.UTC(2026, 11, 29);
+  const state = { routines: {}, runs: {
+    a: { id: 'x', state: 'done', at: now - 40 * DAY },
+    b: { id: 'x', state: 'ready', at: now - 40 * DAY },
+    c: { id: 'x', state: 'started', at: now - 2 * DAY },
+    d: { id: 'x', state: 'started', at: now - 1000 },
+    e: { id: 'y', state: 'failed', at: now - 200 * DAY, archivedAt: now - 100 * DAY, out: '/tmp/e.md' },
+    f: { id: 'y', state: 'approved', at: now - DAY },
+  } };
+  assert.equal(R.isFinished(state.runs.c, now), true, 'stuck over a day');
+  assert.equal(R.isFinished(state.runs.d, now), false);
+  assert.throws(() => R.archiveRun(state, 'b', now), /not_finished/);
+  const s = R.sweep(state, now);
+  assert.equal(s.archived, 1);
+  assert.deepEqual(s.removed, [{ run: 'e', out: '/tmp/e.md' }]);
+  assert.ok(state.runs.a.archivedAt && !state.runs.b.archivedAt && !state.runs.f.archivedAt);
+  assert.equal(R.archiveFinished(state, now, 'y'), 1);
+  assert.equal(R.archiveFinished(state, now), 1, 'c (stuck) is the only one left');
+  const cards = R.boardCards([{ id: 'y', name: { en: 'Y', es: 'Y' }, enabled: true }], state);
+  assert.equal(cards[0].reason, 'none', 'archived runs leave the board');
+});
+
+test('clean-up: the log moves to a monthly file and old months go', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtlog-'));
+  fs.writeFileSync(path.join(dir, 'routines.jsonl'), JSON.stringify({ ts: '2026-11-19T10:00:00Z', a: 1 }) + '\n' + JSON.stringify({ ts: '2026-12-01T10:00:00Z' }) + '\n');
+  fs.writeFileSync(path.join(dir, 'routines-2026-05.jsonl'), '{}\n');
+  fs.writeFileSync(path.join(dir, 'routines-2026-07.jsonl'), '{}\n');
+  const r = R.rotateLogs(dir, Date.UTC(2026, 11, 29));
+  assert.deepEqual(r.rotated, ['routines-2026-11.jsonl']);
+  assert.deepEqual(r.deleted, ['routines-2026-05.jsonl']);
+  assert.equal(fs.readFileSync(path.join(dir, 'routines-2026-11.jsonl'), 'utf8').split('\n').filter(Boolean).length, 1);
+  assert.equal(fs.readFileSync(path.join(dir, 'routines.jsonl'), 'utf8').split('\n').filter(Boolean).length, 1, 'this month stays');
+  assert.deepEqual(R.rotateLogs(dir, Date.UTC(2026, 11, 29)), { rotated: [], deleted: [] }, 'nothing twice');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
