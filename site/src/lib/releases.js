@@ -11,6 +11,33 @@
 /** @type {Release[]} */
 export const RELEASES = [
   {
+    version: '0.13.2',
+    title: { en: 'Everything about an agent, beside its work', es: 'Todo sobre un agente, junto a su trabajo' },
+    items: [
+      {
+        title: { en: 'A side panel on the agent page', es: 'Un panel lateral en la página del agente' },
+        body: {
+          en: 'Team, History and Settings sit in a column next to the conversation (and the agent chat, where chat is on), so you never lose sight of what the agent is doing. Settings is one clear row per setting.',
+          es: 'Equipo, Historial y Ajustes están en una columna junto a la conversación (y el chat del agente, donde el chat está activo), así nunca pierdes de vista lo que hace el agente. Ajustes es una fila clara por ajuste.',
+        },
+      },
+      {
+        title: { en: 'Bigger text when you need it', es: 'Texto más grande cuando lo necesitas' },
+        body: {
+          en: 'A− and A+ change the size of the conversation text, and your browser remembers it.',
+          es: 'A− y A+ cambian el tamaño del texto de la conversación, y tu navegador lo recuerda.',
+        },
+      },
+      {
+        title: { en: 'Simple view and bigger avatars', es: 'Vista simple y avatares más grandes' },
+        body: {
+          en: 'Client view is now Simple view and hides the desktop controls. Avatars are larger on the map, the agent page and automations.',
+          es: 'La vista de cliente ahora es Vista simple y oculta los controles de escritorio. Los avatares son más grandes en el mapa, la página del agente y las automatizaciones.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.13.1',
     title: { en: 'Routines you can scan at a glance', es: 'Rutinas que se entienden de un vistazo' },
     items: [
