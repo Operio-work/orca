@@ -2,6 +2,8 @@
 .work { padding: var(--space-4) 0 var(--space-6); }
 body.sheet-open { overflow: hidden; } /* phone: the agent page owns the screen */
 .map { --pane-max: 150px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-content: start; align-items: start; grid-auto-flow: row dense; }
+/* Phone: one column, so every agent card is full width and readable */
+@media (max-width: 599px) { .map { grid-template-columns: minmax(0, 1fr); } }
 
 .tabblock {
   min-width: 0; padding: 6px; background: color-mix(in srgb, var(--color-surface) 92%, transparent);

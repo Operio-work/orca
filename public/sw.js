@@ -1,6 +1,6 @@
 // ORCA service worker: caches the app shell, shows phone alerts and
 // opens the right agent when one is tapped. /api/* is always live, never cached.
-const CACHE = 'operio-orca-shell-v35';
+const CACHE = 'operio-orca-shell-v36';
 const SHELL = ['/', '/index.html', '/tokens.css', '/css/01-base.css', '/css/02-header.css', '/css/03-map.css', '/css/04-agent.css', '/css/05-views.css', '/css/06-overlays.css', '/css/07-controls.css', '/css/08-chat-library.css', '/css/09-reader.css', '/css/10-admin.css', '/css/12-map-extras.css', '/css/13-automations-routines.css', '/css/14-menu.css', '/css/15-agent-side.css', '/theme-boot.js', '/lang-boot.js', '/sound.js', '/app.js', '/palette.js', '/automations.js', '/chat.js', '/templates.js', '/skills.js', '/agents.js', '/browser-asks.js', '/admin.js', '/kb.js', '/reader.js', '/jtext.js', '/journal.html', '/journal.css', '/journal.js', '/cron.js', '/routines.js', '/demo.js', '/manifest.webmanifest',
   '/fonts/inter-latin-400-normal.woff2', '/fonts/inter-latin-600-normal.woff2',
   '/fonts/jetbrains-mono-latin-400-normal.woff2', '/fonts/jetbrains-mono-latin-600-normal.woff2',

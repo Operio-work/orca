@@ -5,6 +5,9 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+### Changed
+- **Phone map:** one agent card per row under 600px wide, so names and avatars read in full.
+
 ## [0.13.2] - 2026-12-31
 
 ### Changed
