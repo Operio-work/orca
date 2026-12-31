@@ -34,7 +34,7 @@
     b.type = 'button';
     b.dataset.card = c.id;
     const img = document.createElement('img');
-    img.className = 'auto-face'; img.alt = ''; img.width = img.height = 48; img.loading = 'lazy';
+    img.className = 'auto-face'; img.alt = ''; img.width = img.height = 60; img.loading = 'lazy';
     img.src = avatarUrl(face(c), 64);
     const txt = el('span', 'auto-txt');
     txt.append(el('span', 'auto-name', nameOf(c)));

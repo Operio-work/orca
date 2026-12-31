@@ -5,6 +5,14 @@ The installer pins one panel release and one herdr release together; `operio-orc
 
 ## [Unreleased]
 
+### Changed
+- **Agent page side panel.** Chat, Team, History and Settings sit in a column beside the conversation on desktop (over
+  it on phones); the agent's chat shows there instead of covering the page. Team folds the add-a-link form behind one
+  button; Settings is one row per setting with the danger buttons last.
+- **Reader text size.** A− / A+ next to Reader / Terminal; remembered per browser.
+- **Simple view** (was Client view) also hides Show and Zoom.
+- **Bigger avatars** on map cards, the agent page and automations.
+
 ## [0.13.1] - 2026-12-29
 
 ### Changed

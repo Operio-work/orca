@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="/css/12-map-extras.css">
   <link rel="stylesheet" href="/css/13-automations-routines.css">
   <link rel="stylesheet" href="/css/14-menu.css">
+  <link rel="stylesheet" href="/css/15-agent-side.css">
   <script src="/theme-boot.js"></script>
   <script src="/lang-boot.js"></script>
   <script src="/vendor/xterm/xterm.js" defer></script>
@@ -228,15 +229,22 @@
         </div>
         <div id="sheet-extra" class="extra" hidden>
           <div class="ctabs" role="tablist">
+            <button type="button" role="tab" data-ctab="chat" aria-selected="false" aria-controls="cp-chat"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="tabChat">Chat</span><span id="ctab-chat-n" class="ctab-n jbadge" hidden></span></button>
             <button type="button" role="tab" data-ctab="team" aria-selected="true" aria-controls="cp-team"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="tabTeam">Team</span><span class="ctab-n"></span><span class="lhand" hidden></span></button>
             <button type="button" role="tab" data-ctab="history" aria-selected="false" aria-controls="cp-history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="histTitle">History</span><span class="ctab-n"></span></button>
             <button type="button" role="tab" data-ctab="settings" aria-selected="false" aria-controls="cp-settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="tabSettings">Settings</span></button>
+            <button id="side-close" class="icon-btn side-close" type="button" data-i18n-title="sideClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
+          <section id="cp-chat" class="cpanel cp-chat" role="tabpanel" data-cpanel="chat" hidden>
+            <p class="cp-chat-none" data-i18n="chatNone" hidden>This agent has no chat yet.</p>
+          </section>
           <section id="cp-team" class="cpanel" role="tabpanel" data-cpanel="team">
             <div id="sheet-links" class="cteam">
               <div id="handoff-box" class="handoff-box"></div>
               <h3 class="csub" data-i18n="worksWith">Works with</h3>
               <ul id="link-list" class="link-list"></ul>
+              <details id="link-add-fold" class="link-add-fold">
+              <summary class="btn small"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="linkNew">Add a link</span></summary>
               <form id="link-add" class="link-add">
                 <span class="la-me"></span>
                 <select name="rel" aria-label="Relation"><option value="waitsOn" data-i18n="relWaitsOn">Depends on</option><option value="feeds" data-i18n="relFeeds">Feeds</option><option value="talk" data-i18n="relTalk">Talks with</option><option value="reportsTo" data-i18n="relReportsTo">Reports to</option><option value="leads" data-i18n="relLeads">Leads</option></select>
@@ -244,6 +252,7 @@
                 <button class="btn small primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="linkAdd">Link</span></button>
                 <p class="la-says" aria-live="polite"></p>
               </form>
+              </details>
               <p class="lhint" data-i18n="linkHint"></p>
               <details id="link-msgs" class="link-msgs">
                 <summary><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="msgsTitle">Messages</span><span class="mcount"></span></summary>
@@ -259,7 +268,7 @@
           </section>
           <section id="cp-settings" class="cpanel" role="tabpanel" data-cpanel="settings" hidden>
             <p id="sheet-meta" class="meta"></p>
-            <div class="cset">
+            <div class="cset cset-row">
               <span class="crew-label" data-i18n="tagsTitle">Tags</span>
               <div id="sheet-tags" class="tags"></div>
             </div>
@@ -268,7 +277,7 @@
               <div class="crew-chips" role="group"></div>
               <small class="model-hint"></small>
             </div>
-            <div class="cset" id="sleep-set">
+            <div class="cset cset-row" id="sleep-set">
               <span class="crew-label" data-i18n="sleep">Sleep</span>
               <div class="sheet-actions">
                 <div id="sheet-sleep-actions" class="sleep-actions" role="group" aria-label="Sleep" hidden>
@@ -279,11 +288,11 @@
                 <button id="sheet-compact" class="btn" type="button" hidden>Compact now</button>
               </div>
             </div>
-            <div class="crew-manage cset">
-              <span class="crew-label" data-i18n="crewMore">Saved names</span>
+            <details class="crew-manage cset cset-fold">
+              <summary><span class="crew-label" data-i18n="crewMore">Saved names</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
               <small class="crew-hint" data-i18n="crewHint"></small>
               <div id="crew-manage" class="crew-chips"></div>
-            </div>
+            </details>
             <div class="sheet-actions cdanger">
               <button id="sheet-suggest" class="btn suggest" type="button" hidden></button>
               <button id="sheet-move" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg><span data-i18n="move">Move</span></button>
@@ -301,6 +310,10 @@
               <button type="button" data-mode="term" aria-pressed="false" data-i18n="rdTerm">Terminal</button>
             </div>
             <button id="live-lock" class="chip small term-lockbtn" type="button" hidden data-i18n="lockNow">Lock</button>
+            <div class="rd-size" role="group" data-i18n-title="rdSize">
+              <button id="rd-smaller" type="button" data-i18n-title="rdSmaller"><span aria-hidden="true">A−</span></button>
+              <button id="rd-bigger" type="button" data-i18n-title="rdBigger"><span aria-hidden="true">A+</span></button>
+            </div>
             <button id="term-theme" class="term-theme" type="button"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg></button>
           </div>
         </div>

@@ -19,3 +19,4 @@ keep the numbering. Colours, spacing and type come from `/tokens.css` (Operio to
 | `12-map-extras.css` | map, extras |
 | `13-automations-routines.css` | automations, routines |
 | `14-menu.css` | menu |
+| `15-agent-side.css` | agent side panel (chat, team, history, settings), reader text size, simple view, avatar sizes |

@@ -49,30 +49,60 @@
     const room = chatCounts.room;
     $('#chat-btn').hidden = !room;
     $('#sheet-chat').hidden = !room;
+    const tab = document.querySelector('#sheet-extra [data-ctab="chat"]');
+    if (tab && tab.hidden !== !room) { tab.hidden = !room; window.orcaChatClosed?.(); }
     if (!room && !box.hidden) close();
     badge($('#chat-badge'), thread?.id === 'room' && !box.hidden ? 0 : room?.unread || 0, room?.mention);
     const sc = chatCounts.byPane?.[selected];
     const open = !box.hidden && thread && thread.id === threadOfPane(selected);
     badge($('#sheet-chat-badge'), open ? 0 : sc?.unread || 0, sc?.mention);
+    badge($('#ctab-chat-n'), open ? 0 : sc?.unread || 0, sc?.mention);
     if (!box.hidden && thread) renderHead();
   }
 
+  // ── Docked: an agent's thread shows in the agent page's Chat tab (app.js moves it there and back).
+  let dockedIn = null;
+  const home = box.parentNode;
+  function dock(container) {
+    if (dockedIn === container) return;
+    if (!box.hidden) close();
+    container.append(box);
+    box.classList.add('docked');
+    box.removeAttribute('aria-modal'); box.setAttribute('role', 'region');
+    dockedIn = container;
+  }
+  function undock() {
+    if (!dockedIn) return;
+    if (!box.hidden) close();
+    home.append(box);
+    box.classList.remove('docked');
+    box.setAttribute('aria-modal', 'true'); box.setAttribute('role', 'dialog');
+    dockedIn = null;
+  }
+
   // ── Open / close
-  function open(id) {
+  function open(id, viaDock = false) {
     if (!id || !chatOn()) return;
+    // A live agent's thread opens beside its conversation, not as a drawer over everything.
+    const live = id !== 'room' && agentOfThread(id);
+    if (!viaDock && live && window.orcaAgentChat) { window.orcaAgentChat(live.pane); return; }
+    if (!viaDock && dockedIn) undock();
     if (thread?.id !== id) { msgs = new Map(); cursor = 0; readAt = 0; asks = []; asksKey = ''; trans.clear(); listEl.textContent = ''; }
     const a = agentOfThread(id);
     thread = { id, kind: id === 'room' ? 'room' : 'agent', live: id === 'room' || !!a, pane: a?.pane || null, name: a?.name || null };
     box.hidden = false;
-    setInert(true);
+    if (!dockedIn) {
+      setInert(true);
+      if (location.hash.slice(1) !== 'chat-' + id) history.replaceState(history.state, '', '#chat-' + enc(id));
+    }
     requestAnimationFrame(() => box.classList.add('in'));
-    if (location.hash.slice(1) !== 'chat-' + id) history.replaceState(history.state, '', '#chat-' + enc(id));
     renderHead();
     renderFollow();
     load(true);
     clearInterval(timer);
     timer = setInterval(() => { if (!document.hidden) load(); }, POLL);
-    if (!matchMedia('(pointer: coarse)').matches && !formEl.hidden) textEl.focus(); else box.focus();
+    if (dockedIn) { /* leave focus where the person clicked */ }
+    else if (!matchMedia('(pointer: coarse)').matches && !formEl.hidden) textEl.focus(); else box.focus();
     update();
   }
   function close() {
@@ -84,6 +114,7 @@
     if (location.hash.startsWith('#chat-')) history.replaceState(history.state, '', selected ? '#' + enc(selected) : location.pathname);
     thread = null;
     update();
+    if (!dockedIn) setTimeout(() => window.orcaChatClosed?.(), 0); // the agent page takes its thread back
   }
 
   function renderHead() {
@@ -408,7 +439,6 @@
 
   // ── Entry points
   $('#chat-btn').addEventListener('click', () => (thread?.id === 'room' && !box.hidden ? close() : open('room')));
-  $('#sheet-chat').addEventListener('click', () => { const id = threadOfPane(selected); if (id) open(id); });
   $('#chat-close').addEventListener('click', close);
   $('#chat-agent').addEventListener('click', () => { const a = agentOfThread(thread?.id); if (!a) return; close(); select(a.pane); });
   // Modal: the page behind can't be reached (focus, clicks, the map's single-key shortcuts);
@@ -417,7 +447,7 @@
     for (const n of document.querySelectorAll('body > .shell, body > #peek, body > #finished, body > #term-view')) n.inert = on;
   }
   document.addEventListener('keydown', e => {
-    if (box.hidden || e.key !== 'Escape' || !pickEl.hidden || document.querySelector('dialog[open]')) return;
+    if (box.hidden || dockedIn || e.key !== 'Escape' || !pickEl.hidden || document.querySelector('dialog[open]')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     close();
   }, true);
@@ -427,7 +457,7 @@
   window.addEventListener('hashchange', () => fromHash());
   navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'chat' && e.data.thread) open(e.data.thread); });
 
-  window.OrcaChat = { update, open, close, threadOfPane, get openThread() { return box.hidden ? null : thread?.id; } };
+  window.OrcaChat = { update, open, close, dock, undock, chatOn, threadOfPane, get openThread() { return box.hidden ? null : thread?.id; } };
   // A #chat-… link opens once the first refresh has the agents.
   const wait = setInterval(() => { if (chatCounts.room) { clearInterval(wait); fromHash(firstHash); } }, 200);
   setTimeout(() => clearInterval(wait), 15000);
