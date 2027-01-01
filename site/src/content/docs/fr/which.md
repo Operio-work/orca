@@ -26,4 +26,4 @@ Lisez [l’installation d’ORCA Free](/docs/free/install) avant de le configure
 
 ## Pas certain ? {#unsure}
 
-Si votre adresse ORCA et votre connexion vous ont été fournies par Operio, utilisez le guide géré. Si vous avez installé ORCA sur votre ordinateur et que vous l’ouvrez localement, utilisez le guide Free. Vous pouvez [communiquer avec Operio](https://talk.operio.work) si vous ne savez pas quel compte vous avez.
+Si votre adresse ORCA et votre connexion vous ont été fournies par Operio, utilisez le guide géré. Si vous avez installé ORCA sur votre ordinateur et que vous l’ouvrez localement, utilisez le guide Free. Vous pouvez [communiquer avec Operio](https://operio.work/fr/orca) si vous ne savez pas quel compte vous avez.

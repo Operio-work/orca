@@ -6,7 +6,7 @@ description: Réglez les problèmes courants de connexion, de panneau, d’alert
 
 ## Connexion au service géré {#managed-sign-in}
 
-Si votre courriel et votre mot de passe ne fonctionnent pas, vérifiez les fautes de frappe et assurez-vous d’utiliser le compte auquel vous avez été invité. Les invitations sont à usage unique et peuvent expirer. Au besoin, demandez une nouvelle invitation à la personne qui vous a invité. Si votre compte est désactivé, communiquez avec Operio à [talk.operio.work](https://talk.operio.work).
+Si votre courriel et votre mot de passe ne fonctionnent pas, vérifiez les fautes de frappe et assurez-vous d’utiliser le compte auquel vous avez été invité. Les invitations sont à usage unique et peuvent expirer. Au besoin, demandez une nouvelle invitation à la personne qui vous a invité. Si votre compte est désactivé, communiquez avec Operio à [operio.work/fr/orca](https://operio.work/fr/orca).
 
 ## Contrôles manquants {#missing-controls}
 
@@ -25,4 +25,4 @@ Vérifiez qu’ORCA est en marche, puis ouvrez-le dans un navigateur sur l’ord
 
 ## Besoin d’aide de plus ? {#contact}
 
-Pour de l’aide avec ORCA géré, communiquez avec Operio à [talk.operio.work](https://talk.operio.work). Pour ORCA Free, consultez le [README du projet](https://github.com/operio-work/orca) et les [notes de sécurité](https://github.com/operio-work/orca/blob/main/SECURITY.md).
+Pour de l’aide avec ORCA géré, communiquez avec Operio à [operio.work/fr/orca](https://operio.work/fr/orca). Pour ORCA Free, consultez le [README du projet](https://github.com/operio-work/orca) et les [notes de sécurité](https://github.com/operio-work/orca/blob/main/SECURITY.md).

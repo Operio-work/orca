@@ -16,7 +16,7 @@ Una rutina es una tarea guardada que puede correr según un horario o cuando alg
 
 ## Plantillas {#templates}
 
-Las plantillas son instrucciones guardadas que ayudan a un agente a producir un tipo de respuesta o documento consistente. Abre **Plantillas de instrucciones** para ver las plantillas disponibles en el panel. Los administradores del cliente pueden administrar las plantillas de su equipo; las plantillas compartidas por Operio son de solo lectura. Para pedir un cambio en las plantillas compartidas de Operio, [contacta a Operio](https://talk.operio.work).
+Las plantillas son instrucciones guardadas que ayudan a un agente a producir un tipo de respuesta o documento consistente. Abre **Plantillas de instrucciones** para ver las plantillas disponibles en el panel. Los administradores del cliente pueden administrar las plantillas de su equipo; las plantillas compartidas por Operio son de solo lectura. Para pedir un cambio en las plantillas compartidas de Operio, [contacta a Operio](https://operio.work/es/orca).
 
 ## Conocimiento {#knowledge}
 

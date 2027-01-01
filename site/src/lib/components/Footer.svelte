@@ -1,5 +1,5 @@
 <script>
-  import { href, docsHref, GITHUB_URL, HERDR_URL, TALK_URL, partnersUrl } from '#lib/site.js';
+  import { href, docsHref, GITHUB_URL, HERDR_URL, orcaUrl, partnersUrl } from '#lib/site.js';
   import OperioLogo from './OperioLogo.svelte';
 
   /** @type {{ lang: string, t: any }} */
@@ -33,7 +33,7 @@
       </div>
       <div class="col">
         <h2 class="label">{t.footer.operio}</h2>
-        <a href={TALK_URL}>{t.footer.talk}</a>
+        <a href={orcaUrl(lang)}>{t.footer.talk}</a>
         <a href={partnersUrl(lang)}>{t.footer.partners}</a>
         <a href={lang === 'es' ? 'https://operio.work/es' : 'https://operio.work'}>{t.footer.website}</a>
       </div>

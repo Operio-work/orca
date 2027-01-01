@@ -26,4 +26,4 @@ Las alertas pueden ayudarte a notar cuándo un agente termina o te necesita. Tu 
 
 ## Obtén ayuda {#help}
 
-Si tienes problemas para entrar o usar tu panel, empieza con [Ayuda y solución de problemas](/docs/help). Para hablar con Operio, visita [talk.operio.work](https://talk.operio.work).
+Si tienes problemas para entrar o usar tu panel, empieza con [Ayuda y solución de problemas](/docs/help). Para hablar con Operio, visita [operio.work/es/orca](https://operio.work/es/orca).

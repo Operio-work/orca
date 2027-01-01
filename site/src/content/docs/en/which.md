@@ -26,4 +26,4 @@ Read [install ORCA Free](/docs/free/install) before setting it up.
 
 ## Not sure? {#unsure}
 
-If your ORCA address and sign-in came from Operio, use the Managed guide. If you installed ORCA on your computer and open it locally, use the Free guide. You can [contact Operio](https://talk.operio.work) if you are unsure which account you have.
+If your ORCA address and sign-in came from Operio, use the Managed guide. If you installed ORCA on your computer and open it locally, use the Free guide. You can [contact Operio](https://operio.work/orca) if you are unsure which account you have.

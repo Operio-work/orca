@@ -4,7 +4,7 @@
   import OperioLogo from '#lib/components/OperioLogo.svelte';
   import CopyCommand from '#lib/components/CopyCommand.svelte';
   import { cta, deskFiles, deskFolders, related, usesBrowser } from '#lib/catalog.js';
-  import { href, INSTALL_CMD, TALK_URL } from '#lib/site.js';
+  import { href, INSTALL_CMD, orcaUrl } from '#lib/site.js';
 
   let { data } = $props();
   const lang = $derived(data.lang);
@@ -78,7 +78,7 @@
         <section class="upgrade" aria-labelledby="upgrade">
           <h2 id="upgrade">{r.upgradeTitle}</h2>
           <p>{L(e.upgrade)}</p>
-          <a class="btn btn-ghost" href={TALK_URL}>{L(cta)} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+          <a class="btn btn-ghost" href={orcaUrl(lang)}>{L(cta)} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
         </section>
       {/if}
     </div>
@@ -128,7 +128,7 @@
           <OperioLogo height={22} />
           <h2 id="run">{r.managedTitle}</h2>
           <p>{r.managedBody}</p>
-          <a class="btn btn-primary" href={TALK_URL}>{L(cta)} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+          <a class="btn btn-primary" href={orcaUrl(lang)}>{L(cta)} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
           <a class="link guide" href="{href(lang, '/')}#free">{r.managedFree}</a>
         </section>
       {/if}

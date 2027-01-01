@@ -21,4 +21,4 @@ description: Choisissez le guide ORCA qui correspond au service que vous utilise
 
 ## Forfaits et aide {#plans-help}
 
-Pour les forfaits et la disponibilité, visitez [operio.work/orca](https://operio.work/orca). Pour joindre Operio, visitez [talk.operio.work](https://talk.operio.work).
+Pour les forfaits, la disponibilité ou pour joindre Operio, visitez [operio.work/fr/orca](https://operio.work/fr/orca).

@@ -21,4 +21,4 @@ description: Choose the ORCA guide that matches the service you use.
 
 ## Plans and help {#plans-help}
 
-For plans and availability, visit [operio.work/orca](https://operio.work/orca). To talk to Operio, visit [talk.operio.work](https://talk.operio.work).
+For plans, availability or to talk to Operio, visit [operio.work/orca](https://operio.work/orca).

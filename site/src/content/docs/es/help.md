@@ -6,7 +6,7 @@ description: Resuelve problemas comunes de inicio de sesión, del panel, de aler
 
 ## Inicio de sesión gestionado {#managed-sign-in}
 
-Si tu correo y tu contraseña no funcionan, revisa que no haya errores al escribirlos y asegúrate de usar la cuenta a la que te invitaron. Las invitaciones son de un solo uso y pueden vencer. Si necesitas una nueva, pide a la persona que te invitó que te envíe otra. Si tu cuenta está deshabilitada, contacta a Operio en [talk.operio.work](https://talk.operio.work).
+Si tu correo y tu contraseña no funcionan, revisa que no haya errores al escribirlos y asegúrate de usar la cuenta a la que te invitaron. Las invitaciones son de un solo uso y pueden vencer. Si necesitas una nueva, pide a la persona que te invitó que te envíe otra. Si tu cuenta está deshabilitada, contacta a Operio en [operio.work/es/orca](https://operio.work/es/orca).
 
 ## Faltan controles {#missing-controls}
 
@@ -25,4 +25,4 @@ Revisa que ORCA esté corriendo y luego ábrelo en un navegador de la computador
 
 ## ¿Necesitas más ayuda? {#contact}
 
-Para ayuda con ORCA Gestionado, contacta a Operio en [talk.operio.work](https://talk.operio.work). Para ORCA Free, consulta el [README del proyecto](https://github.com/operio-work/orca) y las [notas de seguridad](https://github.com/operio-work/orca/blob/main/SECURITY.md).
+Para ayuda con ORCA Gestionado, contacta a Operio en [operio.work/es/orca](https://operio.work/es/orca). Para ORCA Free, consulta el [README del proyecto](https://github.com/operio-work/orca) y las [notas de seguridad](https://github.com/operio-work/orca/blob/main/SECURITY.md).

@@ -26,4 +26,4 @@ Alerts can help you notice when an agent finishes or needs you. Your browser may
 
 ## Get help {#help}
 
-For trouble signing in or using your panel, start with [Help and troubleshooting](/docs/help). To speak with Operio, visit [talk.operio.work](https://talk.operio.work).
+For trouble signing in or using your panel, start with [Help and troubleshooting](/docs/help). To speak with Operio, visit [operio.work/orca](https://operio.work/orca).

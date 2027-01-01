@@ -16,7 +16,7 @@ Une routine est une tâche enregistrée qui peut s’exécuter selon un horaire 
 
 ## Modèles {#templates}
 
-Les modèles sont des instructions enregistrées qui aident un agent à produire un type de réponse ou de document uniforme. Ouvrez **Modèles de prompts** pour voir les modèles disponibles dans le panneau. Les administrateurs clients peuvent gérer les modèles de leur équipe; les modèles partagés par Operio sont en lecture seule. Pour demander une modification des modèles partagés d’Operio, [communiquez avec Operio](https://talk.operio.work).
+Les modèles sont des instructions enregistrées qui aident un agent à produire un type de réponse ou de document uniforme. Ouvrez **Modèles de prompts** pour voir les modèles disponibles dans le panneau. Les administrateurs clients peuvent gérer les modèles de leur équipe; les modèles partagés par Operio sont en lecture seule. Pour demander une modification des modèles partagés d’Operio, [communiquez avec Operio](https://operio.work/fr/orca).
 
 ## Connaissances {#knowledge}
 

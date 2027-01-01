@@ -26,4 +26,4 @@ Lee [cómo instalar ORCA Free](/docs/free/install) antes de configurarlo.
 
 ## ¿No estás seguro? {#unsure}
 
-Si tu dirección de ORCA y tu inicio de sesión vinieron de Operio, usa la guía de Gestionado. Si instalaste ORCA en tu computadora y lo abres localmente, usa la guía de Free. Puedes [contactar a Operio](https://talk.operio.work) si no estás seguro de qué cuenta tienes.
+Si tu dirección de ORCA y tu inicio de sesión vinieron de Operio, usa la guía de Gestionado. Si instalaste ORCA en tu computadora y lo abres localmente, usa la guía de Free. Puedes [contactar a Operio](https://operio.work/es/orca) si no estás seguro de qué cuenta tienes.

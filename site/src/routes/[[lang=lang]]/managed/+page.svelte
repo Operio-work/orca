@@ -1,7 +1,7 @@
 <script>
   import Seo from '#lib/components/Seo.svelte';
   import Icon from '#lib/components/Icon.svelte';
-  import { href, TALK_URL } from '#lib/site.js';
+  import { href, orcaUrl } from '#lib/site.js';
   import { PLANS, BETA, SETUP, currencyFor, price } from '#lib/plans.js';
 
   let { data } = $props();
@@ -20,7 +20,7 @@
     <h1>{m.title}</h1>
     <p class="lead">{m.lead}</p>
     <div class="ctas">
-      <a class="btn btn-primary" href={TALK_URL}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
       <a class="btn btn-ghost" href={href(lang, '/install')}>{m.installFree}</a>
     </div>
   </div>
@@ -95,7 +95,7 @@
           <tr>
             <td></td>
             <td><a class="btn btn-ghost" href={href(lang, '/install')}>{t.home.compareFreeCta}</a></td>
-            <td><a class="btn btn-primary" href={TALK_URL}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a></td>
+            <td><a class="btn btn-primary" href={orcaUrl(lang)}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a></td>
           </tr>
         </tfoot>
       </table>
@@ -129,7 +129,7 @@
     <p class="pricing-extra">{m.betaNote}</p>
     <p class="pricing-note">{m.pricingNote}</p>
     <p class="pricing-links">
-      <a class="btn btn-primary" href={TALK_URL}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
       <a class="link" href={lang === 'es' ? 'https://operio.work/es/orca' : 'https://operio.work/orca'}>{m.pricingMore}</a>
       <a class="link" href={href(lang, '/terms')}>{m.pricingTerms}</a>
     </p>
@@ -170,7 +170,7 @@
     <h2 id="final">{m.finalTitle}</h2>
     <p class="lead">{m.finalBody}</p>
     <div class="ctas">
-      <a class="btn btn-primary" href={TALK_URL}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{t.home.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
       <a class="btn btn-ghost" href={href(lang, '/install')}>{m.installFree}</a>
     </div>
   </div>

@@ -3,7 +3,7 @@
   import Icon from '#lib/components/Icon.svelte';
   import OperioLogo from '#lib/components/OperioLogo.svelte';
   import CopyCommand from '#lib/components/CopyCommand.svelte';
-  import { INSTALL_CMD, TALK_URL, GITHUB_URL } from '#lib/site.js';
+  import { INSTALL_CMD, orcaUrl, GITHUB_URL } from '#lib/site.js';
 
   let { data } = $props();
   const lang = $derived(data.lang);
@@ -183,7 +183,7 @@
       <OperioLogo height={22} />
       <h2 id="help">{i.helpTitle}</h2>
       <p>{i.helpBody}</p>
-      <a class="btn btn-primary" href={TALK_URL}>{t.footer.talk} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{t.footer.talk} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
     </section>
   </div>
 </div>

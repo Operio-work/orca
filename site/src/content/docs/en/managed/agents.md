@@ -16,7 +16,7 @@ A routine is a saved task that can run on a schedule or when someone starts it. 
 
 ## Templates {#templates}
 
-Templates are saved instructions that help an agent produce a consistent kind of response or document. Open **Prompt templates** to see templates available in the panel. Client admins can manage templates for their team; templates shared by Operio are read-only. To request a change to Operio's shared templates, [contact Operio](https://talk.operio.work).
+Templates are saved instructions that help an agent produce a consistent kind of response or document. Open **Prompt templates** to see templates available in the panel. Client admins can manage templates for their team; templates shared by Operio are read-only. To request a change to Operio's shared templates, [contact Operio](https://operio.work/orca).
 
 ## Knowledge {#knowledge}
 

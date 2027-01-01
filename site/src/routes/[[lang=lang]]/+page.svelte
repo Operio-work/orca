@@ -8,7 +8,7 @@
   import InstallTerminal from '#lib/components/InstallTerminal.svelte';
   import WordReveal from '#lib/components/WordReveal.svelte';
   import { freeEntries, packOutput } from '#lib/catalog.js';
-  import { href, GITHUB_URL, INSTALL_CMD, TALK_URL, partnersUrl } from '#lib/site.js';
+  import { href, GITHUB_URL, INSTALL_CMD, orcaUrl, partnersUrl } from '#lib/site.js';
   import { RELEASES, minorOf, anchorOf } from '#lib/releases.js';
   import { LATEST, formatDate } from '#lib/changelog.js';
 
@@ -76,7 +76,7 @@
         <p class="install-note">{h.installNote} <a class="link" href={href(lang, '/install')}>{h.installMore}</a></p>
       </div>
 
-      <a class="btn btn-ghost hero-secondary" href={TALK_URL}>
+      <a class="btn btn-ghost hero-secondary" href={orcaUrl(lang)}>
         {h.secondary}
         <span class="arrow"><Icon name="arrow" size={17} /></span>
       </a>
@@ -318,7 +318,7 @@
             <tr>
               <td></td>
               <td><a class="btn btn-ghost" href={href(lang, '/install')}>{h.compareFreeCta}</a></td>
-              <td><a class="btn btn-primary" href={TALK_URL}>{h.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a></td>
+              <td><a class="btn btn-primary" href={orcaUrl(lang)}>{h.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a></td>
             </tr>
           </tfoot>
         </table>
@@ -335,7 +335,7 @@
       <span class="tier tier-managed">{t.tier.managedLong}</span>
       <h2 id="team">{h.team.title}</h2>
       <p>{h.team.lead}</p>
-      <a class="btn btn-primary" href={TALK_URL}>{h.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{h.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
       <a class="link team-more" href={href(lang, '/managed')}>{h.seeDifferences} <span class="arrow" aria-hidden="true"><Icon name="arrow" size={16} /></span></a>
     </div>
     <ul class="team-list">
@@ -389,7 +389,7 @@
     <h2 id="final">{h.finalTitle}</h2>
     <p class="lead">{h.finalBody}</p>
     <div class="final-cmd"><CopyCommand cmd={INSTALL_CMD} strings={t.copy} size="lg" /></div>
-    <a class="btn btn-ghost" href={TALK_URL}>{h.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+    <a class="btn btn-ghost" href={orcaUrl(lang)}>{h.secondary} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
   </div>
 </section>
 

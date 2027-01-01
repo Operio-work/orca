@@ -2,7 +2,7 @@
   import Seo from '#lib/components/Seo.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import OperioLogo from '#lib/components/OperioLogo.svelte';
-  import { href, TALK_URL, HERDR_URL, GITHUB_URL } from '#lib/site.js';
+  import { href, orcaUrl, HERDR_URL, GITHUB_URL } from '#lib/site.js';
   import { TOOLS, ROWS, CHECKED, ORCA_PICK, copy } from '#lib/compare.js';
 
   let { data } = $props();
@@ -159,7 +159,7 @@
         </div>
         <h3>{k.managed.title}</h3>
         <p>{k.managed.body}</p>
-        <a class="btn btn-primary" href={TALK_URL}>{k.managed.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+        <a class="btn btn-primary" href={orcaUrl(lang)}>{k.managed.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
       </div>
     </div>
   </div>

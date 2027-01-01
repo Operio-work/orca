@@ -6,7 +6,7 @@ description: Fix common sign-in, panel, phone alert, and local install problems.
 
 ## Managed sign-in {#managed-sign-in}
 
-If your email and password do not work, check for typing errors and make sure you are using the account you were invited to. Invitations are single-use and may expire. Ask the person who invited you for a new invitation if needed. If your account is disabled, contact Operio at [talk.operio.work](https://talk.operio.work).
+If your email and password do not work, check for typing errors and make sure you are using the account you were invited to. Invitations are single-use and may expire. Ask the person who invited you for a new invitation if needed. If your account is disabled, contact Operio at [operio.work/orca](https://operio.work/orca).
 
 ## Missing controls {#missing-controls}
 
@@ -25,4 +25,4 @@ Check that ORCA is running, then open it in a browser on the computer where you 
 
 ## Need more help? {#contact}
 
-For help with ORCA Managed, contact Operio at [talk.operio.work](https://talk.operio.work). For ORCA Free, check the [project README](https://github.com/operio-work/orca) and [security notes](https://github.com/operio-work/orca/blob/main/SECURITY.md).
+For help with ORCA Managed, contact Operio at [operio.work/orca](https://operio.work/orca). For ORCA Free, check the [project README](https://github.com/operio-work/orca) and [security notes](https://github.com/operio-work/orca/blob/main/SECURITY.md).

@@ -26,4 +26,4 @@ Les alertes peuvent vous aider à remarquer quand un agent termine ou attend vot
 
 ## Obtenir de l’aide {#help}
 
-Pour des problèmes de connexion ou d’utilisation du panneau, commencez par [Aide et dépannage](/docs/help). Pour parler à Operio, visitez [talk.operio.work](https://talk.operio.work).
+Pour des problèmes de connexion ou d’utilisation du panneau, commencez par [Aide et dépannage](/docs/help). Pour parler à Operio, visitez [operio.work/fr/orca](https://operio.work/fr/orca).

@@ -1,7 +1,7 @@
 <script>
   import Seo from '#lib/components/Seo.svelte';
   import Icon from '#lib/components/Icon.svelte';
-  import { href, TALK_URL } from '#lib/site.js';
+  import { href, orcaUrl } from '#lib/site.js';
 
   let { data } = $props();
   const lang = $derived(data.lang);
@@ -21,7 +21,7 @@
     <h1>{b.title}</h1>
     <p class="lead">{b.lead}</p>
     <div class="ctas">
-      <a class="btn btn-primary" href={TALK_URL}>{b.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{b.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
       <a class="btn btn-ghost" href={href(lang, '/managed')}>{b.ctaSecondary}</a>
     </div>
   </div>
@@ -88,7 +88,7 @@
           <li><span class="mark mark-sm" aria-hidden="true"><Icon name="check" size={14} /></span>{line}</li>
         {/each}
       </ul>
-      <a class="btn btn-primary" href={TALK_URL}>{b.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{b.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
     </div>
   </div>
 </section>
@@ -112,7 +112,7 @@
     <h2 id="final">{b.finalTitle}</h2>
     <p class="lead">{b.finalBody}</p>
     <div class="ctas">
-      <a class="btn btn-primary" href={TALK_URL}>{b.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
+      <a class="btn btn-primary" href={orcaUrl(lang)}>{b.cta} <span class="arrow"><Icon name="arrow" size={17} /></span></a>
     </div>
   </div>
 </section>
